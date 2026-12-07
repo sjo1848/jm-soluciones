@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const baseUrl = process.env.BASE_URL ?? 'http://localhost:8080';
@@ -56,6 +57,27 @@ try {
       waitUntil: 'networkidle',
       timeout: 30_000,
     });
+
+    if (capture.path === '/' && !capture.prepare) {
+      const primaryCta = page.getByRole('link', { name: 'Solicitar servicio por WhatsApp', exact: true }).filter({ visible: true });
+      const ctaBox = await primaryCta.boundingBox();
+      assert.ok(ctaBox && ctaBox.y >= 0 && ctaBox.y + ctaBox.height <= capture.viewport.height,
+        'La solicitud por WhatsApp debe quedar visible en la primera pantalla');
+      const message = new URL(await primaryCta.getAttribute('href')).searchParams.get('text');
+      assert.match(message ?? '', /Origen web: hero$/);
+
+      if (capture.viewport.width >= 768 && capture.viewport.width < 1024) {
+        const menuButton = page.getByRole('button', { name: 'Abrir menú' });
+        await menuButton.focus();
+        await page.keyboard.press('Enter');
+        const dialog = page.getByRole('dialog', { name: 'Menú de navegación' });
+        await dialog.getByRole('button', { name: 'Cerrar menú' }).waitFor({ state: 'visible' });
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        assert.ok(await menuButton.evaluate((button) => document.activeElement === button),
+          'El foco debe regresar al disparador del menú');
+      }
+    }
 
     await page.evaluate(async () => {
       document.querySelectorAll('.animate-on-scroll').forEach((element) => {

@@ -5,14 +5,14 @@ import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 interface Props {
   brandName: string;
-  whatsappUrl?: string;
 }
 
-const fallbackWhatsappUrl = buildWhatsAppUrl(
+const whatsappUrl = buildWhatsAppUrl(
   landingContent.contact.whatsapp,
   landingContent.cta.whatsappMessage,
+  'encabezado',
 );
-const { brandName, whatsappUrl = fallbackWhatsappUrl } = Astro.props;
+const { brandName } = Astro.props;
 
 const navLinks = [
   { href: '/#servicios', label: 'Servicios' },
@@ -44,7 +44,7 @@ const navLinks = [
       ))}
     </nav>
 
-    <div class="hidden items-center gap-2 md:flex">
+    <div class="hidden items-center gap-2 md:ml-auto md:flex lg:ml-0">
       <button
         type="button"
         data-theme-toggle
@@ -69,11 +69,11 @@ const navLinks = [
       </a>
     </div>
 
-    <div class="flex items-center gap-2 md:hidden">
+    <div class="flex items-center gap-2 lg:hidden">
       <button
         type="button"
         data-theme-toggle
-        class="theme-toggle inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+        class="theme-toggle inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] md:hidden"
         aria-label="Cambiar tema"
         title="Cambiar tema"
       >
@@ -100,9 +100,9 @@ const navLinks = [
   </div>
 </header>
 
-<div id="mobile-drawer" class="pointer-events-none fixed inset-0 z-[60] hidden md:hidden">
+<div id="mobile-drawer" class="pointer-events-none fixed inset-0 z-[60] hidden lg:hidden">
   <button id="mobile-drawer-backdrop" class="absolute inset-0 bg-black/55 opacity-0 transition-opacity" aria-label="Cerrar menú"></button>
-  <aside id="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Menú de navegación" class="electric-card absolute right-0 top-0 h-full w-[86%] max-w-sm translate-x-full border-l border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl transition-transform duration-300">
+  <aside id="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Menú de navegación" class="electric-card absolute right-0 top-0 h-full w-[86%] max-w-sm translate-x-full overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl transition-transform duration-300">
     <div class="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
       <div>
         <p class="text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--color-text)]">{brandName}</p>
@@ -159,11 +159,12 @@ const navLinks = [
   const closeBtn = document.getElementById('mobile-menu-close');
   const linkBtns = document.querySelectorAll('.js-drawer-link');
   const siteHeader = document.querySelector<HTMLElement>('[data-site-header]');
-  const desktopBreakpoint = window.matchMedia('(min-width: 768px)');
+  const desktopBreakpoint = window.matchMedia('(min-width: 64rem)');
   const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
   let lastFocusedElement: HTMLElement | null = null;
+  let closeTimer: number | undefined;
 
-  const isDrawerOpen = () => !!drawer && !drawer.classList.contains('hidden');
+  const isDrawerOpen = () => openBtn?.getAttribute('aria-expanded') === 'true';
 
   const updateHeaderOffset = () => {
     if (!siteHeader) return;
@@ -172,6 +173,7 @@ const navLinks = [
 
   const openDrawer = () => {
     if (!drawer || !panel || !backdrop || !openBtn) return;
+    window.clearTimeout(closeTimer);
     lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     drawer.classList.remove('hidden', 'pointer-events-none');
     document.body.style.overflow = 'hidden';
@@ -184,13 +186,17 @@ const navLinks = [
   };
 
   const closeDrawer = () => {
-    if (!drawer || !panel || !backdrop || !openBtn) return;
+    if (!drawer || !panel || !backdrop || !openBtn || !isDrawerOpen()) return;
     panel.classList.add('translate-x-full');
     backdrop.classList.add('opacity-0');
     openBtn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
-    setTimeout(() => drawer.classList.add('hidden', 'pointer-events-none'), 260);
-    lastFocusedElement?.focus();
+    closeTimer = window.setTimeout(() => drawer.classList.add('hidden', 'pointer-events-none'), 260);
+    if (desktopBreakpoint.matches) {
+      siteHeader?.querySelector<HTMLElement>('nav a')?.focus();
+    } else {
+      lastFocusedElement?.focus();
+    }
   };
 
   openBtn?.addEventListener('click', openDrawer);

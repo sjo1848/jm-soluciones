@@ -1,5 +1,6 @@
 export type WhatsAppSource =
   | 'hero'
+  | 'encabezado'
   | 'servicios'
   | 'servicio-detalle'
   | 'orientador'
@@ -11,6 +12,7 @@ export type WhatsAppSource =
 
 const sourceLabelMap: Record<WhatsAppSource, string> = {
   hero: 'hero',
+  encabezado: 'encabezado',
   servicios: 'servicios',
   'servicio-detalle': 'servicio-detalle',
   orientador: 'orientador',

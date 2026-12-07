@@ -33,6 +33,7 @@ describe('buildWhatsAppUrl', () => {
   it('soporta todos los origenes definidos', () => {
     const sources: WhatsAppSource[] = [
       'hero',
+      'encabezado',
       'servicios',
       'servicio-detalle',
       'orientador',

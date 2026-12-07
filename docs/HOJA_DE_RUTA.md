@@ -97,6 +97,7 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - Se priorizó la acción «Solicitar servicio por WhatsApp» en la primera pantalla y se alinearon el encabezado y la barra móvil. El botón inicia la consulta con el mensaje prellenado y conserva la atribución por CTA.
 - Se añadió una indicación breve para que el cliente comparta la zona y el trabajo que necesita. El catálogo y el orientador siguen disponibles para quienes están evaluando servicios.
 - Validación en Docker con 17 tests, build, integridad, galería y smoke HTTP. Playwright verificó que el CTA queda visible al abrir la portada entre 320 y 1440 px de ancho y comprobó el acceso a WhatsApp con una respuesta simulada.
+- La revisión del PR habilitó el menú en tablet y su desplazamiento en pantallas bajas. La atribución del encabezado se distingue como `encabezado` y el resumen semanal incluye también `orientador`.
 
 ## Pendientes priorizados
 
