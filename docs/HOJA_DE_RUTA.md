@@ -92,6 +92,12 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - La revisión visual final confirmó coherencia responsive y correcta presentación de hero, servicios, galería progresiva y páginas internas.
 - Validación final: Astro check sin errores, 13/13 tests, build de 13 páginas, integridad de `dist`, galería, smoke HTTP y snapshots responsive en verde.
 
+### 2026-12-07 — Solicitud de servicio en la portada
+
+- Se priorizó la acción «Solicitar servicio por WhatsApp» en la primera pantalla y se alinearon el encabezado y la barra móvil. El botón inicia la consulta con el mensaje prellenado y conserva la atribución por CTA.
+- Se añadió una indicación breve para que el cliente comparta la zona y el trabajo que necesita. El catálogo y el orientador siguen disponibles para quienes están evaluando servicios.
+- Validación en Docker con 17 tests, build, integridad, galería y smoke HTTP. Playwright verificó que el CTA queda visible al abrir la portada entre 320 y 1440 px de ancho y comprobó el acceso a WhatsApp con una respuesta simulada.
+
 ## Pendientes priorizados
 
 1. Confirmar referencia final de direccion para produccion.

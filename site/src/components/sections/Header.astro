@@ -1,5 +1,6 @@
 ---
 import '../../styles/professional.css';
+import { landingContent } from '../../content/landing';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 interface Props {
@@ -8,9 +9,8 @@ interface Props {
 }
 
 const fallbackWhatsappUrl = buildWhatsAppUrl(
-  import.meta.env.PUBLIC_WHATSAPP ?? '5492613465718',
-  import.meta.env.PUBLIC_WHATSAPP_MESSAGE ??
-    'Hola, __JM_SALUDO__ quiero pedir presupuesto por una obra, refaccion o trabajo electrico.\nZona: [barrio/ciudad]\nTipo de trabajo: [obra/refaccion/instalacion]\nDetalle: [detalle]',
+  landingContent.contact.whatsapp,
+  landingContent.cta.whatsappMessage,
 );
 const { brandName, whatsappUrl = fallbackWhatsappUrl } = Astro.props;
 
@@ -65,7 +65,7 @@ const navLinks = [
         rel="noreferrer"
         class="electric-cta inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--color-whatsapp)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
       >
-        Pedir presupuesto
+        {landingContent.cta.mobileLabel}
       </a>
     </div>
 
@@ -130,7 +130,7 @@ const navLinks = [
         rel="noreferrer"
         class="electric-cta inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--color-whatsapp)] px-4 py-3 text-sm font-bold text-white"
       >
-        Pedir presupuesto por WhatsApp
+        {landingContent.cta.primaryLabel}
       </a>
       <button
         type="button"

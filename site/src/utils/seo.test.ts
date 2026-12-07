@@ -37,7 +37,6 @@ const content: LandingContent = {
   contact: {
     whatsapp: '5492613465718',
     phoneLabel: '+54 9 2613 46-5718',
-    responseTimeLabel: 'Respuesta por WhatsApp',
   },
   cta: {
     whatsappMessage: 'Hola, quiero presupuesto',
@@ -47,13 +46,16 @@ const content: LandingContent = {
     detailLabel: 'Coordinar visita',
     mobileLabel: 'Coordinar',
   },
+  hero: {
+    servicesLinkLabel: 'Ver servicios',
+    requestNote: 'Coordinamos la visita y el presupuesto.',
+  },
   legal: {
     availability: 'Disponible',
     warranty: 'Garantia',
     serviceConditions: ['Condicion 1'],
     commercialNotice: 'Aviso',
   },
-  heroChecks: ['Obras'],
   trustPoints: ['Punto'],
   proofMetrics: [
     { value: '12+', label: 'Anios', detail: 'Experiencia' },

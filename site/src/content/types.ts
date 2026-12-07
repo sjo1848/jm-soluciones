@@ -93,7 +93,6 @@ export interface LandingContent {
   contact: {
     whatsapp: string;
     phoneLabel: string;
-    responseTimeLabel: string;
   };
   cta: {
     whatsappMessage: string;
@@ -103,13 +102,16 @@ export interface LandingContent {
     detailLabel: string;
     mobileLabel: string;
   };
+  hero: {
+    servicesLinkLabel: string;
+    requestNote: string;
+  };
   legal: {
     availability: string;
     warranty: string;
     serviceConditions: string[];
     commercialNotice: string;
   };
-  heroChecks: string[];
   trustPoints: string[];
   proofMetrics: ProofMetric[];
   processSteps: ProcessStep[];

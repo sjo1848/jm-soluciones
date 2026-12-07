@@ -1,11 +1,11 @@
 import type { LandingContent } from './types';
 
 const businessName = import.meta.env.PUBLIC_BUSINESS_NAME ?? 'JM Soluciones Electricas';
-const businessH1 = import.meta.env.PUBLIC_BUSINESS_H1 ?? 'Electricidad para Obras y Refacciones';
+const businessH1 = import.meta.env.PUBLIC_BUSINESS_H1 ?? 'Electricidad para obras y refacciones';
 const descriptor = import.meta.env.PUBLIC_BUSINESS_DESCRIPTOR ?? 'Viviendas • Locales • Obras';
 const subtitle =
   import.meta.env.PUBLIC_BUSINESS_SUBTITLE ??
-  'Instalaciones electricas para obras, ampliaciones y refacciones en Gran Mendoza. Relevamiento tecnico, presupuesto claro y coordinacion por WhatsApp.';
+  'Instalaciones, tableros y reparaciones eléctricas para viviendas, comercios y obras.';
 const locationLabel =
   import.meta.env.PUBLIC_LOCATION_LABEL ?? 'Cobertura en Gran Mendoza';
 const whatsapp = import.meta.env.PUBLIC_WHATSAPP ?? '5492613465718';
@@ -38,15 +38,18 @@ export const landingContent: LandingContent = {
   contact: {
     whatsapp,
     phoneLabel,
-    responseTimeLabel: 'Respuesta por WhatsApp',
   },
   cta: {
     whatsappMessage,
-    primaryLabel: 'Coordinar presupuesto por WhatsApp',
+    primaryLabel: 'Solicitar servicio por WhatsApp',
     servicesLabel: 'No se que servicio elegir',
     finalLabel: 'Coordinar visita por WhatsApp',
     detailLabel: 'Coordinar visita y presupuesto',
-    mobileLabel: 'Coordinar presupuesto',
+    mobileLabel: 'Solicitar servicio',
+  },
+  hero: {
+    servicesLinkLabel: 'Ver servicios',
+    requestNote: 'Contanos qué necesitás y en qué zona. Coordinamos la visita y el presupuesto.',
   },
   legal: {
     availability: 'Visitas coordinadas segun agenda, zona y alcance del trabajo.',
@@ -58,11 +61,6 @@ export const landingContent: LandingContent = {
     ],
     commercialNotice: 'Presupuesto, alcance y materiales definidos antes de ejecutar.',
   },
-  heroChecks: [
-    'Obras, ampliaciones y refacciones',
-    'Tableros, cableado y trifasica',
-    'Presupuesto y alcance antes de ejecutar',
-  ],
   trustPoints: [
     'Presupuesto tecnico antes de ejecutar',
     'Alcance definido por sector o etapa',
