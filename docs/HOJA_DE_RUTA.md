@@ -99,6 +99,10 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 3. Ejecutar preflight final y registrar evidencia de release con esos datos definitivos.
 4. Publicar el sitio y ejecutar una validación posdeploy de SEO, rendimiento y conversión.
 
+### 2026-12-07 — Remediación de dependencias
+
+- El issue #10 sigue la actualización de Astro, Node y herramientas de build. La web de Cloudflare Pages continúa siendo estática. El cambio debe validar la versión de Node de build y el quality gate antes de cualquier integración.
+
 ## Regla de continuidad
 
 - Cada cambio relevante debe registrarse en este archivo con fecha.

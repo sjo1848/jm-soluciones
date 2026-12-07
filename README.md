@@ -22,7 +22,7 @@ El despliegue productivo continúa pendiente hasta confirmar:
 
 ## Stack
 
-- Astro 5
+- Astro 7
 - Tailwind CSS 4
 - TypeScript
 - Vitest
@@ -123,7 +123,7 @@ Comando equivalente:
 docker run --rm \
   -v "$PWD/site":/app \
   -w /app \
-  node:20-alpine \
+  node:24-alpine \
   sh -lc "npm ci && npm run release:preflight"
 ```
 
