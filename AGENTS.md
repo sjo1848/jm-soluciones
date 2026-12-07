@@ -17,7 +17,7 @@ Stack principal:
 - Nginx
 - GitHub Actions
 
-Estado: producto técnicamente preparado para validación final de release, pero todavía sin despliegue productivo. Faltan dominio y referencia o dirección final.
+Estado: sitio activo en `https://jm-soluciones.pages.dev`, servido por Cloudflare Pages desde `main`. El próximo release debe corregir la configuración de URL pública y validar los datos comerciales. Ver `docs/deploy/lanzamiento-comercial.md`.
 
 ## Estructura relevante
 
