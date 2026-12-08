@@ -16,7 +16,7 @@ export type ServiceGuideStage =
 export interface ServiceGuideOption<T extends string> {
   value: T;
   label: string;
-  description: string;
+  description?: string;
 }
 
 export interface ServiceGuideRecommendation {
@@ -27,107 +27,100 @@ export interface ServiceGuideRecommendation {
 }
 
 export const serviceGuideContent = {
-  eyebrow: 'Orientador interactivo',
-  title: 'Encontra el servicio adecuado en tres pasos',
-  description:
-    'Selecciona tu necesidad, la zona y el estado del trabajo. Al final vas a obtener una recomendacion y un mensaje listo para enviar por WhatsApp.',
+  title: '¿No sabés qué servicio necesitás?',
+  description: 'Respondé tres preguntas para encontrar por dónde empezar.',
+  openLabel: 'Usar el orientador',
+  contactLabel: 'Consultar por WhatsApp',
+  fallbackMessage: 'Hola, quisiera consultar por un trabajo eléctrico. Estoy en [zona].',
   needs: [
     {
       value: 'obras',
-      label: 'Obra, ampliacion o refaccion',
-      description: 'Instalacion nueva, reforma integral o trabajo electrico coordinado por etapas.',
+      label: 'Obra o refacción',
     },
     {
       value: 'tablero',
-      label: 'Problema en tablero',
-      description: 'Termicas que disparan, recalentamiento, protecciones o circuitos desordenados.',
+      label: 'Tablero eléctrico',
+      description: 'Térmicas que saltan o recalentamiento.',
     },
     {
       value: 'instalacion',
-      label: 'Instalacion domiciliaria o comercial',
-      description: 'Tomas, iluminacion, lineas dedicadas, cableado o ampliacion de circuitos.',
+      label: 'Instalación eléctrica',
     },
     {
       value: 'falla',
       label: 'Falla o cortocircuito',
-      description: 'Corte interno, olor a quemado, falta de energia o protecciones que disparan.',
+      description: 'Cortes internos o protecciones que saltan.',
     },
     {
       value: 'orientacion',
-      label: 'Todavia no estoy seguro',
-      description: 'Necesitas una primera orientacion para definir el alcance correcto.',
+      label: 'Todavía no sé',
     },
   ] satisfies ServiceGuideOption<ServiceGuideNeed>[],
   zones: [
-    { value: 'capital', label: 'Ciudad de Mendoza', description: 'Capital y zonas cercanas.' },
-    { value: 'godoy-cruz', label: 'Godoy Cruz', description: 'Visita coordinada segun agenda.' },
-    { value: 'guaymallen', label: 'Guaymallen', description: 'Visita coordinada segun agenda.' },
-    { value: 'las-heras', label: 'Las Heras', description: 'Visita coordinada segun agenda.' },
-    { value: 'lujan', label: 'Lujan de Cuyo', description: 'Visita coordinada segun agenda.' },
-    { value: 'otra', label: 'Otra zona', description: 'La cobertura se confirma antes de coordinar.' },
+    { value: 'capital', label: 'Ciudad de Mendoza' },
+    { value: 'godoy-cruz', label: 'Godoy Cruz' },
+    { value: 'guaymallen', label: 'Guaymallén' },
+    { value: 'las-heras', label: 'Las Heras' },
+    { value: 'lujan', label: 'Luján de Cuyo' },
+    { value: 'otra', label: 'Otra zona', description: 'Consultá si podemos ir.' },
   ] satisfies ServiceGuideOption<ServiceGuideZone>[],
   stages: [
     {
       value: 'por-comenzar',
-      label: 'Trabajo por comenzar',
-      description: 'Todavia no se inicio la ejecucion.',
+      label: 'Por empezar',
     },
     {
       value: 'en-ejecucion',
-      label: 'Trabajo en ejecucion',
-      description: 'La obra o refaccion ya esta avanzando.',
+      label: 'En curso',
     },
     {
       value: 'instalacion-existente',
-      label: 'Instalacion existente',
-      description: 'Se necesita revisar, ampliar o corregir una instalacion actual.',
+      label: 'Instalación existente',
     },
     {
       value: 'urgencia',
-      label: 'Urgencia o falla activa',
-      description: 'Existe una falla que requiere puesta en seguridad y diagnostico.',
+      label: 'Falla en curso',
     },
     {
       value: 'asesoramiento',
-      label: 'Necesito asesoramiento',
-      description: 'Buscas definir alternativas antes de ejecutar.',
+      label: 'Necesito orientación',
     },
   ] satisfies ServiceGuideOption<ServiceGuideStage>[],
   recommendations: {
     obras: {
       slug: 'electricidad-para-obras-y-refacciones-mendoza',
-      title: 'Electricidad para Obras y Refacciones',
+      title: 'Obras y refacciones',
       summary:
-        'La mejor opcion para instalaciones nuevas, ampliaciones y reformas que necesitan avance ordenado por sectores o etapas.',
-      messageSubject: 'electricidad para una obra, ampliacion o refaccion',
+        'Instalaciones eléctricas para obras nuevas, ampliaciones y reformas.',
+      messageSubject: 'electricidad para una obra o refacción',
     },
     tablero: {
       slug: 'reparacion-tableros-electricos-mendoza',
-      title: 'Reparacion de Tableros Electricos',
+      title: 'Tableros eléctricos',
       summary:
-        'Recomendado para revisar protecciones, recalentamientos, disparos recurrentes y distribucion de circuitos.',
-      messageSubject: 'revision o reparacion de un tablero electrico',
+        'Revisión y reparación de tableros, térmicas y disyuntores.',
+      messageSubject: 'la revisión de un tablero eléctrico',
     },
     instalacion: {
       slug: 'instalaciones-electricas-domiciliarias-mendoza',
-      title: 'Instalaciones Electricas Domiciliarias',
+      title: 'Instalaciones eléctricas',
       summary:
-        'Adecuado para nuevos tomas, iluminacion, lineas dedicadas, cableado y ampliaciones de circuitos.',
-      messageSubject: 'una instalacion electrica domiciliaria o comercial',
+        'Cableado, iluminación, tomas y circuitos para viviendas y comercios.',
+      messageSubject: 'una instalación eléctrica',
     },
     falla: {
       slug: 'cortocircuitos-urgencias-electricas-mendoza',
-      title: 'Cortocircuitos y Urgencias Electricas',
+      title: 'Fallas eléctricas',
       summary:
-        'La opcion indicada para aislar fallas, poner la instalacion en seguridad y recuperar el servicio por sectores.',
-      messageSubject: 'una falla o urgencia electrica',
+        'Revisamos cortes internos, cortocircuitos y otras fallas. Consultá disponibilidad.',
+      messageSubject: 'una falla eléctrica',
     },
     orientacion: {
       slug: 'electricidad-para-obras-y-refacciones-mendoza',
-      title: 'Orientacion tecnica inicial',
+      title: 'Orientación inicial',
       summary:
-        'Vamos a ordenar la necesidad primero y definir que revision o servicio corresponde antes de coordinar una visita.',
-      messageSubject: 'orientacion para definir un trabajo electrico',
+        'Contanos qué necesitás para definir qué trabajo corresponde.',
+      messageSubject: 'orientación para un trabajo eléctrico',
     },
   } satisfies Record<ServiceGuideNeed, ServiceGuideRecommendation>,
 } as const;

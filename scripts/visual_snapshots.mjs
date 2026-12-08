@@ -31,6 +31,7 @@ const captures = [
 
 const completeServiceGuide = async (page) => {
   const guide = page.locator('[data-service-guide]');
+  await page.getByText('Usar el orientador', { exact: true }).click();
   await guide.scrollIntoViewIfNeeded();
   await guide.locator('[data-question="need"][data-value="obras"]').click();
   await guide.locator('[data-guide-next="2"]').click();
@@ -59,7 +60,9 @@ try {
     });
 
     if (capture.path === '/' && !capture.prepare) {
-      const primaryCta = page.getByRole('link', { name: 'Solicitar servicio por WhatsApp', exact: true }).filter({ visible: true });
+      assert.equal(await page.getByText('5 años de experiencia', { exact: true }).count(), 1);
+      assert.equal(await page.locator('#orientador details').getAttribute('open'), null);
+      const primaryCta = page.locator('.hero-with-header-offset').getByRole('link', { name: 'Pedir presupuesto por WhatsApp', exact: true });
       const ctaBox = await primaryCta.boundingBox();
       assert.ok(ctaBox && ctaBox.y >= 0 && ctaBox.y + ctaBox.height <= capture.viewport.height,
         'La solicitud por WhatsApp debe quedar visible en la primera pantalla');

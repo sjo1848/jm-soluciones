@@ -7,12 +7,9 @@ import TrustBar from '../components/sections/TrustBar.astro';
 import ServiceGuide from '../components/sections/ServiceGuide.astro';
 import Services from '../components/sections/Services.astro';
 import ProcessFlow from '../components/sections/ProcessFlow.astro';
-import TechnicalScope from '../components/sections/TechnicalScope.astro';
-import WhyChooseUs from '../components/sections/WhyChooseUs.astro';
 import Zones from '../components/sections/Zones.astro';
 import Gallery from '../components/sections/Gallery.astro';
 import Faq from '../components/sections/Faq.astro';
-import Testimonials from '../components/sections/Testimonials.astro';
 import FinalCta from '../components/sections/FinalCta.astro';
 import Footer from '../components/sections/Footer.astro';
 import FloatingWhatsapp from '../components/sections/FloatingWhatsapp.astro';
@@ -69,9 +66,6 @@ const whatsappFloatingUrl = buildWhatsAppUrl(
   landingContent.cta.whatsappMessage,
   'flotante',
 );
-const topSellingService =
-  landingContent.servicesDetails.find((service) => service.slug === 'electricidad-para-obras-y-refacciones-mendoza') ??
-  landingContent.servicesDetails[0];
 // Reactivar cuando exista contenido publicado en Instagram.
 // const instagramUrl = import.meta.env.PUBLIC_INSTAGRAM_URL ?? '';
 const siteUrl = import.meta.env.PUBLIC_SITE_URL;
@@ -97,41 +91,15 @@ const schema = buildLandingPageSchema(landingContent, new URL(canonical), whatsa
     requestNote={landingContent.hero.requestNote}
     backgroundImage={heroBg}
   />
-  <TrustBar
-    points={landingContent.trustPoints}
-    metrics={landingContent.proofMetrics}
-  />
+  <TrustBar />
+  <Services />
   <ServiceGuide whatsappPhone={landingContent.contact.whatsapp} />
-  <Services
-    services={landingContent.servicesDetails}
-    whatsappPhone={landingContent.contact.whatsapp}
-    ctaLabel={landingContent.cta.servicesLabel}
-  />
-  <ProcessFlow steps={landingContent.processSteps} />
-  <TechnicalScope items={landingContent.technicalScope} />
   <Gallery categories={landingContent.galleryCategories} />
-  <WhyChooseUs points={landingContent.whyChoosePoints} />
-  <Testimonials testimonials={landingContent.testimonials} />
-  <Zones zones={landingContent.zones} coverageText={landingContent.zonesCoverageText} />
+  <ProcessFlow steps={landingContent.processSteps} />
+  <Zones zones={landingContent.localZones} coverageText={landingContent.zonesCoverageText} />
   <Faq items={landingContent.faq} />
-  <FinalCta
-    whatsappUrl={whatsappFinalUrl}
-    label={landingContent.cta.finalLabel}
-    availabilityLabel={landingContent.legal.availability}
-    warrantyLabel={landingContent.legal.warranty}
-    topServiceLabel={topSellingService.title}
-    serviceConditions={landingContent.legal.serviceConditions}
-    backgroundImage={finalCtaBg}
-  />
-  <Footer
-    brandName={landingContent.brand.name}
-    businessLabel={landingContent.footer.businessLabel}
-    phoneLabel={landingContent.contact.phoneLabel}
-    addressReference={landingContent.footer.addressReference}
-    coverageLabel={landingContent.footer.coverageLabel}
-    serviceConditions={landingContent.legal.serviceConditions}
-    commercialNotice={landingContent.legal.commercialNotice}
-  />
+  <FinalCta whatsappUrl={whatsappFinalUrl} backgroundImage={finalCtaBg} />
+  <Footer showConditions={false} />
   <FloatingWhatsapp whatsappUrl={whatsappFloatingUrl} />
   <MobileActionBar whatsappUrl={whatsappFloatingUrl} whatsappLabel={landingContent.cta.mobileLabel} />
 </BaseLayout>

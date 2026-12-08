@@ -16,10 +16,10 @@ const { brandName } = Astro.props;
 
 const navLinks = [
   { href: '/#servicios', label: 'Servicios' },
-  { href: '/#proceso', label: 'Cómo trabajamos' },
   { href: '/#trabajos', label: 'Trabajos' },
+  { href: '/#proceso', label: 'Cómo trabajamos' },
   { href: '/#cobertura', label: 'Cobertura' },
-  { href: '/#faq', label: 'Preguntas' },
+  { href: '/#faq', label: 'Preguntas frecuentes' },
 ];
 ---
 
@@ -30,15 +30,12 @@ const navLinks = [
   <span class="electric-strip"></span>
   <div class="site-header-inner container-shell flex items-center justify-between gap-4 py-2.5">
     <a href="/" class="group inline-flex min-w-0 flex-col justify-center py-1" aria-label={`${brandName}, inicio`}>
-      <p class="truncate text-lg font-extrabold uppercase leading-none tracking-[0.04em] text-[var(--color-text)] transition-colors group-hover:text-[var(--color-brand-soft)] md:text-xl">
+      <p class="text-balance text-base font-extrabold uppercase leading-tight sm:text-lg tracking-[0.04em] text-[var(--color-text)] transition-colors group-hover:text-[var(--color-brand-soft)] md:text-xl">
         {brandName}
-      </p>
-      <p class="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)] sm:block">
-        Obras, refacciones e instalaciones
       </p>
     </a>
 
-    <nav class="hidden items-center gap-5 text-sm font-semibold text-[var(--color-text-muted)] lg:flex" aria-label="Navegación principal">
+    <nav class="hidden items-center gap-3 text-sm xl:gap-5 font-semibold text-[var(--color-text-muted)] lg:flex" aria-label="Navegación principal">
       {navLinks.map((link) => (
         <a href={link.href} class="electric-link transition-colors hover:text-[var(--color-brand-soft)]">{link.label}</a>
       ))}
@@ -106,7 +103,6 @@ const navLinks = [
     <div class="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
       <div>
         <p class="text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--color-text)]">{brandName}</p>
-        <p class="mt-1 text-xs text-[var(--color-text-muted)]">Electricidad para obras y refacciones</p>
       </div>
       <button id="mobile-menu-close" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-text)]" aria-label="Cerrar menú">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-5">

@@ -82,7 +82,7 @@ wa_count="$(count_matches 'https://wa.me/[^"]*')"
 assert_count_eq "h1_count" "$h1_count" 1
 assert_count_ge "wa_link_count" "$wa_count" 5
 
-for section in servicios proceso especialidades diferenciales cobertura faq testimonios; do
+for section in servicios orientador trabajos proceso cobertura faq; do
   assert_contains "section_$section" "id=\"$section\""
 done
 

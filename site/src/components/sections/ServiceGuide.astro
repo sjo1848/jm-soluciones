@@ -1,5 +1,4 @@
 ---
-import SectionTitle from '../ui/SectionTitle.astro';
 import { serviceGuideContent } from '../../content/service-guide';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
@@ -10,70 +9,24 @@ interface Props {
 const { whatsappPhone } = Astro.props;
 const fallbackWhatsAppUrl = buildWhatsAppUrl(
   whatsappPhone,
-  'Hola, quiero orientacion para definir un trabajo electrico.\nZona: [barrio/ciudad]\nNecesidad: [detalle]',
+  serviceGuideContent.fallbackMessage,
   'orientador',
 );
 ---
 
-<section class="py-16 md:py-18" id="orientador">
-  <div class="container-shell">
-    <SectionTitle
-      eyebrow={serviceGuideContent.eyebrow}
-      title={serviceGuideContent.title}
-      description={serviceGuideContent.description}
-    />
-
-    <div
-      class="grid gap-6 lg:grid-cols-[0.72fr_1.28fr] lg:items-start"
-      data-service-guide
-      data-phone={whatsappPhone}
-    >
-      <aside class="panel animate-on-scroll p-6 md:p-7" aria-label="Como funciona el orientador">
-        <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-brand-soft)]">
-          Consulta mas clara
-        </p>
-        <h3 class="mt-3 text-2xl font-extrabold leading-tight text-[var(--color-text)]">
-          Llega a WhatsApp con los datos principales ordenados
-        </h3>
-        <p class="mt-3 text-sm leading-relaxed text-[var(--color-text-muted)]">
-          No pedimos datos personales ni reemplazamos el relevamiento tecnico. El objetivo es identificar el punto de partida y evitar mensajes incompletos.
-        </p>
-
-        <ol class="mt-6 space-y-4">
-          <li class="flex gap-3">
-            <span class="guide-step-number">1</span>
-            <div>
-              <p class="font-bold text-[var(--color-text)]">Selecciona la necesidad</p>
-              <p class="mt-1 text-sm text-[var(--color-text-muted)]">Obra, tablero, instalacion, falla u orientacion.</p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <span class="guide-step-number">2</span>
-            <div>
-              <p class="font-bold text-[var(--color-text)]">Indica la zona</p>
-              <p class="mt-1 text-sm text-[var(--color-text-muted)]">La cobertura final se confirma antes de coordinar.</p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <span class="guide-step-number">3</span>
-            <div>
-              <p class="font-bold text-[var(--color-text)]">Recibe una recomendacion</p>
-              <p class="mt-1 text-sm text-[var(--color-text-muted)]">Se genera un mensaje editable para WhatsApp.</p>
-            </div>
-          </li>
-        </ol>
-
-        <a
-          href={fallbackWhatsAppUrl}
-          target="_blank"
-          rel="noreferrer"
-          class="mt-7 inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-4 py-3 text-sm font-bold text-[var(--color-text)] transition hover:border-[var(--color-brand-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-soft)]"
-        >
-          Prefiero consultar directamente
-        </a>
-      </aside>
-
-      <div class="electric-card panel animate-on-scroll overflow-hidden p-5 md:p-7">
+<section class="container-shell pt-5" id="orientador" aria-labelledby="guide-title">
+  <div class="panel rounded-xl p-5 md:p-6">
+    <h2 id="guide-title" class="text-xl font-extrabold text-[var(--color-text)]">{serviceGuideContent.title}</h2>
+    <p class="mt-1 text-sm text-[var(--color-text-muted)]">{serviceGuideContent.description}</p>
+    <a href={fallbackWhatsAppUrl} target="_blank" rel="noreferrer"
+      class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-[var(--color-brand-soft)] underline underline-offset-4">
+      {serviceGuideContent.contactLabel}
+    </a>
+    <details class="mt-2">
+      <summary class="min-h-11 cursor-pointer rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm font-bold text-[var(--color-text)]">
+        {serviceGuideContent.openLabel}
+      </summary>
+      <div class="electric-card mt-4 overflow-hidden p-4 md:p-6" data-service-guide data-phone={whatsappPhone}>
         <ol class="guide-progress" aria-label="Progreso del orientador">
           <li class="guide-progress-item" data-guide-progress="1" aria-current="step">
             <span>1</span>
@@ -85,16 +38,15 @@ const fallbackWhatsAppUrl = buildWhatsAppUrl(
           </li>
           <li class="guide-progress-item" data-guide-progress="3">
             <span>3</span>
-            <strong>Estado</strong>
+            <strong>Etapa</strong>
           </li>
         </ol>
 
         <p class="sr-only" aria-live="polite" data-guide-status></p>
 
         <div class="guide-panel mt-7" data-guide-step="1">
-          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Paso 1 de 3</p>
           <h3 class="mt-2 text-2xl font-extrabold text-[var(--color-text)]" tabindex="-1" data-step-heading>
-            ¿Que necesitas resolver?
+            ¿Qué necesitás resolver?
           </h3>
           <div class="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Tipo de necesidad">
             {serviceGuideContent.needs.map((option) => (
@@ -108,21 +60,20 @@ const fallbackWhatsAppUrl = buildWhatsAppUrl(
                 aria-pressed="false"
               >
                 <strong>{option.label}</strong>
-                <span>{option.description}</span>
+                {'description' in option && option.description && <span>{option.description}</span>}
               </button>
             ))}
           </div>
           <div class="mt-6 flex justify-end">
             <button type="button" class="guide-primary-button" data-guide-next="2" disabled>
-              Continuar a zona
+              Siguiente
             </button>
           </div>
         </div>
 
         <div class="guide-panel mt-7" data-guide-step="2" hidden>
-          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Paso 2 de 3</p>
           <h3 class="mt-2 text-2xl font-extrabold text-[var(--color-text)]" tabindex="-1" data-step-heading>
-            ¿En que zona se realizaria?
+            ¿En qué zona es el trabajo?
           </h3>
           <div class="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Zona del trabajo">
             {serviceGuideContent.zones.map((option) => (
@@ -136,22 +87,21 @@ const fallbackWhatsAppUrl = buildWhatsAppUrl(
                 aria-pressed="false"
               >
                 <strong>{option.label}</strong>
-                <span>{option.description}</span>
+                {'description' in option && option.description && <span>{option.description}</span>}
               </button>
             ))}
           </div>
           <div class="mt-6 flex flex-wrap justify-between gap-3">
             <button type="button" class="guide-secondary-button" data-guide-back="1">Volver</button>
             <button type="button" class="guide-primary-button" data-guide-next="3" disabled>
-              Continuar al estado
+              Siguiente
             </button>
           </div>
         </div>
 
         <div class="guide-panel mt-7" data-guide-step="3" hidden>
-          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Paso 3 de 3</p>
           <h3 class="mt-2 text-2xl font-extrabold text-[var(--color-text)]" tabindex="-1" data-step-heading>
-            ¿Cual es el estado actual?
+            ¿En qué etapa está el trabajo?
           </h3>
           <div class="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Estado del trabajo">
             {serviceGuideContent.stages.map((option) => (
@@ -165,20 +115,20 @@ const fallbackWhatsAppUrl = buildWhatsAppUrl(
                 aria-pressed="false"
               >
                 <strong>{option.label}</strong>
-                <span>{option.description}</span>
+                {'description' in option && option.description && <span>{option.description}</span>}
               </button>
             ))}
           </div>
           <div class="mt-6 flex flex-wrap justify-between gap-3">
             <button type="button" class="guide-secondary-button" data-guide-back="2">Volver</button>
             <button type="button" class="guide-primary-button" data-guide-finish disabled>
-              Ver recomendacion
+              Ver recomendación
             </button>
           </div>
         </div>
 
         <div class="guide-result mt-7" data-guide-result hidden>
-          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Recomendacion inicial</p>
+          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Servicio sugerido</p>
           <h3 class="mt-2 text-3xl font-extrabold leading-tight text-[var(--color-text)]" tabindex="-1" data-guide-result-title></h3>
           <p class="mt-3 max-w-2xl leading-relaxed text-[var(--color-text-muted)]" data-guide-result-summary></p>
 
@@ -192,7 +142,7 @@ const fallbackWhatsAppUrl = buildWhatsAppUrl(
               <dd data-guide-selected="zone"></dd>
             </div>
             <div class="guide-result-detail">
-              <dt>Estado</dt>
+              <dt>Etapa</dt>
               <dd data-guide-selected="stage"></dd>
             </div>
           </dl>
@@ -205,24 +155,24 @@ const fallbackWhatsAppUrl = buildWhatsAppUrl(
               class="electric-cta inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--color-whatsapp)] px-6 py-3 text-center text-sm font-extrabold text-white transition hover:bg-[var(--color-whatsapp-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-whatsapp)]"
               data-guide-whatsapp
             >
-              Enviar consulta por WhatsApp
+              Consultar por WhatsApp
             </a>
             <a
               href="#"
               class="electric-cta-secondary inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-6 py-3 text-center text-sm font-bold text-[var(--color-text)] transition hover:border-[var(--color-brand-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-soft)]"
               data-guide-service-link
             >
-              Ver alcance del servicio
+              Ver detalles del servicio
             </a>
           </div>
 
           <div class="mt-6 flex flex-wrap gap-3 border-t border-[var(--color-border)] pt-5">
-            <button type="button" class="guide-secondary-button" data-guide-result-back>Modificar estado</button>
-            <button type="button" class="guide-secondary-button" data-guide-reset>Empezar de nuevo</button>
+            <button type="button" class="guide-secondary-button" data-guide-result-back>Cambiar etapa</button>
+            <button type="button" class="guide-secondary-button" data-guide-reset>Volver a empezar</button>
           </div>
         </div>
       </div>
-    </div>
+    </details>
   </div>
 </section>
 
@@ -294,7 +244,7 @@ const fallbackWhatsAppUrl = buildWhatsAppUrl(
         });
 
         updateContinueButton(question);
-        if (status) status.textContent = `${button.dataset.label ?? 'Opcion'} seleccionada`;
+        if (status) status.textContent = `${button.dataset.label ?? 'Opción'} seleccionada`;
       });
     });
 
@@ -345,7 +295,7 @@ const fallbackWhatsAppUrl = buildWhatsAppUrl(
         if (output) output.textContent = getSelectedLabel(question);
       });
 
-      if (status) status.textContent = `Recomendacion: ${recommendation.title}`;
+      if (status) status.textContent = `Recomendación: ${recommendation.title}`;
       title?.focus({ preventScroll: true });
     });
 

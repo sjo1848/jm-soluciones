@@ -74,7 +74,7 @@ if [[ -f "$INDEX_FILE" ]]; then
   assert_count_ge "h2_count" "$h2_count" 5
   assert_count_ge "wa_link_count" "$wa_count" 5
 
-  for section in servicios proceso especialidades diferenciales cobertura faq testimonios; do
+  for section in servicios orientador trabajos proceso cobertura faq; do
     assert_contains "section_$section" "id=\"$section\"" "$INDEX_FILE"
   done
 

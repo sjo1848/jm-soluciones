@@ -24,15 +24,15 @@ describe('service guide', () => {
 
   it('mantiene una salida util cuando el usuario no conoce el servicio', () => {
     const recommendation = getServiceGuideRecommendation('orientacion');
-    expect(recommendation.title).toBe('Orientacion tecnica inicial');
+    expect(recommendation.title).toBe('Orientación inicial');
     expect(recommendation.slug).toBe('electricidad-para-obras-y-refacciones-mendoza');
   });
 
   it('genera un mensaje con necesidad, zona y estado', () => {
     const message = buildServiceGuideMessage(selection);
-    expect(message).toContain('Obra, ampliacion o refaccion');
+    expect(message).toContain('Obra o refacción');
     expect(message).toContain('Godoy Cruz');
-    expect(message).toContain('Trabajo en ejecucion');
+    expect(message).toContain('Etapa: En curso');
   });
 
   it('genera una URL de WhatsApp atribuida al orientador', () => {

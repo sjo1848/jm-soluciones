@@ -22,20 +22,6 @@ export function buildLocalBusinessSchema(
     },
   }));
 
-  const reviews = content.testimonials.map((testimonial) => ({
-    '@type': 'Review',
-    reviewRating: {
-      '@type': 'Rating',
-      ratingValue: '5',
-      bestRating: '5',
-    },
-    author: {
-      '@type': 'Person',
-      name: testimonial.name,
-    },
-    reviewBody: testimonial.quote,
-  }));
-
   return {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -61,14 +47,8 @@ export function buildLocalBusinessSchema(
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'Servicios electricos para obras, refacciones y tableros',
+      name: 'Servicios eléctricos para obras, refacciones y tableros',
       itemListElement: serviceItems,
-    },
-    review: reviews,
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '5.0',
-      reviewCount: reviews.length.toString(),
     },
     sameAs,
   };
@@ -166,13 +146,12 @@ export function buildLocalZonePageSchema(
         },
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
-          name: `Servicios electricos en ${zone.name}`,
+          name: `Servicios eléctricos en ${zone.name}`,
           itemListElement: serviceItems,
         },
         offers: {
           '@type': 'Offer',
           url: whatsappUrl,
-          availability: 'https://schema.org/InStock',
         },
         mainEntityOfPage: {
           '@type': 'WebPage',
@@ -229,7 +208,6 @@ export function buildServicePageSchema(
         offers: {
           '@type': 'Offer',
           url: whatsappUrl,
-          availability: 'https://schema.org/InStock',
         },
         mainEntityOfPage: {
           '@type': 'WebPage',

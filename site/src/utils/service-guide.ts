@@ -34,9 +34,7 @@ export function buildServiceGuideMessage(selection: ServiceGuideSelection): stri
     '',
     `Necesidad: ${needLabel}`,
     `Zona: ${zoneLabel}`,
-    `Estado actual: ${stageLabel}`,
-    '',
-    'Quisiera recibir orientacion y coordinar un relevamiento o presupuesto.',
+    `Etapa: ${stageLabel}`,
   ].join('\n');
 }
 
