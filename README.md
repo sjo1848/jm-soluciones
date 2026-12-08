@@ -232,7 +232,6 @@ Usar `site/.env.example` como referencia. No commitear archivos `.env` reales.
 - `PUBLIC_BUSINESS_H1`
 - `PUBLIC_BUSINESS_DESCRIPTOR`
 - `PUBLIC_BUSINESS_SUBTITLE`
-- `PUBLIC_BUSINESS_LABEL`
 
 ### Contacto y conversión
 
@@ -244,7 +243,6 @@ Usar `site/.env.example` como referencia. No commitear archivos `.env` reales.
 ### Ubicación y cobertura
 
 - `PUBLIC_LOCATION_LABEL`
-- `PUBLIC_COVERAGE_LABEL`
 - `PUBLIC_ADDRESS_REFERENCE`
 - `PUBLIC_ADDRESS_LOCALITY`
 - `PUBLIC_ADDRESS_COUNTRY`

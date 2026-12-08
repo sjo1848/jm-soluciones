@@ -74,7 +74,7 @@ if [[ -f "$INDEX_FILE" ]]; then
   assert_count_ge "h2_count" "$h2_count" 5
   assert_count_ge "wa_link_count" "$wa_count" 5
 
-  for section in servicios proceso especialidades diferenciales cobertura faq testimonios; do
+  for section in servicios orientador trabajos proceso cobertura faq; do
     assert_contains "section_$section" "id=\"$section\"" "$INDEX_FILE"
   done
 
@@ -83,6 +83,15 @@ if [[ -f "$INDEX_FILE" ]]; then
   assert_contains "canonical" "<link rel=\"canonical\"" "$INDEX_FILE"
   assert_contains "schema_localbusiness" "\"@type\":\"LocalBusiness\"" "$INDEX_FILE"
   assert_contains "schema_offercatalog" "\"@type\":\"OfferCatalog\"" "$INDEX_FILE"
+fi
+
+if [[ -d "$DIST_DIR" ]]; then
+  if grep -rlF --include='*.html' 'ampliaciónes' "$DIST_DIR"; then
+    echo "FAIL errata ampliaciónes en HTML público"
+    fail=1
+  else
+    echo "OK   HTML público sin la errata ampliaciónes"
+  fi
 fi
 
 echo

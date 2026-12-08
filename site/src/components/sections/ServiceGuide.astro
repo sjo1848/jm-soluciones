@@ -1,544 +1,274 @@
 ---
-import SectionTitle from '../ui/SectionTitle.astro';
-import { serviceGuideContent } from '../../content/service-guide';
-import { buildWhatsAppUrl } from '../../utils/whatsapp';
+import '../../styles/service-guide.css';
+import { landingContent } from '../../content/landing';
+import { serviceGuideContent, type ServiceGuideNeed, type ServiceGuideZone } from '../../content/service-guide';
 
 interface Props {
-  whatsappPhone: string;
+  need?: ServiceGuideNeed;
+  zone?: ServiceGuideZone;
 }
 
-const { whatsappPhone } = Astro.props;
-const fallbackWhatsAppUrl = buildWhatsAppUrl(
-  whatsappPhone,
-  'Hola, quiero orientacion para definir un trabajo electrico.\nZona: [barrio/ciudad]\nNecesidad: [detalle]',
-  'orientador',
-);
+const { need, zone } = Astro.props;
+const { whatsapp } = landingContent.contact;
+const steps = [
+  { key: 'need', title: '¿Qué necesitás resolver?', options: serviceGuideContent.needs },
+  { key: 'zone', title: '¿En qué zona es el trabajo?', options: serviceGuideContent.zones },
+  { key: 'stage', title: '¿En qué etapa está el trabajo?', options: serviceGuideContent.stages },
+] as const;
+
+const needIcons: Record<ServiceGuideNeed, string> = {
+  obras: 'M2 18h20M4 18v-4a8 8 0 0 1 5-7.4M20 18v-4a8 8 0 0 0-5-7.4M9 11V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5',
+  tablero: 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h6',
+  instalacion: 'M9 3v5m6-5v5M7 8h10v3a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5V8zm5 8v5',
+  falla: 'M13 2 4 13h7l-1 9 9-11h-7l1-9z',
+  orientacion: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.8-3 4m.1 3h.01',
+};
 ---
 
-<section class="py-16 md:py-18" id="orientador">
-  <div class="container-shell">
-    <SectionTitle
-      eyebrow={serviceGuideContent.eyebrow}
-      title={serviceGuideContent.title}
-      description={serviceGuideContent.description}
-    />
-
-    <div
-      class="grid gap-6 lg:grid-cols-[0.72fr_1.28fr] lg:items-start"
-      data-service-guide
-      data-phone={whatsappPhone}
-    >
-      <aside class="panel animate-on-scroll p-6 md:p-7" aria-label="Como funciona el orientador">
-        <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-brand-soft)]">
-          Consulta mas clara
-        </p>
-        <h3 class="mt-3 text-2xl font-extrabold leading-tight text-[var(--color-text)]">
-          Llega a WhatsApp con los datos principales ordenados
-        </h3>
-        <p class="mt-3 text-sm leading-relaxed text-[var(--color-text-muted)]">
-          No pedimos datos personales ni reemplazamos el relevamiento tecnico. El objetivo es identificar el punto de partida y evitar mensajes incompletos.
-        </p>
-
-        <ol class="mt-6 space-y-4">
-          <li class="flex gap-3">
-            <span class="guide-step-number">1</span>
-            <div>
-              <p class="font-bold text-[var(--color-text)]">Selecciona la necesidad</p>
-              <p class="mt-1 text-sm text-[var(--color-text-muted)]">Obra, tablero, instalacion, falla u orientacion.</p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <span class="guide-step-number">2</span>
-            <div>
-              <p class="font-bold text-[var(--color-text)]">Indica la zona</p>
-              <p class="mt-1 text-sm text-[var(--color-text-muted)]">La cobertura final se confirma antes de coordinar.</p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <span class="guide-step-number">3</span>
-            <div>
-              <p class="font-bold text-[var(--color-text)]">Recibe una recomendacion</p>
-              <p class="mt-1 text-sm text-[var(--color-text-muted)]">Se genera un mensaje editable para WhatsApp.</p>
-            </div>
-          </li>
-        </ol>
-
-        <a
-          href={fallbackWhatsAppUrl}
-          target="_blank"
-          rel="noreferrer"
-          class="mt-7 inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-4 py-3 text-sm font-bold text-[var(--color-text)] transition hover:border-[var(--color-brand-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-soft)]"
-        >
-          Prefiero consultar directamente
-        </a>
-      </aside>
-
-      <div class="electric-card panel animate-on-scroll overflow-hidden p-5 md:p-7">
-        <ol class="guide-progress" aria-label="Progreso del orientador">
-          <li class="guide-progress-item" data-guide-progress="1" aria-current="step">
-            <span>1</span>
-            <strong>Necesidad</strong>
-          </li>
-          <li class="guide-progress-item" data-guide-progress="2">
-            <span>2</span>
-            <strong>Zona</strong>
-          </li>
-          <li class="guide-progress-item" data-guide-progress="3">
-            <span>3</span>
-            <strong>Estado</strong>
-          </li>
-        </ol>
-
-        <p class="sr-only" aria-live="polite" data-guide-status></p>
-
-        <div class="guide-panel mt-7" data-guide-step="1">
-          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Paso 1 de 3</p>
-          <h3 class="mt-2 text-2xl font-extrabold text-[var(--color-text)]" tabindex="-1" data-step-heading>
-            ¿Que necesitas resolver?
-          </h3>
-          <div class="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Tipo de necesidad">
-            {serviceGuideContent.needs.map((option) => (
-              <button
-                type="button"
-                class="guide-option"
-                data-guide-option
-                data-question="need"
-                data-value={option.value}
-                data-label={option.label}
-                aria-pressed="false"
-              >
-                <strong>{option.label}</strong>
-                <span>{option.description}</span>
-              </button>
-            ))}
-          </div>
-          <div class="mt-6 flex justify-end">
-            <button type="button" class="guide-primary-button" data-guide-next="2" disabled>
-              Continuar a zona
-            </button>
-          </div>
+<dialog id="presupuesto" class="budget-dialog" aria-labelledby="budget-title" data-service-guide
+  data-phone={whatsapp} data-need={need} data-zone={zone}>
+  <div class="budget-layout">
+    <header class="budget-header">
+      <div class="budget-header-row">
+        <div>
+          <h2 id="budget-title" class="budget-title">Pedí tu presupuesto</h2>
+          <p id="budget-progress-count" class="budget-counter" data-budget-counter>Paso 1 de 3</p>
         </div>
-
-        <div class="guide-panel mt-7" data-guide-step="2" hidden>
-          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Paso 2 de 3</p>
-          <h3 class="mt-2 text-2xl font-extrabold text-[var(--color-text)]" tabindex="-1" data-step-heading>
-            ¿En que zona se realizaria?
-          </h3>
-          <div class="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Zona del trabajo">
-            {serviceGuideContent.zones.map((option) => (
-              <button
-                type="button"
-                class="guide-option"
-                data-guide-option
-                data-question="zone"
-                data-value={option.value}
-                data-label={option.label}
-                aria-pressed="false"
-              >
-                <strong>{option.label}</strong>
-                <span>{option.description}</span>
-              </button>
-            ))}
-          </div>
-          <div class="mt-6 flex flex-wrap justify-between gap-3">
-            <button type="button" class="guide-secondary-button" data-guide-back="1">Volver</button>
-            <button type="button" class="guide-primary-button" data-guide-next="3" disabled>
-              Continuar al estado
-            </button>
-          </div>
-        </div>
-
-        <div class="guide-panel mt-7" data-guide-step="3" hidden>
-          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Paso 3 de 3</p>
-          <h3 class="mt-2 text-2xl font-extrabold text-[var(--color-text)]" tabindex="-1" data-step-heading>
-            ¿Cual es el estado actual?
-          </h3>
-          <div class="mt-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Estado del trabajo">
-            {serviceGuideContent.stages.map((option) => (
-              <button
-                type="button"
-                class="guide-option"
-                data-guide-option
-                data-question="stage"
-                data-value={option.value}
-                data-label={option.label}
-                aria-pressed="false"
-              >
-                <strong>{option.label}</strong>
-                <span>{option.description}</span>
-              </button>
-            ))}
-          </div>
-          <div class="mt-6 flex flex-wrap justify-between gap-3">
-            <button type="button" class="guide-secondary-button" data-guide-back="2">Volver</button>
-            <button type="button" class="guide-primary-button" data-guide-finish disabled>
-              Ver recomendacion
-            </button>
-          </div>
-        </div>
-
-        <div class="guide-result mt-7" data-guide-result hidden>
-          <p class="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-brand-soft)]">Recomendacion inicial</p>
-          <h3 class="mt-2 text-3xl font-extrabold leading-tight text-[var(--color-text)]" tabindex="-1" data-guide-result-title></h3>
-          <p class="mt-3 max-w-2xl leading-relaxed text-[var(--color-text-muted)]" data-guide-result-summary></p>
-
-          <dl class="mt-6 grid gap-3 sm:grid-cols-3">
-            <div class="guide-result-detail">
-              <dt>Necesidad</dt>
-              <dd data-guide-selected="need"></dd>
-            </div>
-            <div class="guide-result-detail">
-              <dt>Zona</dt>
-              <dd data-guide-selected="zone"></dd>
-            </div>
-            <div class="guide-result-detail">
-              <dt>Estado</dt>
-              <dd data-guide-selected="stage"></dd>
-            </div>
-          </dl>
-
-          <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-            <a
-              href="#"
-              target="_blank"
-              rel="noreferrer"
-              class="electric-cta inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--color-whatsapp)] px-6 py-3 text-center text-sm font-extrabold text-white transition hover:bg-[var(--color-whatsapp-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-whatsapp)]"
-              data-guide-whatsapp
-            >
-              Enviar consulta por WhatsApp
-            </a>
-            <a
-              href="#"
-              class="electric-cta-secondary inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-6 py-3 text-center text-sm font-bold text-[var(--color-text)] transition hover:border-[var(--color-brand-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-soft)]"
-              data-guide-service-link
-            >
-              Ver alcance del servicio
-            </a>
-          </div>
-
-          <div class="mt-6 flex flex-wrap gap-3 border-t border-[var(--color-border)] pt-5">
-            <button type="button" class="guide-secondary-button" data-guide-result-back>Modificar estado</button>
-            <button type="button" class="guide-secondary-button" data-guide-reset>Empezar de nuevo</button>
-          </div>
-        </div>
+        <button type="button" class="budget-close" data-budget-close aria-label="Cerrar solicitud de presupuesto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
       </div>
+      <div class="budget-progress" aria-hidden="true">
+        {steps.map(() => <span data-budget-segment />)}
+      </div>
+    </header>
+
+    <div class="budget-scroll" data-budget-scroll>
+      {steps.map(({ key, title, options }, index) => (
+        <section class="budget-screen" data-budget-screen={index} hidden>
+          <h3 class="budget-heading" tabindex="-1" aria-describedby="budget-progress-count" data-budget-heading>{title}</h3>
+          <div class="budget-options" role="group" aria-label={title}>
+            {options.map((option) => (
+              <button type="button" class="budget-option"
+                data-question={key} data-value={option.value} aria-pressed="false">
+                {key === 'need' && (
+                  <span class="budget-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d={needIcons[option.value as ServiceGuideNeed]} />
+                    </svg>
+                  </span>
+                )}
+                <span data-budget-option-label>{option.label}</span>
+                <svg class="budget-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section class="budget-screen" data-budget-screen="3" data-guide-result hidden>
+        <h3 class="budget-heading" tabindex="-1" aria-describedby="budget-progress-count" data-budget-heading>Tu consulta está lista</h3>
+        <dl class="budget-answers">
+          <div><dt>Necesidad</dt><dd data-budget-answer="need"></dd></div>
+          <div><dt>Zona</dt><dd data-budget-answer="zone"></dd></div>
+          <div><dt>Etapa</dt><dd data-budget-answer="stage"></dd></div>
+        </dl>
+        <div class="budget-recommendation">
+          <p class="budget-label">Servicio sugerido</p>
+          <p class="budget-recommendation-title" data-budget-service></p>
+          <p data-budget-summary></p>
+        </div>
+        <div class="budget-message">
+          <p class="budget-label">Vista previa del mensaje</p>
+          <pre data-budget-message></pre>
+        </div>
+        <a class="budget-submit electric-cta" data-guide-whatsapp target="_blank" rel="noreferrer">
+          Enviar consulta por WhatsApp
+        </a>
+        <button type="button" class="budget-link" data-budget-reset>Volver a empezar</button>
+      </section>
     </div>
+
+    <footer class="budget-footer">
+      <button type="button" class="budget-link" data-budget-back hidden>Volver</button>
+      <a class="budget-link budget-direct" data-budget-direct target="_blank" rel="noreferrer">
+        Consultar por WhatsApp
+      </a>
+    </footer>
   </div>
-</section>
+</dialog>
 
 <script>
-  import {
-    buildServiceGuideWhatsAppUrl,
-    getServiceGuideRecommendation,
-    type ServiceGuideSelection,
-  } from '../../utils/service-guide';
+  import { buildServiceGuideWhatsAppUrl, getServiceGuideRecommendation, type ServiceGuideSelection } from '../../utils/service-guide';
+  import { isWhatsAppSource, type WhatsAppSource } from '../../utils/whatsapp';
 
-  type GuideQuestion = keyof ServiceGuideSelection;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-service-guide]');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const screens = [...dialog.querySelectorAll<HTMLElement>('[data-budget-screen]')];
+    const options = [...dialog.querySelectorAll<HTMLButtonElement>('[data-question]')];
+    const counter = dialog.querySelector<HTMLElement>('[data-budget-counter]')!;
+    const segments = [...dialog.querySelectorAll<HTMLElement>('[data-budget-segment]')];
+    const scrollArea = dialog.querySelector<HTMLElement>('[data-budget-scroll]')!;
+    const back = dialog.querySelector<HTMLButtonElement>('[data-budget-back]')!;
+    const direct = dialog.querySelector<HTMLAnchorElement>('[data-budget-direct]')!;
+    const submit = dialog.querySelector<HTMLAnchorElement>('[data-guide-whatsapp]')!;
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const phone = dialog.dataset.phone ?? '';
 
-  document.querySelectorAll<HTMLElement>('[data-service-guide]').forEach((root) => {
-    const phone = root.dataset.phone ?? '';
-    const selection: Partial<Record<GuideQuestion, string>> = {};
-    const status = root.querySelector<HTMLElement>('[data-guide-status]');
-    const result = root.querySelector<HTMLElement>('[data-guide-result]');
+    let step = 0;
+    let selection: Partial<ServiceGuideSelection> = {};
+    let source: WhatsAppSource = 'orientador';
+    let returnFocus: HTMLElement | null = null;
+    let scrollPosition = { x: 0, y: 0 };
+    let advancing = false;
+    let session = 0;
 
-    const getSelectedLabel = (question: GuideQuestion) => {
-      const selectedButton = root.querySelector<HTMLButtonElement>(
-        `[data-guide-option][data-question="${question}"][aria-pressed="true"]`,
-      );
-      return selectedButton?.dataset.label ?? '';
-    };
+    const getOption = (key: keyof ServiceGuideSelection, value: string | undefined) =>
+      options.find((option) => option.dataset.question === key && option.dataset.value === value);
 
-    const setProgress = (step: number) => {
-      root.querySelectorAll<HTMLElement>('[data-guide-progress]').forEach((item) => {
-        const itemStep = Number(item.dataset.guideProgress);
-        if (itemStep === step) item.setAttribute('aria-current', 'step');
-        else item.removeAttribute('aria-current');
-        item.dataset.complete = itemStep < step || step === 4 ? 'true' : 'false';
-      });
-    };
-
-    const showStep = (step: number, focusHeading = true) => {
-      root.querySelectorAll<HTMLElement>('[data-guide-step]').forEach((panel) => {
-        panel.hidden = Number(panel.dataset.guideStep) !== step;
-      });
-      if (result) result.hidden = true;
-      setProgress(step);
-      if (status) status.textContent = `Paso ${step} de 3`;
-
-      if (focusHeading) {
-        const heading = root.querySelector<HTMLElement>(
-          `[data-guide-step="${step}"] [data-step-heading]`,
-        );
-        heading?.focus({ preventScroll: true });
+    function syncOptions() {
+      for (const option of options) {
+        const key = option.dataset.question as keyof ServiceGuideSelection;
+        option.setAttribute('aria-pressed', String(selection[key] === option.dataset.value));
       }
-    };
+    }
 
-    const updateContinueButton = (question: GuideQuestion) => {
-      const target = question === 'need' ? '2' : question === 'zone' ? '3' : null;
-      const button = target
-        ? root.querySelector<HTMLButtonElement>(`[data-guide-next="${target}"]`)
-        : root.querySelector<HTMLButtonElement>('[data-guide-finish]');
-      if (button) button.disabled = !selection[question];
-    };
-
-    root.querySelectorAll<HTMLButtonElement>('[data-guide-option]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const question = button.dataset.question as GuideQuestion;
-        const value = button.dataset.value ?? '';
-        selection[question] = value;
-
-        root.querySelectorAll<HTMLButtonElement>(
-          `[data-guide-option][data-question="${question}"]`,
-        ).forEach((option) => {
-          option.setAttribute('aria-pressed', option === button ? 'true' : 'false');
+    function showStep(next: number) {
+      step = next;
+      const completed = step === 3;
+      counter.textContent = `Paso ${Math.min(step + 1, 3)} de 3`;
+      segments.forEach((segment, index) => {
+        segment.dataset.active = String(index <= step);
+      });
+      back.hidden = step === 0;
+      screens.forEach((screen, index) => { screen.hidden = index !== step; });
+      scrollArea.scrollTop = 0;
+      const screen = screens[step];
+      if (!reduceMotion.matches) {
+        screen.animate([{ opacity: 0.7, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], {
+          duration: 150,
+          easing: 'ease-out',
         });
-
-        updateContinueButton(question);
-        if (status) status.textContent = `${button.dataset.label ?? 'Opcion'} seleccionada`;
-      });
-    });
-
-    root.querySelectorAll<HTMLButtonElement>('[data-guide-next]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const nextStep = Number(button.dataset.guideNext);
-        if (nextStep) showStep(nextStep);
-      });
-    });
-
-    root.querySelectorAll<HTMLButtonElement>('[data-guide-back]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const previousStep = Number(button.dataset.guideBack);
-        if (previousStep) showStep(previousStep);
-      });
-    });
-
-    root.querySelector<HTMLButtonElement>('[data-guide-finish]')?.addEventListener('click', () => {
-      if (!selection.need || !selection.zone || !selection.stage || !result) return;
-
-      const completeSelection: ServiceGuideSelection = {
-        need: selection.need as ServiceGuideSelection['need'],
-        zone: selection.zone as ServiceGuideSelection['zone'],
-        stage: selection.stage as ServiceGuideSelection['stage'],
-      };
-      const recommendation = getServiceGuideRecommendation(completeSelection.need);
-
-      root.querySelectorAll<HTMLElement>('[data-guide-step]').forEach((panel) => {
-        panel.hidden = true;
-      });
-      result.hidden = false;
-      setProgress(4);
-
-      const title = root.querySelector<HTMLElement>('[data-guide-result-title]');
-      const summary = root.querySelector<HTMLElement>('[data-guide-result-summary]');
-      const serviceLink = root.querySelector<HTMLAnchorElement>('[data-guide-service-link]');
-      const whatsappLink = root.querySelector<HTMLAnchorElement>('[data-guide-whatsapp]');
-
-      if (title) title.textContent = recommendation.title;
-      if (summary) summary.textContent = recommendation.summary;
-      if (serviceLink) serviceLink.href = `/servicios/${recommendation.slug}`;
-      if (whatsappLink) {
-        whatsappLink.href = buildServiceGuideWhatsAppUrl(phone, completeSelection);
       }
+      screen.querySelector<HTMLElement>('[data-budget-heading]')?.focus({ preventScroll: true });
+      if (!completed) submit.removeAttribute('href');
+    }
 
-      (['need', 'zone', 'stage'] as const).forEach((question) => {
-        const output = root.querySelector<HTMLElement>(`[data-guide-selected="${question}"]`);
-        if (output) output.textContent = getSelectedLabel(question);
-      });
-
-      if (status) status.textContent = `Recomendacion: ${recommendation.title}`;
-      title?.focus({ preventScroll: true });
-    });
-
-    root.querySelector<HTMLButtonElement>('[data-guide-result-back]')?.addEventListener('click', () => {
+    function showResult() {
+      const { need, zone, stage } = selection;
+      if (!need || !zone || !stage) return;
+      const answers = { need, zone, stage };
+      const recommendation = getServiceGuideRecommendation(need);
+      for (const key of ['need', 'zone', 'stage'] as const) {
+        dialog!.querySelector<HTMLElement>(`[data-budget-answer="${key}"]`)!.textContent =
+          getOption(key, answers[key])?.querySelector('[data-budget-option-label]')?.textContent ?? '';
+      }
+      dialog!.querySelector<HTMLElement>('[data-budget-service]')!.textContent = recommendation.title;
+      dialog!.querySelector<HTMLElement>('[data-budget-summary]')!.textContent = recommendation.summary;
+      submit.href = buildServiceGuideWhatsAppUrl(phone, answers, source);
+      dialog!.querySelector<HTMLElement>('[data-budget-message]')!.textContent =
+        new URL(submit.href).searchParams.get('text');
       showStep(3);
+    }
+
+    function start() {
+      selection = {};
+      syncOptions();
+      showStep(0);
+    }
+
+    const links = document.querySelectorAll<HTMLAnchorElement>('a[data-budget-source]');
+    links.forEach((link) => {
+      link.hidden = false;
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.setAttribute('aria-controls', dialog.id);
+      link.addEventListener('click', (event) => {
+        if (event.button !== 0) return;
+        const origin = link.dataset.budgetSource;
+        if (!isWhatsAppSource(origin)) return;
+        event.preventDefault();
+        if (dialog.open) return;
+
+        session += 1;
+        advancing = false;
+        source = origin;
+        selection = {};
+        const initialNeed = link.dataset.budgetNeed ?? dialog.dataset.need;
+        const initialZone = dialog.dataset.zone;
+        if (getOption('need', initialNeed)) selection.need = initialNeed as ServiceGuideSelection['need'];
+        if (getOption('zone', initialZone)) selection.zone = initialZone as ServiceGuideSelection['zone'];
+        direct.href = link.href;
+        returnFocus = link.dataset.budgetReturnFocus
+          ? document.getElementById(link.dataset.budgetReturnFocus)
+          : link;
+        scrollPosition = { x: window.scrollX, y: window.scrollY };
+        root.style.setProperty('--budget-scroll-top', `-${scrollPosition.y}px`);
+        root.classList.add('budget-open');
+        dialog.showModal();
+        syncOptions();
+        showStep(selection.need ? 1 : 0);
+      });
     });
 
-    root.querySelector<HTMLButtonElement>('[data-guide-reset]')?.addEventListener('click', () => {
-      delete selection.need;
-      delete selection.zone;
-      delete selection.stage;
-      root.querySelectorAll<HTMLButtonElement>('[data-guide-option]').forEach((button) => {
-        button.setAttribute('aria-pressed', 'false');
+    options.forEach((option) => {
+      option.addEventListener('click', () => {
+        if (advancing || !screens[step].contains(option)) return;
+        const key = option.dataset.question as keyof ServiceGuideSelection;
+        const value = option.dataset.value;
+        if (!value) return;
+        selection = { ...selection, [key]: value };
+        syncOptions();
+        const next = step + 1;
+        const currentSession = session;
+        const advance = () => {
+          if (currentSession !== session || !dialog.open) return;
+          advancing = false;
+          if (next === 3) showResult();
+          else showStep(next);
+        };
+        if (reduceMotion.matches) {
+          advance();
+        } else {
+          advancing = true;
+          requestAnimationFrame(() => requestAnimationFrame(advance));
+        }
       });
-      root.querySelectorAll<HTMLButtonElement>('[data-guide-next], [data-guide-finish]').forEach((button) => {
-        button.disabled = true;
-      });
-      showStep(1);
     });
 
-    showStep(1, false);
-  });
+    back.addEventListener('click', () => {
+      if (!advancing && step > 0) showStep(step - 1);
+    });
+    dialog.querySelector('[data-budget-reset]')?.addEventListener('click', start);
+    dialog.querySelector('[data-budget-close]')?.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return;
+      const focusable = [...dialog.querySelectorAll<HTMLElement>('button, a[href]')]
+        .filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      session += 1;
+      root.classList.remove('budget-open');
+      root.style.removeProperty('--budget-scroll-top');
+      window.scrollTo({ left: scrollPosition.x, top: scrollPosition.y, behavior: 'instant' });
+      returnFocus?.focus({ preventScroll: true });
+    });
+  }
 </script>
-
-<style>
-  .guide-step-number {
-    display: inline-flex;
-    width: 2rem;
-    height: 2rem;
-    flex: 0 0 2rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background: var(--color-surface-soft);
-    color: var(--color-brand-soft);
-    font-size: 0.8rem;
-    font-weight: 800;
-  }
-
-  .guide-progress {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.55rem;
-  }
-
-  .guide-progress-item {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 0.55rem;
-    border-bottom: 2px solid var(--color-border);
-    padding: 0 0.25rem 0.8rem;
-    color: var(--color-text-muted);
-    font-size: 0.72rem;
-  }
-
-  .guide-progress-item span {
-    display: inline-flex;
-    width: 1.55rem;
-    height: 1.55rem;
-    flex: 0 0 1.55rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background: var(--color-surface-soft);
-    font-weight: 800;
-  }
-
-  .guide-progress-item strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .guide-progress-item[aria-current='step'],
-  .guide-progress-item[data-complete='true'] {
-    border-color: var(--color-brand-soft);
-    color: var(--color-text);
-  }
-
-  .guide-progress-item[aria-current='step'] span,
-  .guide-progress-item[data-complete='true'] span {
-    background: var(--color-brand-soft);
-    color: var(--color-surface);
-  }
-
-  .guide-option {
-    display: flex;
-    min-height: 6rem;
-    width: 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.45rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.9rem;
-    background: var(--color-surface-soft);
-    padding: 1rem;
-    text-align: left;
-    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
-  }
-
-  .guide-option strong {
-    color: var(--color-text);
-    font-size: 0.95rem;
-  }
-
-  .guide-option span {
-    color: var(--color-text-muted);
-    font-size: 0.8rem;
-    line-height: 1.45;
-  }
-
-  .guide-option:hover {
-    border-color: var(--color-brand-soft);
-    transform: translateY(-1px);
-  }
-
-  .guide-option[aria-pressed='true'] {
-    border-color: var(--color-brand-soft);
-    background: color-mix(in srgb, var(--color-brand-soft) 10%, var(--color-surface));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-soft) 24%, transparent);
-  }
-
-  .guide-option:focus-visible,
-  .guide-primary-button:focus-visible,
-  .guide-secondary-button:focus-visible {
-    outline: 2px solid var(--color-brand-soft);
-    outline-offset: 3px;
-  }
-
-  .guide-primary-button,
-  .guide-secondary-button {
-    min-height: 2.75rem;
-    border-radius: 0.75rem;
-    padding: 0.7rem 1rem;
-    font-size: 0.875rem;
-    font-weight: 800;
-    transition: opacity 160ms ease, border-color 160ms ease, background-color 160ms ease;
-  }
-
-  .guide-primary-button {
-    background: var(--color-brand-soft);
-    color: var(--color-surface);
-  }
-
-  .guide-primary-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.42;
-  }
-
-  .guide-secondary-button {
-    border: 1px solid var(--color-border);
-    background: var(--color-surface-soft);
-    color: var(--color-text);
-  }
-
-  .guide-secondary-button:hover {
-    border-color: var(--color-brand-soft);
-  }
-
-  .guide-result-detail {
-    border: 1px solid var(--color-border);
-    border-radius: 0.85rem;
-    background: var(--color-surface-soft);
-    padding: 0.85rem;
-  }
-
-  .guide-result-detail dt {
-    color: var(--color-text-muted);
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .guide-result-detail dd {
-    margin-top: 0.35rem;
-    color: var(--color-text);
-    font-size: 0.82rem;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .guide-option,
-    .guide-primary-button,
-    .guide-secondary-button {
-      transition: none;
-    }
-
-    .guide-option:hover {
-      transform: none;
-    }
-  }
-</style>

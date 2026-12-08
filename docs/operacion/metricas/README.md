@@ -69,3 +69,5 @@ Notas:
 - Evitar comas en campos libres como `observaciones`; usar punto y coma si hace falta separar ideas.
 - `origen_cta` debe usar valores: `hero`, `encabezado`, `servicios`, `servicio-detalle`, `orientador`, `final`, `flotante`, `404`, `zona`, `sin_dato`.
 - Para comparar períodos, tener en cuenta que los enlaces anteriores al cambio de atribución podían registrar el encabezado de la portada como `hero`.
+
+Las consultas que completan la guía incluyen `Recorrido: orientador` además de `Origen web: ...`. Conservá el valor de `Origen web` en `origen_cta` y registrá el recorrido en `observaciones` si necesitás distinguirlo de un contacto directo. La alternativa «Consultar por WhatsApp» conserva el origen del botón y no agrega la marca de recorrido.

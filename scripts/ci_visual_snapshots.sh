@@ -51,7 +51,7 @@ docker run --rm \
     cd /tmp/visual-qa &&
     npm init -y >/dev/null 2>&1 &&
     npm install --no-audit --no-fund --silent playwright@${PLAYWRIGHT_VERSION} &&
-    cp /workspace/scripts/visual_snapshots.mjs /tmp/visual-qa/visual_snapshots.mjs &&
+    cp /workspace/scripts/visual_snapshots.mjs /workspace/scripts/budget_guide_qa.mjs /tmp/visual-qa/ &&
     node /tmp/visual-qa/visual_snapshots.mjs
   "
 
@@ -59,8 +59,14 @@ for snapshot in \
   home-mobile-390.png \
   home-tablet-768.png \
   home-desktop-1440.png \
-  guide-mobile-390.png \
-  guide-desktop-1440.png \
+  budget-mobile-step-1.png \
+  budget-mobile-step-2.png \
+  budget-mobile-step-3.png \
+  budget-mobile-result.png \
+  budget-desktop-step-1.png \
+  budget-desktop-step-2.png \
+  budget-desktop-step-3.png \
+  budget-desktop-result.png \
   service-desktop-1440.png; do
   test -s "$OUTPUT_DIR/$snapshot"
   echo "OK   captura generada: $snapshot"

@@ -1,0 +1,27 @@
+---
+import { serviceGuideContent } from '../../content/service-guide';
+import { budgetLinkAttributes } from '../../utils/service-guide';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
+
+interface Props {
+  whatsappPhone: string;
+}
+
+const { whatsappPhone } = Astro.props;
+const whatsappUrl = buildWhatsAppUrl(whatsappPhone, serviceGuideContent.fallbackMessage, 'orientador');
+---
+
+<section class="container-shell pt-5" id="orientador" aria-labelledby="guide-title">
+  <div class="panel rounded-xl p-5 md:p-6">
+    <h2 id="guide-title" class="text-xl font-extrabold text-[var(--color-text)]">{serviceGuideContent.title}</h2>
+    <p class="mt-1 text-sm text-[var(--color-text-muted)]">{serviceGuideContent.description}</p>
+    <a href={whatsappUrl} target="_blank" rel="noreferrer"
+      class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-[var(--color-brand-soft)] underline underline-offset-4">
+      {serviceGuideContent.contactLabel}
+    </a>
+    <a hidden {...budgetLinkAttributes(whatsappUrl, 'orientador')} target="_blank" rel="noreferrer"
+      class="mt-2 min-h-11 rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm font-bold text-[var(--color-text)]">
+      {serviceGuideContent.openLabel}
+    </a>
+  </div>
+</section>

@@ -1,31 +1,28 @@
 import type { LandingContent } from './types';
 
-const businessName = import.meta.env.PUBLIC_BUSINESS_NAME ?? 'JM Soluciones Electricas';
-const businessH1 = import.meta.env.PUBLIC_BUSINESS_H1 ?? 'Electricidad para obras y refacciones';
-const descriptor = import.meta.env.PUBLIC_BUSINESS_DESCRIPTOR ?? 'Viviendas • Locales • Obras';
+const businessName = import.meta.env.PUBLIC_BUSINESS_NAME ?? 'JM Soluciones Eléctricas';
+const businessH1 = import.meta.env.PUBLIC_BUSINESS_H1 ?? 'Electricidad para viviendas, comercios y obras';
+const descriptor = import.meta.env.PUBLIC_BUSINESS_DESCRIPTOR ?? 'Viviendas, comercios y obras';
 const subtitle =
   import.meta.env.PUBLIC_BUSINESS_SUBTITLE ??
-  'Instalaciones, tableros y reparaciones eléctricas para viviendas, comercios y obras.';
+  'Instalaciones, reparaciones y refacciones eléctricas.';
 const locationLabel =
-  import.meta.env.PUBLIC_LOCATION_LABEL ?? 'Cobertura en Gran Mendoza';
+  import.meta.env.PUBLIC_LOCATION_LABEL ?? 'Gran Mendoza';
 const whatsapp = import.meta.env.PUBLIC_WHATSAPP ?? '5492613465718';
 const phoneLabel = import.meta.env.PUBLIC_PHONE_LABEL ?? '+54 9 2613 46-5718';
 const whatsappMessage =
   import.meta.env.PUBLIC_WHATSAPP_MESSAGE ??
-  'Hola, __JM_SALUDO__ quiero pedir presupuesto por una obra, refaccion o trabajo electrico.\nZona: [barrio/ciudad]\nTipo de trabajo: [obra/refaccion/instalacion]\nDetalle: [detalle]';
+  'Hola, __JM_SALUDO__ quisiera consultar por un trabajo eléctrico. Estoy en [zona].';
 const addressReference =
   import.meta.env.PUBLIC_ADDRESS_REFERENCE ?? 'Gran Mendoza, Mendoza.';
-const coverageLabel = import.meta.env.PUBLIC_COVERAGE_LABEL ?? 'Cobertura: Gran Mendoza y alrededores.';
-const businessLabel =
-  import.meta.env.PUBLIC_BUSINESS_LABEL ?? 'Electricidad para obras y refacciones en Gran Mendoza.';
 const seoTitle =
-  import.meta.env.PUBLIC_SEO_TITLE ?? 'JM Soluciones Electricas | Obras y Refacciones en Mendoza';
+  import.meta.env.PUBLIC_SEO_TITLE ?? 'Electricista en Mendoza | JM Soluciones Eléctricas';
 const seoDescription =
   import.meta.env.PUBLIC_SEO_DESCRIPTION ??
-  'Electricidad para obras, ampliaciones y refacciones en Gran Mendoza. Instalaciones, tableros, cableado y diagnostico tecnico con presupuesto por WhatsApp.';
+  'Electricista en Gran Mendoza para obras, ampliaciones y refacciones. Instalaciones eléctricas, tableros y reparaciones. Pedí presupuesto por WhatsApp.';
 const seoKeywords =
   import.meta.env.PUBLIC_SEO_KEYWORDS ??
-  'electricidad para obras y refacciones mendoza, instalaciones electricas mendoza, reparacion tableros electricos mendoza, cableado electrico mendoza, electricista en mendoza';
+  'electricidad para obras y refacciones mendoza, instalaciones eléctricas mendoza, reparacion tableros electricos mendoza, cableado electrico mendoza, electricista en mendoza';
 
 export const landingContent: LandingContent = {
   brand: {
@@ -41,93 +38,55 @@ export const landingContent: LandingContent = {
   },
   cta: {
     whatsappMessage,
-    primaryLabel: 'Solicitar servicio por WhatsApp',
-    servicesLabel: 'No se que servicio elegir',
-    finalLabel: 'Coordinar visita por WhatsApp',
-    detailLabel: 'Coordinar visita y presupuesto',
-    mobileLabel: 'Solicitar servicio',
+    primaryLabel: 'Pedir presupuesto',
+    mobileLabel: 'Pedir presupuesto',
   },
   hero: {
     servicesLinkLabel: 'Ver servicios',
-    requestNote: 'Contanos qué necesitás y en qué zona. Coordinamos la visita y el presupuesto.',
+    requestNote: 'Contanos qué necesitás y en qué zona.',
   },
-  legal: {
-    availability: 'Visitas coordinadas segun agenda, zona y alcance del trabajo.',
-    warranty: 'Garantia segun tipo de trabajo.',
-    serviceConditions: [
-      'Trabajo solo con diagnostico y aprobacion previa.',
-      'Visitas y tiempos sujetos a agenda, zona y materiales.',
-      'Garantia segun reparacion y estado de la instalacion.',
-    ],
-    commercialNotice: 'Presupuesto, alcance y materiales definidos antes de ejecutar.',
+  serviceConditions: [
+    'Empezamos después de acordar y aprobar el presupuesto.',
+    'Coordinamos visitas y plazos según la zona, la agenda y los materiales.',
+  ],
+  trust: {
+    experience: '5 años de experiencia',
+    budget: 'Presupuesto previo',
+    photos: 'Trabajos reales',
   },
-  trustPoints: [
-    'Presupuesto tecnico antes de ejecutar',
-    'Alcance definido por sector o etapa',
-    'Materiales y protecciones a aprobar',
-    'Factura y medios de pago',
-    'Visitas coordinadas segun zona y agenda',
-  ],
-  proofMetrics: [
-    {
-      value: '12+',
-      label: 'Años de experiencia',
-      detail: 'Obras, tableros y diagnostico electrico.',
-    },
-    {
-      value: 'Obras + refacciones',
-      label: 'Foco principal',
-      detail: 'Trabajo tecnico para ampliaciones y reformas.',
-    },
-    {
-      value: 'Gran Mendoza',
-      label: 'Cobertura operativa',
-      detail: 'Visitas coordinadas segun zona y agenda.',
-    },
-    {
-      value: 'WhatsApp directo',
-      label: 'Canal principal',
-      detail: 'Respuesta agil para relevamiento y presupuesto.',
-    },
-  ],
   processSteps: [
     {
       step: 'Paso 1',
-      title: 'Relevamiento inicial por WhatsApp',
-      description: 'Nos envias zona, tipo de trabajo, etapa actual y fotos o video si ya los tenes.',
+      title: 'Contanos qué necesitás',
+      description: 'Mandanos tu zona y una descripción del trabajo. Si ya tenés fotos, podés adjuntarlas.',
     },
     {
       step: 'Paso 2',
-      title: 'Visita y definicion de alcance',
-      description: 'Revisamos tablero, circuitos, cargas, sectores a intervenir y condiciones reales del trabajo.',
+      title: 'Revisamos el trabajo y te pasamos un presupuesto',
+      description: 'Si hace falta, coordinamos una visita. Te indicamos qué incluye el presupuesto antes de empezar.',
     },
     {
       step: 'Paso 3',
-      title: 'Presupuesto por etapa',
-      description: 'Definimos alcance, materiales, tiempos y orden de ejecucion antes de avanzar.',
-    },
-    {
-      step: 'Paso 4',
-      title: 'Ejecucion, prueba y entrega',
-      description: 'Trabajamos por sectores o etapas, verificamos funcionamiento y cerramos con entrega clara.',
+      title: 'Hacemos el trabajo',
+      description: 'Acordamos cómo avanzar y comprobamos el funcionamiento al finalizar.',
     },
   ],
   serviceCategories: [
     {
-      title: 'Obras y refacciones electricas',
+      title: 'Obras y refacciones eléctricas',
       priority: 'high',
       items: [
-        'Instalaciones trifasicas y distribucion de cargas',
-        'Armado y ampliacion de tableros',
+        'Instalaciones trifásicas y distribución de cargas',
+        'Armado y ampliación de tableros',
         'Reemplazo de cableado por sectores',
-        'Circuitos para tomas, iluminacion y equipos',
+        'Circuitos para tomas, iluminación y equipos',
       ],
     },
     {
       title: 'Tableros, protecciones y cargas',
       priority: 'high',
       items: [
-        'Reemplazo de termicas y disyuntores',
+        'Reemplazo de térmicas y disyuntores',
         'Relevamiento de cargas',
         'Balanceo y ordenamiento de circuitos',
         'Puesta en seguridad de tableros',
@@ -137,449 +96,314 @@ export const landingContent: LandingContent = {
       title: 'Instalaciones domiciliarias y comerciales',
       priority: 'high',
       items: [
-        'Tomas, llaves e iluminacion',
-        'Lineas para equipos de alto consumo',
-        'Actualizacion de circuitos',
-        'Puesta a tierra y adecuacion basica',
+        'Tomas, llaves e iluminación',
+        'Líneas para equipos de alto consumo',
+        'Actualización de circuitos',
+        'Puesta a tierra y adecuación básica',
       ],
     },
     {
-      title: 'Diagnostico y puesta en seguridad',
+      title: 'Diagnóstico y puesta en seguridad',
       priority: 'base',
       items: [
         'Cortes internos y cortocircuitos',
-        'Falta de potencia y caidas de tension',
+        'Falta de potencia y caídas de tensión',
         'Aislamiento de fallas por sector',
-        'Urgencias segun disponibilidad',
+        'Urgencias según disponibilidad',
       ],
     },
   ],
   servicesDetails: [
     {
-      slug: 'reparacion-tableros-electricos-mendoza',
-      title: 'Reparacion de Tableros Electricos',
-      seoTitle: 'Servicio Tecnico de Tableros Electricos en Mendoza | JM Soluciones Electricas',
-      seoDescription:
-        'Reparacion y puesta en seguridad de tableros electricos domiciliarios y comerciales en Gran Mendoza. Diagnostico claro y profesional.',
-      description: 'Servicio para tableros con protecciones fuera de rango, recalentamiento o circuitos desordenados.',
-      commercialSummary:
-        'Ideal cuando el tablero presenta disparos recurrentes, ampliaciones mal resueltas o protecciones que ya no acompañan la carga instalada.',
-      whatsappMessage:
-        'Hola, __JM_SALUDO__ quiero consultar por reparacion de tableros electricos.\nZona: [barrio/ciudad]\nProblema del tablero: [detalle]',
-      serviceHighlights: ['Termicas y disyuntores', 'Balanceo de circuitos', 'Puesta en seguridad'],
-      supportBadge: 'Correccion y ordenamiento',
+      slug: 'electricidad-para-obras-y-refacciones-mendoza',
+      title: 'Obras y refacciones',
+      heading: 'Instalaciones eléctricas para obras y refacciones en Mendoza',
+      seoTitle: 'Instalaciones eléctricas para obras y refacciones en Mendoza | JM Soluciones Eléctricas',
+      seoDescription: 'Instalaciones eléctricas para obras nuevas, ampliaciones y reformas.',
+      description: 'Hacemos tableros, cableado y circuitos para obras nuevas, ampliaciones y reformas. Si el trabajo lo permite, coordinamos por etapas.',
+      whatsappMessage: 'Hola, __JM_SALUDO__ quisiera consultar por una obra o refacción. Estoy en [zona].\nDetalle: [detalle]',
       features: [
-        'Reemplazo de termicas y disyuntores',
-        'Correccion de falsos contactos',
-        'Balanceo de cargas por circuito',
-        'Medicion y ajuste de protecciones',
+        'Armado y ampliación de tableros',
+        'Tendido de cableado e instalaciones trifásicas',
+        'Tomas, iluminación y circuitos por sector',
+        'Revisión de cargas y protecciones',
       ],
-      commonJobs: [
-        'Termicas que disparan',
-        'Reemplazo de disyuntor',
-        'Tablero recalentado',
-        'Circuitos mal identificados',
-        'Ampliacion de tablero',
-      ],
-      relatedGalleryImages: ['tablero-sectorizado-con-protecciones.jpeg'],
-      caseStudy: {
-        problem: 'Cortes intermitentes y olor a quemado en tablero principal.',
-        solution: 'Diagnostico de recalentamiento, recableado parcial y recambio de protecciones.',
-        result: 'Instalacion estable, segura y sin disparos intempestivos.',
-      },
+      relatedGalleryImages: ['construccion-seco-vista-general.jpeg', 'construccion-seco-aberturas-y-canalizacion.jpeg'],
     },
     {
-      slug: 'cortocircuitos-urgencias-electricas-mendoza',
-      title: 'Cortocircuitos y Urgencias Electricas',
-      seoTitle: 'Urgencias Electricas en Mendoza | JM Soluciones Electricas',
-      seoDescription:
-        'Atencion tecnica de cortocircuitos, cortes y fallas electricas en Mendoza. Diagnostico rapido y reparacion segura.',
-      description: 'Atencion tecnica para aislar fallas, poner en seguridad y restablecer servicio interno con criterio tecnico.',
-      commercialSummary:
-        'Ideal para cortes internos, olor a quemado, disparos inmediatos o sectores que quedaron sin servicio dentro de la instalacion.',
-      whatsappMessage:
-        'Hola, __JM_SALUDO__ necesito ayuda por una falla o urgencia electrica.\nZona: [barrio/ciudad]\nQue esta pasando: [detalle]',
-      serviceHighlights: ['Aislamiento de la falla', 'Puesta en seguridad', 'Restablecimiento por sector'],
-      supportBadge: 'Aislamiento y seguridad',
+      slug: 'reparacion-tableros-electricos-mendoza',
+      title: 'Tableros eléctricos',
+      heading: 'Reparación de tableros eléctricos en Mendoza',
+      seoTitle: 'Reparación de tableros eléctricos en Mendoza | JM Soluciones Eléctricas',
+      seoDescription: 'Revisión y reparación de tableros, térmicas y disyuntores.',
+      description: 'Si salta una térmica, el tablero se recalienta o falta identificar circuitos, revisamos qué pasa y te explicamos qué conviene reparar.',
+      whatsappMessage: 'Hola, __JM_SALUDO__ quisiera consultar por un tablero eléctrico. Estoy en [zona].\nDetalle: [detalle]',
       features: [
-        'Deteccion de cortocircuitos por sector',
-        'Aislamiento de fallas en circuitos',
-        'Reparacion de cables y conexiones dañadas',
-        'Prueba final de seguridad electrica',
+        'Reemplazo de térmicas y disyuntores',
+        'Corrección de falsos contactos',
+        'Identificación de circuitos y balanceo de cargas',
+        'Medición y ajuste de protecciones',
       ],
-      commonJobs: [
-        'Cortes internos',
-        'Cortocircuitos por sector',
-        'Olor a quemado',
-        'Cables o conexiones dañadas',
-        'Protecciones que disparan',
-      ],
-      relatedGalleryImages: ['obra-tradicional-apertura-de-caja-en-muro.jpeg', 'obra-tradicional-canalizacion-en-muro.jpeg'],
-      caseStudy: {
-        problem: 'Corte total en vivienda por cortocircuito en linea de cocina.',
-        solution: 'Sectorizacion de circuitos, recambio de tramo dañado y ajuste de protecciones.',
-        result: 'Servicio restablecido con funcionamiento estable y seguro.',
-      },
+      relatedGalleryImages: ['tablero-sectorizado-con-protecciones.jpeg'],
     },
     {
       slug: 'instalaciones-electricas-domiciliarias-mendoza',
-      title: 'Instalaciones Electricas Domiciliarias',
-      seoTitle: 'Instalaciones Electricas en Mendoza | Tecnico a Domicilio',
-      seoDescription:
-        'Servicio tecnico de instalaciones electricas domiciliarias en Mendoza. Solucion de tomas, iluminacion, llaves y ampliaciones de circuitos.',
-      description: 'Instalaciones, ampliaciones y mejoras electricas en viviendas con alcance definido y presupuesto previo.',
-      commercialSummary:
-        'Ideal para agregar circuitos, renovar cableado puntual, instalar tomas o adaptar la instalacion a equipos de mayor consumo.',
-      whatsappMessage:
-        'Hola, __JM_SALUDO__ quiero pedir presupuesto por una instalacion electrica.\nZona: [barrio/ciudad]\nTrabajo a realizar: [detalle]',
-      serviceHighlights: ['Tomas y llaves nuevas', 'Lineas dedicadas', 'Adecuacion de circuitos'],
-      supportBadge: 'Ampliacion y adecuacion',
+      title: 'Instalaciones eléctricas',
+      heading: 'Instalaciones eléctricas para viviendas y comercios en Mendoza',
+      seoTitle: 'Instalaciones eléctricas para viviendas y comercios en Mendoza | JM Soluciones Eléctricas',
+      seoDescription: 'Cableado, iluminación, tomas y circuitos para viviendas y comercios.',
+      description: 'Instalamos tomas, llaves e iluminación, y ampliamos circuitos para equipos como hornos o aires acondicionados.',
+      whatsappMessage: 'Hola, __JM_SALUDO__ quisiera consultar por una instalación eléctrica. Estoy en [zona].\nDetalle: [detalle]',
       features: [
-        'Instalacion de tomacorrientes y llaves',
-        'Armado de lineas para equipos de alto consumo',
-        'Actualizacion de circuitos antiguos',
-        'Verificacion de puesta a tierra',
-      ],
-      commonJobs: [
-        'Nuevos tomacorrientes',
-        'Lineas para horno o aire',
-        'Renovacion de cableado',
-        'Actualizacion de circuitos',
-        'Puesta a tierra',
+        'Instalación de tomacorrientes, llaves e iluminación',
+        'Líneas dedicadas para equipos de alto consumo',
+        'Actualización de circuitos y renovación de cableado',
+        'Verificación de puesta a tierra',
       ],
       relatedGalleryImages: ['obra-tradicional-ambiente-con-dicroicas.jpeg'],
-      caseStudy: {
-        problem: 'Baja tension y disparos al conectar horno electrico.',
-        solution: 'Nueva linea dedicada con proteccion independiente y ajuste de tablero.',
-        result: 'Consumo estable sin caidas ni disparos de proteccion.',
-      },
     },
     {
-      slug: 'electricidad-para-obras-y-refacciones-mendoza',
-      title: 'Electricidad para Obras y Refacciones',
-      seoTitle: 'Instalaciones Electricas para Obras y Refacciones en Mendoza | JM Soluciones Electricas',
-      seoDescription:
-        'Instalaciones electricas para obras, ampliaciones y refacciones en Mendoza. Ejecucion tecnica, orden de circuitos y condiciones de seguridad.',
-      description: 'Servicio electrico para obras, ampliaciones y refacciones con criterio tecnico, seguridad y continuidad de trabajo por etapa.',
-      commercialSummary:
-        'Ideal para obras nuevas, ampliaciones y refacciones que necesitan tableros ordenados, circuitos definidos y avance coordinado sin improvisaciones.',
-      whatsappMessage:
-        'Hola, __JM_SALUDO__ quiero consultar por electricidad para una obra o refaccion.\nZona: [barrio/ciudad]\nTipo de obra: [obra nueva/refaccion/ampliacion]\nNecesidad: [detalle]',
-      serviceHighlights: ['Avance por etapas', 'Tableros y trifasica', 'Circuitos por sector'],
-      supportBadge: 'Trabajo por etapas y sectores',
+      slug: 'cortocircuitos-urgencias-electricas-mendoza',
+      title: 'Fallas eléctricas',
+      heading: 'Fallas eléctricas y cortocircuitos en Mendoza',
+      seoTitle: 'Fallas eléctricas y cortocircuitos en Mendoza | JM Soluciones Eléctricas',
+      seoDescription: 'Revisamos cortes internos, cortocircuitos y otras fallas. Consultá disponibilidad.',
+      description: 'Revisamos qué parte de la instalación está fallando y qué hace falta reparar. Consultá disponibilidad.',
+      whatsappMessage: 'Hola, __JM_SALUDO__ quisiera consultar por una falla eléctrica. Estoy en [zona].\nDetalle: [detalle]',
       features: [
-        'Montaje y ordenamiento de tableros para obra',
-        'Tendido y distribucion de lineas para avance de obra',
-        'Instalacion de tomas, iluminacion y circuitos por sector',
-        'Revision de protecciones, cargas y condiciones de seguridad',
+        'Detección y aislamiento de fallas por sector',
+        'Reparación de cables y conexiones dañadas',
+        'Revisión de protecciones que saltan o conexiones recalentadas',
+        'Prueba final de la instalación intervenida',
       ],
-      commonJobs: [
-        'Instalaciones trifasicas',
-        'Armado y ampliacion de tableros',
-        'Reemplazo de cableado',
-        'Fallas electricas y cortocircuitos',
-        'Falta de potencia y caidas de tension',
-      ],
-      relatedGalleryImages: ['construccion-seco-vista-general.jpeg', 'construccion-seco-aberturas-y-canalizacion.jpeg'],
-      caseStudy: {
-        problem: 'Obra en ampliacion con alimentacion desordenada, disparos de protecciones y circuitos sin sectorizar.',
-        solution: 'Reorganizacion del tablero, sectorizacion de lineas y ejecucion de circuitos para tomas, iluminacion y equipos.',
-        result: 'Obra con suministro estable, distribucion segura y mejor continuidad de trabajo.',
-      },
+      relatedGalleryImages: ['obra-tradicional-apertura-de-caja-en-muro.jpeg', 'obra-tradicional-canalizacion-en-muro.jpeg'],
     },
   ],
-  technicalScope: [
-    {
-      title: 'Obras, ampliaciones y refacciones',
-      points: [
-        'Instalaciones trifasicas y distribucion de cargas',
-        'Tableros por etapa y sectorizacion de circuitos',
-        'Cableado, iluminacion y tomas para avance de obra',
-      ],
-    },
-    {
-      title: 'Tableros y protecciones',
-      points: [
-        'Termicas que disparan o quedaron fuera de rango',
-        'Disyuntores, falsos contactos y recalentamiento',
-        'Balanceo, ordenamiento y puesta en seguridad',
-      ],
-    },
-    {
-      title: 'Instalaciones domiciliarias y comerciales',
-      points: [
-        'Nuevos tomas, llaves y puntos de iluminacion',
-        'Lineas para horno, aire y equipos de mayor consumo',
-        'Actualizacion de circuitos y adecuaciones puntuales',
-      ],
-    },
-    {
-      title: 'Diagnostico y puesta en seguridad',
-      points: [
-        'Cortocircuitos, cortes internos y falta de potencia',
-        'Revision de sectores con olor a quemado o disparos recurrentes',
-        'Aislamiento de fallas y restitucion segura del servicio',
-      ],
-    },
-  ],
-  whyChoosePoints: [
-    {
-      title: 'Alcance definido antes de empezar',
-      description: 'Se releva el trabajo, se informa el alcance y se acuerda que se ejecuta en cada etapa.',
-    },
-    {
-      title: 'Criterio tecnico en tableros y cargas',
-      description: 'Ordenamiento de circuitos, protecciones y distribucion para que la instalacion quede estable.',
-    },
-    {
-      title: 'Trabajo coordinado por etapas',
-      description: 'Podemos avanzar segun obra, refaccion, terminaciones o disponibilidad del cliente.',
-    },
-    {
-      title: 'Cobertura operativa real',
-      description: 'Atencion en Gran Mendoza con visitas coordinadas segun zona y tipo de trabajo.',
-    },
-    {
-      title: 'Cierre y garantia segun trabajo',
-      description: 'Verificacion final y garantia definida de acuerdo con la intervencion realizada.',
-    },
-  ],
-  zones: ['Capital', 'Guaymallen', 'Godoy Cruz', 'Lujan de Cuyo', 'Las Heras', 'Chacras de Coria', 'Ciudad'],
+  zones: ['Ciudad de Mendoza', 'Godoy Cruz', 'Guaymallén', 'Las Heras', 'Luján de Cuyo', 'Chacras de Coria'],
   localZones: [
     {
       slug: 'capital',
       name: 'Capital',
-      description:
-        'Asistencia electrica para obras, refacciones y tableros en el microcentro y barrios de Capital. Relevamiento previo, presupuesto y ejecucion por etapas.',
-      coverageNote: 'Cobertura en toda la ciudad de Mendoza, Capital.',
+      description: 'Instalaciones, tableros y reparaciones eléctricas en el microcentro y barrios de Capital. Consultanos por tu obra o refacción.',
     },
     {
       slug: 'godoy-cruz',
       name: 'Godoy Cruz',
-      description:
-        'Instalaciones, tableros y cableado residencial en Godoy Cruz. Trabajo por sectores para que el comercio o la vivienda sigan en uso durante la refaccion.',
-      coverageNote: 'Cobertura en todo Godoy Cruz y sus barrios.',
+      description: 'Instalaciones, tableros y cableado en Godoy Cruz. Si el trabajo lo permite, coordinamos por sectores en viviendas y comercios.',
     },
     {
       slug: 'guaymallen',
-      name: 'Guaymallen',
-      description:
-        'Electricidad para obras, ampliaciones y refacciones en Guaymallen. Distribucion por circuitos, tableros ordenados y avance coordinado por etapa.',
-      coverageNote: 'Cobertura en Guaymallen y zonas aledañas.',
+      name: 'Guaymallén',
+      description: 'Trabajos eléctricos para obras y refacciones en Guaymallén, desde cableado por circuitos hasta revisión de tableros.',
     },
     {
       slug: 'lujan-de-cuyo',
-      name: 'Lujan de Cuyo',
-      description:
-        'Instalaciones electricas y tableros en Lujan de Cuyo, incluidas zonas rurales y fincas. Relevamiento del alcance real antes de presupuestar.',
-      coverageNote: 'Cobertura en Lujan de Cuyo y zonas rurales del departamento.',
+      name: 'Luján de Cuyo',
+      description: 'Instalaciones eléctricas y tableros en Luján de Cuyo. Si el trabajo es en una finca o zona rural, consultanos por cobertura.',
     },
     {
       slug: 'las-heras',
       name: 'Las Heras',
-      description:
-        'Servicio electrico para viviendas, obras y refacciones en Las Heras. Diagnostico, puesta en seguridad y correccion de circuitos.',
-      coverageNote: 'Cobertura en Las Heras y alrededores.',
+      description: 'Revisamos fallas y circuitos eléctricos en viviendas, obras y refacciones de Las Heras.',
     },
     {
       slug: 'chacras-de-coria',
       name: 'Chacras de Coria',
-      description:
-        'Instalaciones, iluminacion de detalle y obras en Chacras de Coria. Terminaciones con rieles, luz lineal y orden de tableros para residencias y comercios.',
-      coverageNote: 'Cobertura en Chacras de Coria y Lujan de Cuyo cercano.',
+      description: 'Instalaciones e iluminación en Chacras de Coria. Consultanos por rieles, luz lineal o revisión de tableros.',
     },
     {
       slug: 'ciudad',
-      name: 'Ciudad',
-      description:
-        'Electricidad para obras, ampliaciones y refacciones en la ciudad de Mendoza. Relevamiento, presupuesto y coordinacion por WhatsApp.',
-      coverageNote: 'Cobertura en el Gran Mendoza y la ciudad.',
+      name: 'Ciudad de Mendoza',
+      description: 'Electricidad para obras, ampliaciones y refacciones en la Ciudad de Mendoza. Contanos en qué barrio es el trabajo y en qué etapa está.',
     },
   ],
-  zonesCoverageText: 'Cobertura en Gran Mendoza. Visitas segun zona y agenda.',
+  zonesCoverageText: 'Si estás en otra zona, consultanos por WhatsApp.',
   galleryCategories: [
     {
       id: 'rieles-dicroicas',
-      title: 'Rieles, dicroicas y luz lineal',
-      description: 'Terminaciones de iluminacion para viviendas y locales con rieles electrificados, spots, lineas LED y resolucion de detalle.',
+      title: 'Iluminación',
       images: [
         {
           src: 'local-comercial-colgantes-y-rieles.jpg',
-          alt: 'Iluminacion terminada con colgantes, spots y rieles en local comercial',
+          alt: 'Iluminación terminada con colgantes, spots y rieles en local comercial',
+          caption: 'Colgantes y rieles en un local',
         },
         {
           src: 'cielorraso-con-rieles-y-spots.jpg',
           alt: 'Rieles electrificados y spots instalados en cielorraso comercial',
+          caption: 'Spots y rieles en cielorraso',
         },
         {
           src: 'iluminacion-lineal-curva-frontal.jpg',
-          alt: 'Iluminacion lineal curva instalada en interior comercial',
+          alt: 'Iluminación lineal curva instalada en interior comercial',
+          caption: 'Iluminación lineal curva',
         },
         {
           src: 'iluminacion-lineal-curva-lateral.jpg',
-          alt: 'Detalle lateral de iluminacion lineal curva en obra terminada',
+          alt: 'Detalle lateral de iluminación lineal curva en obra terminada',
+          caption: 'Detalle de iluminación lineal',
         },
         {
           src: 'obra-tradicional-ambiente-con-dicroicas.jpeg',
           alt: 'Ambiente de vivienda en obra avanzada con dicroicas empotradas',
+          caption: 'Dicroicas empotradas en vivienda',
         },
       ],
     },
     {
       id: 'construccion-tradicional',
-      title: 'Construccion tradicional',
-      description: 'Instalaciones sobre mamposteria y losa con puntos de luz, cajas y canalizaciones definidas por sector para obras y refacciones.',
+      title: 'Construcción tradicional',
       images: [
         {
           src: 'obra-tradicional-cableado-de-losa.jpeg',
-          alt: 'Cableado de losa y salidas electricas en vivienda en obra tradicional',
+          alt: 'Cableado de losa y salidas eléctricas en vivienda en obra tradicional',
+          caption: 'Cableado en losa',
         },
         {
           src: 'obra-tradicional-cableado-general.jpeg',
           alt: 'Vista general de cableado de cielorraso en obra tradicional',
+          caption: 'Cableado en cielorraso',
         },
         {
           src: 'obra-tradicional-instalacion-en-cielorraso-01.jpeg',
-          alt: 'Instalacion electrica en cielorraso durante etapa de obra tradicional',
+          alt: 'Instalación eléctrica en cielorraso durante etapa de obra tradicional',
+          caption: 'Instalación en cielorraso de obra',
         },
         {
           src: 'obra-tradicional-canalizacion-en-muro.jpeg',
-          alt: 'Canalizacion y preparacion de muro para instalacion electrica embutida',
+          alt: 'Canalización y preparacion de muro para instalación eléctrica embutida',
+          caption: 'Canalización en pared',
         },
         {
           src: 'obra-tradicional-salidas-electricas-en-bano.jpeg',
-          alt: 'Salidas electricas preparadas en baño durante obra y revestimiento',
+          alt: 'Salidas eléctricas preparadas en baño durante obra y revestimiento',
+          caption: 'Salidas eléctricas en baño',
         },
       ],
     },
     {
       id: 'construccion-seco',
-      title: 'Construccion en seco',
-      description: 'Tendido electrico sobre estructura metalica, cajas, recorridos y preparacion para cierres en steel frame y sistemas en seco.',
+      title: 'Construcción en seco',
       images: [
         {
           src: 'construccion-seco-vista-general.jpeg',
-          alt: 'Vista general de instalacion electrica en obra de construccion en seco',
+          alt: 'Vista general de instalación eléctrica en obra de construcción en seco',
+          caption: 'Instalación en obra en seco',
         },
         {
           src: 'construccion-seco-lineas-por-estructura.jpeg',
-          alt: 'Distribucion de lineas electricas sobre estructura metalica',
+          alt: 'Distribución de lineas eléctricas sobre estructura metálica',
+          caption: 'Cableado sobre estructura metálica',
         },
         {
           src: 'construccion-seco-recorrido-en-cielorraso.jpeg',
-          alt: 'Recorrido electrico en cielorraso de obra en steel frame',
+          alt: 'Recorrido eléctrico en cielorraso de obra en steel frame',
+          caption: 'Canalización en cielorraso de steel frame',
         },
         {
           src: 'construccion-seco-aberturas-y-canalizacion.jpeg',
-          alt: 'Canalizacion electrica en obra en seco con grandes aberturas',
+          alt: 'Canalización eléctrica en obra en seco con grandes aberturas',
+          caption: 'Canalización junto a aberturas',
         },
         {
           src: 'construccion-seco-cielorraso-exterior.jpeg',
-          alt: 'Instalacion electrica en cielorraso exterior de estructura metalica',
+          alt: 'Instalación eléctrica en cielorraso exterior de estructura metálica',
+          caption: 'Instalación en cielorraso exterior',
         },
       ],
     },
     {
       id: 'tableros-sectorizacion',
-      title: 'Tableros, cajas y sectorizacion',
-      description: 'Preparacion de cajas, distribucion por sectores y puntos de paso para ordenar la instalacion desde la base tecnica.',
+      title: 'Tableros y cajas',
       images: [
         {
           src: 'tablero-sectorizado-con-protecciones.jpeg',
-          alt: 'Tablero electrico sectorizado con protecciones instaladas y cableado ordenado',
+          alt: 'Tablero eléctrico sectorizado con protecciones instaladas y cableado ordenado',
+          caption: 'Tablero con protecciones',
         },
         {
           src: 'construccion-seco-caja-y-tabique.jpeg',
-          alt: 'Caja electrica montada y sectorizada sobre tabique de construccion en seco',
+          alt: 'Caja eléctrica montada y sectorizada sobre tabique de construcción en seco',
+          caption: 'Caja eléctrica en tabique',
         },
         {
           src: 'obra-tradicional-apertura-de-caja-en-muro.jpeg',
-          alt: 'Apertura de caja electrica en muro de obra tradicional',
+          alt: 'Apertura de caja eléctrica en muro de obra tradicional',
+          caption: 'Apertura para caja eléctrica',
         },
         {
           src: 'obra-tradicional-trazado-de-caja-en-muro.jpeg',
-          alt: 'Trazado de caja y punto electrico en muro para sectorizacion',
+          alt: 'Trazado de caja y punto eléctrico en muro para sectorización',
+          caption: 'Trazado de caja en pared',
         },
         {
           src: 'obra-tradicional-marcado-de-caja-en-mamposteria.jpeg',
-          alt: 'Marcado tecnico de caja electrica en mamposteria antes de intervenir',
+          alt: 'Marcado técnico de caja eléctrica en mamposteria antes de intervenir',
+          caption: 'Marcado de caja en mampostería',
         },
       ],
     },
     {
       id: 'exteriores-complementos',
-      title: 'Exteriores y complementos',
-      description: 'Luminarias, equipos y puntos especiales que acompañan instalaciones principales en fachadas, cubiertas y espacios exteriores.',
+      title: 'Exteriores',
       images: [
         {
           src: 'conexion-electrica-en-cubierta.jpeg',
-          alt: 'Conexion electrica de equipo sobre cubierta',
+          alt: 'Conexión eléctrica de equipo sobre cubierta',
+          caption: 'Conexión de equipo en cubierta',
         },
         {
           src: 'luminaria-exterior-en-fachada.jpeg',
-          alt: 'Instalacion de luminaria exterior en fachada',
+          alt: 'Instalación de luminaria exterior en fachada',
+          caption: 'Luminaria exterior en fachada',
         },
         {
           src: 'ventiladores-de-techo-instalados.jpeg',
           alt: 'Ventiladores de techo instalados en ambiente residencial',
+          caption: 'Ventiladores de techo',
         },
         {
           src: 'conexion-de-equipo-exterior.jpeg',
-          alt: 'Conexion electrica de equipo exterior junto a tanque',
+          alt: 'Conexión eléctrica de equipo exterior junto a tanque',
+          caption: 'Conexión de equipo exterior',
         },
       ],
     },
   ],
-  testimonials: [
-    {
-      name: 'Cliente residencial',
-      quote: 'Ordeno el tablero y preparo lineas nuevas para una ampliacion. Quedo claro que se hacia en cada etapa.',
-      area: 'Capital',
-      service: 'Ampliacion y tablero',
-    },
-    {
-      name: 'Comercio local',
-      quote: 'Necesitabamos seguir trabajando durante la refaccion y coordino el avance por sectores sin desordenar el local.',
-      area: 'Godoy Cruz',
-      service: 'Refaccion comercial',
-    },
-    {
-      name: 'Cliente de obra',
-      quote: 'Resolvio cableado, tablero y distribucion para que la obra siguiera sin cortes ni improvisaciones.',
-      area: 'Guaymallen',
-      service: 'Obra y distribucion',
-    },
-  ],
   faq: [
-    {
-      question: 'Presupuestan antes de empezar el trabajo?',
-      answer:
-        'Si. Primero se releva la instalacion o el alcance de obra y despues se informa presupuesto, materiales y forma de trabajo antes de ejecutar.',
-    },
-    {
-      question: 'Pueden trabajar por etapas en una obra o refaccion?',
-      answer:
-        'Si. Se puede sectorizar el trabajo para avanzar por ambientes, circuitos o etapas segun el ritmo de la obra y la necesidad del cliente.',
-    },
-    {
-      question: 'Se define que materiales y protecciones hacen falta?',
-      answer:
-        'Si. En el relevamiento se detecta que hace falta corregir, reemplazar o incorporar para que el trabajo quede claro antes de aprobar.',
-    },
-    {
-      question: 'Pueden trabajar con la vivienda o el local en uso?',
-      answer:
-        'Si, cuando el trabajo lo permite se coordina por sectores para reducir cortes, desorden o interferencias con la actividad del lugar.',
-    },
+    { question: '¿Cómo pido un presupuesto?', answer: 'Escribinos por WhatsApp con tu zona y el trabajo que necesitás. Si hace falta una visita, la coordinamos.' },
+    { question: '¿Hacen instalaciones para obras nuevas?', answer: 'Sí, hacemos instalaciones para obras nuevas, ampliaciones y refacciones.' },
+    { question: '¿Se puede trabajar por etapas?', answer: 'Sí, cuando el trabajo lo permite. Coordinamos qué sectores intervenir y cuándo.' },
+    { question: '¿Atienden fallas eléctricas?', answer: 'Revisamos cortes internos, cortocircuitos y problemas de tablero. Consultá disponibilidad por WhatsApp.' },
+    { question: '¿En qué zonas trabajan?', answer: 'Trabajamos en Gran Mendoza. Si estás en otra zona, consultanos por WhatsApp.' },
   ],
-  footer: {
-    addressReference,
-    coverageLabel,
-    businessLabel,
-  },
+  footer: { addressReference },
   seo: {
     title: seoTitle,
     description: seoDescription,
     keywords: seoKeywords,
   },
 };
+
+export const editorialCopy = {
+  services: 'Servicios eléctricos',
+  serviceDetails: 'Ver detalles',
+  serviceScope: 'Qué incluye',
+  serviceContact: 'Si ya tenés fotos o un plano, podés adjuntarlos a tu consulta.',
+  gallery: 'Nuestros trabajos',
+  galleryAll: 'Ver todos',
+  galleryShowMore: 'Ver más fotos',
+  galleryShowLess: 'Ver menos fotos',
+  process: 'Cómo trabajamos',
+  zones: 'Trabajamos en Gran Mendoza',
+  zoneContact: 'Contanos en qué barrio es el trabajo y qué necesitás.',
+  relatedZones: 'Otras zonas',
+  faq: 'Preguntas frecuentes',
+  closingTitle: '¿Necesitás un electricista?',
+  closingDescription: 'Contanos qué necesitás y coordinamos el próximo paso.',
+  conditions: 'Condiciones del servicio',
+  contact: 'Contacto',
+  phone: 'Teléfono',
+  notFoundTitle: 'No encontramos esa página',
+  notFoundDescription: 'Volvé al inicio o escribinos por WhatsApp.',
+} as const;

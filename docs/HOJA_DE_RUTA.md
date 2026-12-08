@@ -99,6 +99,15 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - Validación en Docker con 17 tests, build, integridad, galería y smoke HTTP. Playwright verificó que el CTA queda visible al abrir la portada entre 320 y 1440 px de ancho y comprobó el acceso a WhatsApp con una respuesta simulada.
 - La revisión del PR habilitó el menú en tablet y su desplazamiento en pantallas bajas. La atribución del encabezado se distingue como `encabezado` y el resumen semanal incluye también `orientador`.
 
+### 2026-12-07 — Revisión editorial comercial
+
+- El issue #13 aprobó una portada con lenguaje breve, fotos reales, servicios y presupuesto por WhatsApp. JM confirmó 5 años de experiencia.
+- Se simplificaron las fichas, las zonas, las condiciones y el orientador opcional. Se retiraron los testimonios, los casos pendientes de validar y las valoraciones generadas por el sitio. Se conservaron las rutas, el catálogo y los orígenes de WhatsApp.
+
+### 2026-12-07 — Solicitud guiada de presupuesto
+
+- Los accesos de presupuesto abren un único diálogo compartido por página, con tarjetas y avance automático. Las fichas y zonas preseleccionan su contexto. El mensaje final conserva el origen y agrega `Recorrido: orientador`.
+
 ## Pendientes priorizados
 
 1. Confirmar referencia final de direccion para produccion.

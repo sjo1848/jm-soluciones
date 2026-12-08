@@ -1,4 +1,5 @@
 ---
+import { editorialCopy } from '../../content/landing';
 import SectionTitle from '../ui/SectionTitle.astro';
 import type { FaqItem } from '../../content/types';
 
@@ -11,13 +12,9 @@ const { items } = Astro.props;
 
 <section class="py-16 md:py-18" id="faq">
   <div class="container-shell">
-    <SectionTitle
-      eyebrow="Preguntas frecuentes"
-      title="Lo que conviene saber antes de coordinar una visita"
-      description="Respuestas concretas sobre presupuesto, materiales, etapas y forma de trabajo."
-    />
+    <SectionTitle title={editorialCopy.faq} />
     <div class="mx-auto max-w-3xl space-y-4">
-      {items.slice(0, 4).map((item, index) => (
+      {items.map((item, index) => (
         <details class="electric-card group rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] transition-colors open:border-[var(--color-brand-soft)]/40" open={index === 0}>
           <summary class="flex cursor-pointer list-none items-center justify-between p-6 text-base font-bold text-[var(--color-text)] select-none">
             <span class="pr-6">{item.question}</span>
