@@ -38,7 +38,7 @@ export const landingContent: LandingContent = {
   },
   cta: {
     whatsappMessage,
-    primaryLabel: 'Pedir presupuesto por WhatsApp',
+    primaryLabel: 'Pedir presupuesto',
     mobileLabel: 'Pedir presupuesto',
   },
   hero: {

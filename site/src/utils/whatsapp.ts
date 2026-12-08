@@ -23,6 +23,10 @@ const sourceLabelMap: Record<WhatsAppSource, string> = {
   sin_dato: 'sin_dato',
 };
 
+export function isWhatsAppSource(source: string | undefined): source is WhatsAppSource {
+  return source !== undefined && Object.hasOwn(sourceLabelMap, source);
+}
+
 export function buildWhatsAppUrl(
   phone: string,
   message: string,

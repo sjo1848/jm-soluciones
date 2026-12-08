@@ -5,6 +5,7 @@ import Footer from '../../components/sections/Footer.astro';
 import FloatingWhatsapp from '../../components/sections/FloatingWhatsapp.astro';
 import MobileActionBar from '../../components/sections/MobileActionBar.astro';
 import { editorialCopy, landingContent } from '../../content/landing';
+import { budgetLinkAttributes, getServiceGuideZone } from '../../utils/service-guide';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { buildLocalZonePageSchema } from '../../utils/seo';
 
@@ -33,6 +34,7 @@ const otherZones = landingContent.localZones.filter((item) => item.slug !== zone
 ---
 
 <BaseLayout
+  budgetZone={getServiceGuideZone(zone.slug)}
   title={zoneTitle}
   description={zoneDescription}
   keywords={landingContent.seo.keywords + `, electricista ${zone.name.toLowerCase()}`}
@@ -82,7 +84,7 @@ const otherZones = landingContent.localZones.filter((item) => item.slug !== zone
             {editorialCopy.zoneContact}
           </p>
           <a
-            href={zoneWhatsappUrl}
+            {...budgetLinkAttributes(zoneWhatsappUrl, 'zona')}
             target="_blank"
             rel="noreferrer"
             class="electric-cta inline-flex items-center gap-2 rounded-xl bg-[var(--color-whatsapp)] px-8 py-4 text-base font-extrabold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
@@ -115,5 +117,5 @@ const otherZones = landingContent.localZones.filter((item) => item.slug !== zone
 
   <Footer />
   <FloatingWhatsapp whatsappUrl={zoneWhatsappUrl} />
-  <MobileActionBar whatsappUrl={zoneWhatsappUrl} whatsappLabel={landingContent.cta.mobileLabel} />
+  <MobileActionBar source="zona" whatsappUrl={zoneWhatsappUrl} whatsappLabel={landingContent.cta.mobileLabel} />
 </BaseLayout>

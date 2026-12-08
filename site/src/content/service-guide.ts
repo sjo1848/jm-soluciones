@@ -5,6 +5,7 @@ export type ServiceGuideZone =
   | 'guaymallen'
   | 'las-heras'
   | 'lujan'
+  | 'chacras-de-coria'
   | 'otra';
 export type ServiceGuideStage =
   | 'por-comenzar'
@@ -62,6 +63,7 @@ export const serviceGuideContent = {
     { value: 'guaymallen', label: 'Guaymallén' },
     { value: 'las-heras', label: 'Las Heras' },
     { value: 'lujan', label: 'Luján de Cuyo' },
+    { value: 'chacras-de-coria', label: 'Chacras de Coria' },
     { value: 'otra', label: 'Otra zona', description: 'Consultá si podemos ir.' },
   ] satisfies ServiceGuideOption<ServiceGuideZone>[],
   stages: [

@@ -1,16 +1,20 @@
 ---
+import { budgetLinkAttributes } from '../../utils/service-guide';
+import type { WhatsAppSource } from '../../utils/whatsapp';
+
 interface Props {
   whatsappUrl: string;
   whatsappLabel: string;
+  source: WhatsAppSource;
 }
 
-const { whatsappUrl, whatsappLabel } = Astro.props;
+const { whatsappUrl, whatsappLabel, source } = Astro.props;
 ---
 
 <div class="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-3 pb-[calc(0.65rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur md:hidden">
   <div class="mx-auto grid w-full max-w-3xl grid-cols-1 gap-2">
     <a
-      href={whatsappUrl}
+      {...budgetLinkAttributes(whatsappUrl, source)}
       target="_blank"
       rel="noreferrer"
       class="electric-cta inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-whatsapp)] px-4 py-3 text-sm font-bold text-white transition hover:bg-[var(--color-whatsapp-hover)]"

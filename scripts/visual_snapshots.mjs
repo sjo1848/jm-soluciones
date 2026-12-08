@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { verifyBudgetGuide } from './budget_guide_qa.mjs';
 
 const baseUrl = process.env.BASE_URL ?? 'http://localhost:8080';
 const outputDir = process.env.OUTPUT_DIR ?? '/output';
@@ -9,38 +10,11 @@ const captures = [
   { name: 'home-tablet-768.png', path: '/', viewport: { width: 768, height: 1024 } },
   { name: 'home-desktop-1440.png', path: '/', viewport: { width: 1440, height: 1000 } },
   {
-    name: 'guide-mobile-390.png',
-    path: '/',
-    viewport: { width: 390, height: 844 },
-    prepare: 'guide-result',
-    target: '[data-service-guide]',
-  },
-  {
-    name: 'guide-desktop-1440.png',
-    path: '/',
-    viewport: { width: 1440, height: 1000 },
-    prepare: 'guide-result',
-    target: '[data-service-guide]',
-  },
-  {
     name: 'service-desktop-1440.png',
     path: '/servicios/electricidad-para-obras-y-refacciones-mendoza/',
     viewport: { width: 1440, height: 1000 },
   },
 ];
-
-const completeServiceGuide = async (page) => {
-  const guide = page.locator('[data-service-guide]');
-  await page.getByText('Usar el orientador', { exact: true }).click();
-  await guide.scrollIntoViewIfNeeded();
-  await guide.locator('[data-question="need"][data-value="obras"]').click();
-  await guide.locator('[data-guide-next="2"]').click();
-  await guide.locator('[data-question="zone"][data-value="godoy-cruz"]').click();
-  await guide.locator('[data-guide-next="3"]').click();
-  await guide.locator('[data-question="stage"][data-value="en-ejecucion"]').click();
-  await guide.locator('[data-guide-finish]').click();
-  await guide.locator('[data-guide-result]').waitFor({ state: 'visible' });
-};
 
 const browser = await chromium.launch({ headless: true });
 
@@ -59,14 +33,14 @@ try {
       timeout: 30_000,
     });
 
-    if (capture.path === '/' && !capture.prepare) {
+    if (capture.path === '/') {
       assert.equal(await page.getByText('5 años de experiencia', { exact: true }).count(), 1);
-      assert.equal(await page.locator('#orientador details').getAttribute('open'), null);
+      assert.equal(await page.locator('[data-service-guide]').isVisible(), false);
       const faqSchema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
         ['@graph'].find((node) => node['@type'] === 'FAQPage');
       const visibleQuestions = await page.locator('#faq summary').allTextContents();
       assert.deepEqual(visibleQuestions.map((question) => question.trim()), faqSchema.mainEntity.map((item) => item.name));
-      const primaryCta = page.locator('.hero-with-header-offset').getByRole('link', { name: 'Pedir presupuesto por WhatsApp', exact: true });
+      const primaryCta = page.locator('.hero-with-header-offset').getByRole('link', { name: 'Pedir presupuesto', exact: true });
       const ctaBox = await primaryCta.boundingBox();
       assert.ok(ctaBox && ctaBox.y >= 0 && ctaBox.y + ctaBox.height <= capture.viewport.height,
         'La solicitud por WhatsApp debe quedar visible en la primera pantalla');
@@ -126,34 +100,12 @@ try {
       ]);
     });
 
-    if (capture.prepare === 'guide-result') {
-      await completeServiceGuide(page);
-    }
-
     await page.waitForTimeout(400);
-
-    if (capture.target) {
-      await page.evaluate(() => {
-        document.querySelectorAll('body *').forEach((element) => {
-          const position = window.getComputedStyle(element).position;
-          if (position === 'fixed' || position === 'sticky') {
-            element.setAttribute('data-visual-qa-hidden', 'true');
-            element.style.visibility = 'hidden';
-          }
-        });
-      });
-      await page.locator(capture.target).screenshot({
-        path: `${outputDir}/${capture.name}`,
-      });
-    } else {
-      await page.screenshot({
-        path: `${outputDir}/${capture.name}`,
-        fullPage: true,
-      });
-    }
+    await page.screenshot({ path: `${outputDir}/${capture.name}`, fullPage: true });
 
     await context.close();
   }
+  await verifyBudgetGuide(browser, baseUrl, outputDir);
 } finally {
   await browser.close();
 }

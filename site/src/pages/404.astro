@@ -5,6 +5,7 @@ import Footer from '../components/sections/Footer.astro';
 import FloatingWhatsapp from '../components/sections/FloatingWhatsapp.astro';
 import MobileActionBar from '../components/sections/MobileActionBar.astro';
 import { editorialCopy, landingContent } from '../content/landing';
+import { budgetLinkAttributes } from '../utils/service-guide';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 const whatsappUrl = buildWhatsAppUrl(
@@ -39,7 +40,7 @@ const whatsappUrl = buildWhatsAppUrl(
         Volver al inicio
       </a>
       <a
-        href={whatsappUrl}
+        {...budgetLinkAttributes(whatsappUrl, '404')}
         target="_blank"
         rel="noreferrer"
         class="electric-cta-secondary inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-8 py-4 text-sm font-bold text-[var(--color-text)] transition hover:border-[var(--color-whatsapp)]"
@@ -51,5 +52,5 @@ const whatsappUrl = buildWhatsAppUrl(
 
   <Footer />
   <FloatingWhatsapp whatsappUrl={whatsappUrl} />
-  <MobileActionBar whatsappUrl={whatsappUrl} whatsappLabel={landingContent.cta.mobileLabel} />
+  <MobileActionBar source="404" whatsappUrl={whatsappUrl} whatsappLabel={landingContent.cta.mobileLabel} />
 </BaseLayout>

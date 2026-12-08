@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import ServiceGuide from '../components/sections/ServiceGuide.astro';
+import type { ServiceGuideNeed, ServiceGuideZone } from '../content/service-guide';
 
 interface Props {
   title: string;
@@ -10,6 +12,8 @@ interface Props {
   noindex?: boolean;
   ogImage?: string;
   ogImageAlt?: string;
+  budgetNeed?: ServiceGuideNeed;
+  budgetZone?: ServiceGuideZone;
 }
 
 const {
@@ -21,6 +25,8 @@ const {
   noindex = false,
   ogImage = '/images/og-main.jpg',
   ogImageAlt = title,
+  budgetNeed,
+  budgetZone,
 } = Astro.props;
 
 const siteName = import.meta.env.PUBLIC_BUSINESS_NAME ?? 'JM Soluciones Electricas';
@@ -91,6 +97,7 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
     <p id="theme-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
     <main id="main-content">
       <slot />
+      <ServiceGuide need={budgetNeed} zone={budgetZone} />
     </main>
 
     <script is:inline>

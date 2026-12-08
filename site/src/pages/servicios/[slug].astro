@@ -6,6 +6,7 @@ import Footer from '../../components/sections/Footer.astro';
 import FloatingWhatsapp from '../../components/sections/FloatingWhatsapp.astro';
 import MobileActionBar from '../../components/sections/MobileActionBar.astro';
 import { editorialCopy, landingContent } from '../../content/landing';
+import { budgetLinkAttributes, getServiceGuideNeed } from '../../utils/service-guide';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { buildServicePageSchema } from '../../utils/seo';
 
@@ -49,6 +50,7 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
 ---
 
 <BaseLayout
+  budgetNeed={getServiceGuideNeed(service.slug)}
   title={service.seoTitle}
   description={service.seoDescription}
   keywords={landingContent.seo.keywords + `, ${service.title.toLowerCase()}`}
@@ -89,7 +91,7 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
               {editorialCopy.serviceContact}
             </p>
             <a
-              href={whatsappServiceUrl}
+              {...budgetLinkAttributes(whatsappServiceUrl, 'servicio-detalle')}
               target="_blank"
               rel="noreferrer"
               class="electric-cta inline-flex items-center gap-2 rounded-xl bg-[var(--color-whatsapp)] px-8 py-4 text-base font-extrabold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
@@ -115,5 +117,5 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
 
   <Footer />
   <FloatingWhatsapp whatsappUrl={whatsappServiceUrl} />
-  <MobileActionBar whatsappUrl={whatsappServiceUrl} whatsappLabel={landingContent.cta.mobileLabel} />
+  <MobileActionBar source="servicio-detalle" whatsappUrl={whatsappServiceUrl} whatsappLabel={landingContent.cta.mobileLabel} />
 </BaseLayout>

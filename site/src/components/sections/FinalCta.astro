@@ -1,4 +1,5 @@
 ---
+import { budgetLinkAttributes } from '../../utils/service-guide';
 import { Image } from 'astro:assets';
 
 import { editorialCopy, landingContent } from '../../content/landing';
@@ -33,7 +34,7 @@ const { whatsappUrl, backgroundImage } = Astro.props;
 
         <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
           <a
-            href={whatsappUrl}
+            {...budgetLinkAttributes(whatsappUrl, 'final')}
             target="_blank"
             rel="noreferrer"
             class="electric-cta inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-[var(--color-whatsapp)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--color-whatsapp-hover)] md:px-8 md:py-4 md:text-base"

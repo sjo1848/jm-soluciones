@@ -1,4 +1,5 @@
 ---
+import { budgetLinkAttributes } from '../../utils/service-guide';
 import '../../styles/professional.css';
 import { landingContent } from '../../content/landing';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
@@ -57,7 +58,7 @@ const navLinks = [
         </svg>
       </button>
       <a
-        href={whatsappUrl}
+        {...budgetLinkAttributes(whatsappUrl, 'encabezado')}
         target="_blank"
         rel="noreferrer"
         class="electric-cta inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--color-whatsapp)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
@@ -121,7 +122,8 @@ const navLinks = [
 
     <div class="mt-5 grid gap-3 border-t border-[var(--color-border)] pt-5">
       <a
-        href={whatsappUrl}
+        {...budgetLinkAttributes(whatsappUrl, 'encabezado')}
+        data-budget-return-focus="mobile-menu-open"
         target="_blank"
         rel="noreferrer"
         class="electric-cta inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--color-whatsapp)] px-4 py-3 text-sm font-bold text-white"
@@ -181,13 +183,14 @@ const navLinks = [
     panel.querySelector<HTMLElement>(focusableSelector)?.focus();
   };
 
-  const closeDrawer = () => {
+  const closeDrawer = (immediate = false) => {
     if (!drawer || !panel || !backdrop || !openBtn || !isDrawerOpen()) return;
     panel.classList.add('translate-x-full');
     backdrop.classList.add('opacity-0');
     openBtn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
-    closeTimer = window.setTimeout(() => drawer.classList.add('hidden', 'pointer-events-none'), 260);
+    if (immediate) drawer.classList.add('hidden', 'pointer-events-none');
+    else closeTimer = window.setTimeout(() => drawer.classList.add('hidden', 'pointer-events-none'), 260);
     if (desktopBreakpoint.matches) {
       siteHeader?.querySelector<HTMLElement>('nav a')?.focus();
     } else {
@@ -196,9 +199,11 @@ const navLinks = [
   };
 
   openBtn?.addEventListener('click', openDrawer);
-  closeBtn?.addEventListener('click', closeDrawer);
-  backdrop?.addEventListener('click', closeDrawer);
-  linkBtns.forEach((link) => link.addEventListener('click', closeDrawer));
+  closeBtn?.addEventListener('click', () => closeDrawer());
+  backdrop?.addEventListener('click', () => closeDrawer());
+  linkBtns.forEach((link) => link.addEventListener('click', () => closeDrawer()));
+
+  panel?.querySelector('[data-budget-source]')?.addEventListener('click', () => closeDrawer(true));
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeDrawer();

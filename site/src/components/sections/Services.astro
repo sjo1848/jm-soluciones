@@ -1,6 +1,7 @@
 ---
 import SectionTitle from '../ui/SectionTitle.astro';
 import { editorialCopy, landingContent } from '../../content/landing';
+import { budgetLinkAttributes, getServiceGuideNeed } from '../../utils/service-guide';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 const { servicesDetails, contact, cta } = landingContent;
@@ -12,14 +13,18 @@ const { servicesDetails, contact, cta } = landingContent;
     <div class="grid gap-4 sm:grid-cols-2">
       {servicesDetails.map((service) => (
         <article class="electric-card flex flex-col rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 md:p-6">
-          <h3 class="text-xl font-extrabold text-[var(--color-text)]">{service.title}</h3>
+          <h3 id={`titulo-${service.slug}`} class="text-xl font-extrabold text-[var(--color-text)]">{service.title}</h3>
           <p class="mt-2 grow text-[var(--color-text-muted)]">{service.seoDescription}</p>
           <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
             <a
-              href={buildWhatsAppUrl(contact.whatsapp, service.whatsappMessage, 'servicios')}
+              {...budgetLinkAttributes(
+                buildWhatsAppUrl(contact.whatsapp, service.whatsappMessage, 'servicios'),
+                'servicios',
+                getServiceGuideNeed(service.slug),
+              )}
               target="_blank"
               rel="noreferrer"
-              aria-label={`${cta.mobileLabel}: ${service.title}`}
+              aria-describedby={`titulo-${service.slug}`}
               class="electric-cta inline-flex min-h-11 items-center rounded-lg bg-[var(--color-whatsapp)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-whatsapp-hover)]"
             >{cta.mobileLabel}</a>
             <a

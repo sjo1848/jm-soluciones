@@ -1,10 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import '../styles/service-guide.css';
 import Header from '../components/sections/Header.astro';
 import Hero from '../components/sections/Hero.astro';
 import TrustBar from '../components/sections/TrustBar.astro';
-import ServiceGuide from '../components/sections/ServiceGuide.astro';
+import ServiceGuideEntry from '../components/sections/ServiceGuideEntry.astro';
 import Services from '../components/sections/Services.astro';
 import ProcessFlow from '../components/sections/ProcessFlow.astro';
 import Zones from '../components/sections/Zones.astro';
@@ -93,7 +92,7 @@ const schema = buildLandingPageSchema(landingContent, new URL(canonical), whatsa
   />
   <TrustBar />
   <Services />
-  <ServiceGuide whatsappPhone={landingContent.contact.whatsapp} />
+  <ServiceGuideEntry whatsappPhone={landingContent.contact.whatsapp} />
   <Gallery categories={landingContent.galleryCategories} />
   <ProcessFlow steps={landingContent.processSteps} />
   <Zones zones={landingContent.localZones} coverageText={landingContent.zonesCoverageText} />
@@ -101,5 +100,5 @@ const schema = buildLandingPageSchema(landingContent, new URL(canonical), whatsa
   <FinalCta whatsappUrl={whatsappFinalUrl} backgroundImage={finalCtaBg} />
   <Footer showConditions={false} />
   <FloatingWhatsapp whatsappUrl={whatsappFloatingUrl} />
-  <MobileActionBar whatsappUrl={whatsappFloatingUrl} whatsappLabel={landingContent.cta.mobileLabel} />
+  <MobileActionBar source="flotante" whatsappUrl={whatsappFloatingUrl} whatsappLabel={landingContent.cta.mobileLabel} />
 </BaseLayout>
