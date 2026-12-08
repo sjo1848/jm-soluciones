@@ -319,7 +319,15 @@ try {
       console.log(`Altura home ${width}×${height}: ${await page.evaluate(() => document.documentElement.scrollHeight)} px`);
     }
     if (width === 390 || width === 1440) {
-      if (width === 1440) await checkPages(page);
+      if (width === 1440) {
+        for (const id of ['credenciales', 'orientador', 'proceso', 'faq']) {
+          await open(page, `/#${id}`);
+          const target = await page.locator(`#${id}`).boundingBox();
+          const header = await page.locator('[data-site-header]').boundingBox();
+          assert.ok(target.y >= header.height && target.y < height, `Ancla visible: ${id}`);
+        }
+        await checkPages(page);
+      }
       for (const [type, path] of [['service', `/servicios/${services[0][0]}/`], ['zone', '/zona/godoy-cruz/'], ['404', '/404.html']]) {
         await open(page, path);
         await checkMobileBar(page, width);
