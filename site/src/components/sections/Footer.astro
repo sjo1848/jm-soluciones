@@ -2,28 +2,29 @@
 import { editorialCopy, landingContent } from '../../content/landing';
 
 interface Props {
-  showConditions?: boolean;
+  whatsappUrl: string;
 }
 
-const { showConditions = true } = Astro.props;
-const { brand, contact, footer, serviceConditions } = landingContent;
+const { whatsappUrl } = Astro.props;
+const { brand, contact, serviceConditions } = landingContent;
+const phoneUri = `tel:+${contact.whatsapp.replace(/\D/g, '')}`;
 ---
 
 <footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-8">
   <div class="container-shell grid gap-5 text-sm text-[var(--color-text-muted)] md:grid-cols-3">
-    <p class="text-base font-extrabold text-[var(--color-text)]">{brand.name}</p>
     <div>
-      <p class="font-bold text-[var(--color-text)]">{editorialCopy.contact}</p>
-      <p>{editorialCopy.phone}: {contact.phoneLabel}</p>
-      <p>{footer.addressReference}</p>
+      <p class="text-base font-extrabold text-[var(--color-text)]">{brand.name}</p>
+      <p class="mt-1">{editorialCopy.footerLocation}</p>
     </div>
-    {showConditions && (
-      <div>
-        <p class="font-bold text-[var(--color-text)]">{editorialCopy.conditions}</p>
-        <ul class="mt-1 space-y-1">
-          {serviceConditions.map((condition) => <li>{condition}</li>)}
-        </ul>
-      </div>
-    )}
+    <div>
+      <p><a href={whatsappUrl} target="_blank" rel="noreferrer" class="underline underline-offset-4">{editorialCopy.whatsapp}</a></p>
+      <p class="mt-2"><a href={phoneUri} class="underline underline-offset-4">{editorialCopy.phone}: {contact.phoneLabel}</a></p>
+    </div>
+    <div id="faq">
+      <p class="font-bold text-[var(--color-text)]">{editorialCopy.conditions}</p>
+      <ul class="mt-1 space-y-1">
+        {serviceConditions.map((condition) => <li>{condition}</li>)}
+      </ul>
+    </div>
   </div>
 </footer>

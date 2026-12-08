@@ -1,9 +1,3 @@
-export interface ServiceCategory {
-  title: string;
-  items: string[];
-  priority: 'high' | 'medium' | 'base';
-}
-
 export interface ServiceDetail {
   slug: string;
   title: string;
@@ -14,12 +8,6 @@ export interface ServiceDetail {
   whatsappMessage: string;
   features: string[];
   relatedGalleryImages: string[];
-}
-
-export interface ProcessStep {
-  step: string;
-  title: string;
-  description: string;
 }
 
 export interface GalleryItem {
@@ -43,11 +31,6 @@ export interface ProofMetric {
   value: string;
   label: string;
   detail: string;
-}
-
-export interface FaqItem {
-  question: string;
-  answer: string;
 }
 
 export interface LocalZone {
@@ -75,21 +58,13 @@ export interface LandingContent {
   };
   hero: {
     servicesLinkLabel: string;
-    requestNote: string;
   };
   serviceConditions: string[];
   trust: { experience: string; budget: string; photos: string };
-  processSteps: ProcessStep[];
-  serviceCategories: ServiceCategory[];
   servicesDetails: ServiceDetail[];
   zones: string[];
   localZones: LocalZone[];
-  zonesCoverageText: string;
   galleryCategories: WorkGalleryCategory[];
-  faq: FaqItem[];
-  footer: {
-    addressReference: string;
-  };
   seo: {
     title: string;
     description: string;

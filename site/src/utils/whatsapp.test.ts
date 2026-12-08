@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWhatsAppUrl, type WhatsAppSource } from './whatsapp';
+import { buildWhatsAppUrl, isValidWhatsAppMessageOverride, type WhatsAppSource } from './whatsapp';
 
 describe('buildWhatsAppUrl', () => {
   it('construye URL wa.me con numero y mensaje codificado', () => {
@@ -46,5 +46,18 @@ describe('buildWhatsAppUrl', () => {
       const url = buildWhatsAppUrl('5492613465718', 'Hola', source);
       expect(url).toContain(`Origen%20web%3A%20${source}`);
     }
+  });
+});
+
+describe('contenido configurado de WhatsApp', () => {
+  it('admite un mensaje de consulta válido', () => {
+    expect(isValidWhatsAppMessageOverride('Hola, quisiera coordinar una visita.')).toBe(true);
+  });
+
+  it.each([
+    undefined, ' ', 'Hola, __JM_SALUDO__ presupuesto.', 'Barrio: [zona]', 'Tarea: [detalle]',
+    'Consulta.\nOrigen web: hero', 'Consulta.\nRecorrido: orientador',
+  ])('descarta valores vacíos, marcadores y datos de atribución existentes (%s)', (message) => {
+    expect(isValidWhatsAppMessageOverride(message)).toBe(false);
   });
 });

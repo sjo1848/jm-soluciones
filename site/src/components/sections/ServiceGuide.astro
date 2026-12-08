@@ -1,6 +1,6 @@
 ---
 import '../../styles/service-guide.css';
-import { landingContent } from '../../content/landing';
+import { editorialCopy, landingContent } from '../../content/landing';
 import { serviceGuideContent, type ServiceGuideNeed, type ServiceGuideZone } from '../../content/service-guide';
 
 interface Props {
@@ -79,15 +79,7 @@ const needIcons: Record<ServiceGuideNeed, string> = {
           <div><dt>Zona</dt><dd data-budget-answer="zone"></dd></div>
           <div><dt>Etapa</dt><dd data-budget-answer="stage"></dd></div>
         </dl>
-        <div class="budget-recommendation">
-          <p class="budget-label">Servicio sugerido</p>
-          <p class="budget-recommendation-title" data-budget-service></p>
-          <p data-budget-summary></p>
-        </div>
-        <div class="budget-message">
-          <p class="budget-label">Vista previa del mensaje</p>
-          <pre data-budget-message></pre>
-        </div>
+        <p class="budget-result-note">{editorialCopy.guideResultNote}</p>
         <a class="budget-submit electric-cta" data-guide-whatsapp target="_blank" rel="noreferrer">
           Enviar consulta por WhatsApp
         </a>
@@ -105,7 +97,7 @@ const needIcons: Record<ServiceGuideNeed, string> = {
 </dialog>
 
 <script>
-  import { buildServiceGuideWhatsAppUrl, getServiceGuideRecommendation, type ServiceGuideSelection } from '../../utils/service-guide';
+  import { buildServiceGuideWhatsAppUrl, type ServiceGuideSelection } from '../../utils/service-guide';
   import { isWhatsAppSource, type WhatsAppSource } from '../../utils/whatsapp';
 
   const dialog = document.querySelector<HTMLDialogElement>('[data-service-guide]');
@@ -143,7 +135,8 @@ const needIcons: Record<ServiceGuideNeed, string> = {
     function showStep(next: number) {
       step = next;
       const completed = step === 3;
-      counter.textContent = `Paso ${Math.min(step + 1, 3)} de 3`;
+      counter.textContent = completed ? '3 de 3' : `Paso ${step + 1} de 3`;
+      direct.hidden = completed;
       segments.forEach((segment, index) => {
         segment.dataset.active = String(index <= step);
       });
@@ -165,16 +158,11 @@ const needIcons: Record<ServiceGuideNeed, string> = {
       const { need, zone, stage } = selection;
       if (!need || !zone || !stage) return;
       const answers = { need, zone, stage };
-      const recommendation = getServiceGuideRecommendation(need);
       for (const key of ['need', 'zone', 'stage'] as const) {
         dialog!.querySelector<HTMLElement>(`[data-budget-answer="${key}"]`)!.textContent =
           getOption(key, answers[key])?.querySelector('[data-budget-option-label]')?.textContent ?? '';
       }
-      dialog!.querySelector<HTMLElement>('[data-budget-service]')!.textContent = recommendation.title;
-      dialog!.querySelector<HTMLElement>('[data-budget-summary]')!.textContent = recommendation.summary;
       submit.href = buildServiceGuideWhatsAppUrl(phone, answers, source);
-      dialog!.querySelector<HTMLElement>('[data-budget-message]')!.textContent =
-        new URL(submit.href).searchParams.get('text');
       showStep(3);
     }
 

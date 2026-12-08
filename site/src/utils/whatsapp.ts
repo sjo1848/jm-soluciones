@@ -27,6 +27,10 @@ export function isWhatsAppSource(source: string | undefined): source is WhatsApp
   return source !== undefined && Object.hasOwn(sourceLabelMap, source);
 }
 
+export function isValidWhatsAppMessageOverride(message: string | undefined): message is string {
+  return Boolean(message?.trim()) && !/__JM_SALUDO__|\[(?:zona|detalle)\]|^\s*(?:Origen web|Recorrido):/im.test(message ?? '');
+}
+
 export function buildWhatsAppUrl(
   phone: string,
   message: string,

@@ -33,9 +33,14 @@ describe('service guide', () => {
 
   it('genera un mensaje con necesidad, zona y estado', () => {
     const message = buildServiceGuideMessage(selection);
-    expect(message).toContain('Obra o refacción');
-    expect(message).toContain('Godoy Cruz');
-    expect(message).toContain('Etapa: En curso');
+    expect(message).toBe([
+      'Hola, quisiera pedir un presupuesto.',
+      '',
+      'Necesidad: Obra o refacción',
+      'Zona: Godoy Cruz',
+      'Etapa: En curso',
+      'Recorrido: orientador',
+    ].join('\n'));
   });
 
   it('genera una URL de WhatsApp atribuida al orientador', () => {
@@ -62,7 +67,7 @@ describe('service guide', () => {
   });
 
   it('mantiene un fallback directo legible sin JavaScript', () => {
-    const url = 'https://wa.me/5492613465718?text=Hola%2C%20__JM_SALUDO__%20presupuesto.%0AOrigen%20web%3A%20hero';
+    const url = 'https://wa.me/5492613465718?text=Hola%2C%20presupuesto.%0AOrigen%20web%3A%20hero';
     const attrs = budgetLinkAttributes(url, 'hero');
     expect(attrs['data-budget-source']).toBe('hero');
     expect(new URL(attrs.href).searchParams.get('text')).toBe('Hola, presupuesto.\nOrigen web: hero');

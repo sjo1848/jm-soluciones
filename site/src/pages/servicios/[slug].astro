@@ -57,7 +57,7 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
   canonical={canonical}
   schema={schema}
 >
-  <Header brandName={landingContent.brand.name} />
+  <Header slot="header" brandName={landingContent.brand.name} whatsappMessage={service.whatsappMessage} />
 
   <section class="main-with-header-offset flex-grow pb-16">
     <div class="container-shell">
@@ -68,6 +68,20 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
         <p class="text-pretty text-lg leading-relaxed text-[var(--color-text-muted)] md:text-xl">
           {service.description}
         </p>
+        <div class="mt-5">
+        <a
+          {...budgetLinkAttributes(whatsappServiceUrl, 'servicio-detalle')}
+          data-main-budget
+          target="_blank"
+          rel="noreferrer"
+          class="electric-cta inline-flex items-center gap-2 rounded-xl bg-[var(--color-whatsapp)] px-8 py-4 text-base font-extrabold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.436 3 12c0 1.605.498 3.093 1.348 4.31l-1.373 3.513a.563.563 0 0 0 .717.717l3.513-1.373A8.932 8.932 0 0 0 12 20.252Zm0-13.5c4.142 0 7.5 3.023 7.5 6.75s-3.358 6.75-7.5 6.75A7.47 7.47 0 0 1 6.55 19.3l-2.036.796.796-2.036A7.47 7.47 0 0 1 4.5 12c0-3.727 3.358-6.75 7.5-6.759Z" />
+          </svg>
+          {landingContent.cta.primaryLabel}
+        </a>
+        </div>
       </div>
 
       <div class="mt-14 grid items-center gap-10 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:grid-cols-2 md:p-10">
@@ -85,23 +99,6 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
               </li>
             ))}
           </ul>
-
-          <div class="mt-10">
-            <p class="mb-4 text-sm leading-relaxed text-[var(--color-text-muted)]">
-              {editorialCopy.serviceContact}
-            </p>
-            <a
-              {...budgetLinkAttributes(whatsappServiceUrl, 'servicio-detalle')}
-              target="_blank"
-              rel="noreferrer"
-              class="electric-cta inline-flex items-center gap-2 rounded-xl bg-[var(--color-whatsapp)] px-8 py-4 text-base font-extrabold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.436 3 12c0 1.605.498 3.093 1.348 4.31l-1.373 3.513a.563.563 0 0 0 .717.717l3.513-1.373A8.932 8.932 0 0 0 12 20.252Zm0-13.5c4.142 0 7.5 3.023 7.5 6.75s-3.358 6.75-7.5 6.75A7.47 7.47 0 0 1 6.55 19.3l-2.036.796.796-2.036A7.47 7.47 0 0 1 4.5 12c0-3.727 3.358-6.75 7.5-6.759Z" />
-              </svg>
-              {landingContent.cta.primaryLabel}
-            </a>
-          </div>
         </div>
 
         {serviceImage && galleryPhoto && (
@@ -115,7 +112,7 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
     </div>
   </section>
 
-  <Footer />
+  <Footer slot="footer" whatsappUrl={whatsappServiceUrl} />
   <FloatingWhatsapp whatsappUrl={whatsappServiceUrl} />
   <MobileActionBar source="servicio-detalle" whatsappUrl={whatsappServiceUrl} whatsappLabel={landingContent.cta.mobileLabel} />
 </BaseLayout>

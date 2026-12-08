@@ -24,10 +24,10 @@ async function checkStep(guide, index) {
   await heading.waitFor();
   assert.ok(await heading.evaluate((element) => document.activeElement === element));
   assert.equal(await guide.locator('[data-budget-screen]:visible').count(), 1);
-  assert.equal(await guide.locator('[data-budget-counter]').innerText(), `Paso ${Math.min(index + 1, 3)} de 3`);
+  assert.equal(await guide.locator('[data-budget-counter]').innerText(), index === 3 ? '3 de 3' : `Paso ${index + 1} de 3`);
   assert.equal(await guide.locator('[data-budget-segment][data-active="true"]').count(), Math.min(index + 1, 3));
   assert.equal(await back(guide).isVisible(), index > 0);
-  assert.ok(await guide.getByRole('link', { name: 'Consultar por WhatsApp', exact: true }).isVisible());
+  assert.equal(await guide.getByRole('link', { name: 'Consultar por WhatsApp', exact: true }).isVisible(), index < 3);
   assert.equal(await guide.getByRole('link', { name: 'Enviar consulta por WhatsApp', exact: true }).count(), index === 3 ? 1 : 0);
   if (index < 3) {
     const actual = await guide.locator('[data-budget-screen]:visible [data-budget-option-label]').allTextContents();
@@ -46,12 +46,25 @@ async function finish(guide, source, expected) {
   const finalLink = guide.getByRole('link', { name: 'Enviar consulta por WhatsApp', exact: true });
   const href = await finalLink.getAttribute('href');
   const message = messageFor(href);
-  assert.equal(await guide.locator('[data-budget-message]').textContent(), message);
-  assert.match(message, new RegExp(`Origen web: ${source}$`));
-  assert.equal(message.match(/^Origen web:/gm).length, 1);
-  assert.equal(message.match(/^Recorrido: orientador$/gm).length, 1);
+  const result = guide.locator('[data-guide-result]');
+  const answers = await result.locator('dd').allTextContents();
+  assert.deepEqual(await result.locator('dt').allTextContents(), ['Necesidad', 'Zona', 'Etapa']);
+  assert.match(await result.innerText(), /Podés agregar detalles y fotos en WhatsApp\./);
+  assert.doesNotMatch(await result.innerText(), /Vista previa|Servicio sugerido|Recorrido:|Origen web:/);
+  assert.equal(await result.locator('dl').count(), 1);
+  const [need, zone, stage] = answers;
+  assert.equal(message, [
+    'Hola, quisiera pedir un presupuesto.',
+    '',
+    `Necesidad: ${need}`,
+    `Zona: ${zone}`,
+    `Etapa: ${stage}`,
+    'Recorrido: orientador',
+    '',
+    `Origen web: ${source}`,
+  ].join('\n'));
   for (const line of expected) assert.ok(message.includes(line), line);
-  const direct = await guide.getByRole('link', { name: 'Consultar por WhatsApp', exact: true }).getAttribute('href');
+  const direct = await guide.locator('[data-budget-direct]').getAttribute('href');
   assert.equal(new URL(direct).pathname, new URL(href).pathname);
   return finalLink;
 }
@@ -185,20 +198,21 @@ export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
       await guide.waitFor({ state: 'hidden' });
       assert.ok(await openMenu.evaluate(el => el === document.activeElement));
 
+      await page.locator('#trabajos').scrollIntoViewIfNeeded();
       await openGuide(cta(page, 'flotante'), guide, 0);
       await checkDirect(guide, 'flotante');
       await close.click();
       await guide.waitFor({ state: 'hidden' });
 
       await page.goto(new URL('/servicios/instalaciones-electricas-domiciliarias-mendoza/', baseUrl).toString());
-      await openGuide(cta(page, 'servicio-detalle').last(), guide, 1);
+      await openGuide(cta(page, 'servicio-detalle').and(page.locator('[data-main-budget]')), guide, 1);
       await checkDirect(guide, 'servicio-detalle');
       await back(guide).click();
       await checkStep(guide, 0);
       assert.equal(await selected(guide).innerText(), 'Instalación eléctrica');
 
       await page.goto(new URL('/zona/chacras-de-coria/', baseUrl).toString());
-      await openGuide(cta(page, 'zona').last(), guide, 0);
+      await openGuide(cta(page, 'zona').and(page.locator('[data-main-budget]')), guide, 0);
       await checkDirect(guide, 'zona');
       await option(guide, 'Obra o refacción').click();
       await checkStep(guide, 1);
@@ -213,10 +227,7 @@ export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
 
       const floatingWhatsApp = page.getByRole('link', { name: 'Abrir WhatsApp' });
       assert.match(messageFor(await floatingWhatsApp.getAttribute('href')), /Origen web: flotante$/);
-      const catalogWhatsApp = page.locator('#orientador').getByRole('link', { name: 'Consultar por WhatsApp', exact: true });
-      assert.match(messageFor(await catalogWhatsApp.getAttribute('href')), /Origen web: orientador$/);
       assert.equal(await floatingWhatsApp.getAttribute('data-budget-source'), null);
-      assert.equal(await catalogWhatsApp.getAttribute('data-budget-source'), null);
 
       await openGuide(cta(page, 'orientador'), guide, 0);
       await checkDirect(guide, 'orientador');
@@ -269,8 +280,8 @@ export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
       }
 
       await page.goto(new URL('/404.html', baseUrl).toString());
-      await openGuide(cta(page, '404').filter({ visible: true }), guide, 0);
-      await checkDirect(guide, '404');
+      await openGuide(cta(page, 'encabezado').filter({ visible: true }), guide, 0);
+      await checkDirect(guide, 'encabezado');
     }
     await context.close();
     console.log(`OK presupuesto ${width}×${height}`);

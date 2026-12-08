@@ -6,21 +6,20 @@ import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 interface Props {
   brandName: string;
+  whatsappMessage?: string;
 }
 
+const { brandName, whatsappMessage = landingContent.cta.whatsappMessage } = Astro.props;
 const whatsappUrl = buildWhatsAppUrl(
   landingContent.contact.whatsapp,
-  landingContent.cta.whatsappMessage,
+  whatsappMessage,
   'encabezado',
 );
-const { brandName } = Astro.props;
 
 const navLinks = [
   { href: '/#servicios', label: 'Servicios' },
   { href: '/#trabajos', label: 'Trabajos' },
-  { href: '/#proceso', label: 'Cómo trabajamos' },
   { href: '/#cobertura', label: 'Cobertura' },
-  { href: '/#faq', label: 'Preguntas' },
 ];
 ---
 
@@ -42,7 +41,7 @@ const navLinks = [
       ))}
     </nav>
 
-    <div class="hidden shrink-0 items-center gap-2 md:ml-auto md:flex lg:ml-0">
+    <div class="flex shrink-0 items-center gap-2">
       <button
         type="button"
         data-theme-toggle
@@ -61,31 +60,14 @@ const navLinks = [
         {...budgetLinkAttributes(whatsappUrl, 'encabezado')}
         target="_blank"
         rel="noreferrer"
-        class="electric-cta inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--color-whatsapp)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
+        class="electric-cta-secondary hidden min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-sm font-bold text-[var(--color-text)] transition hover:border-[var(--color-brand-soft)] lg:inline-flex"
       >
         {landingContent.cta.mobileLabel}
       </a>
-    </div>
-
-    <div class="flex items-center gap-2 lg:hidden">
-      <button
-        type="button"
-        data-theme-toggle
-        class="theme-toggle inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] md:hidden"
-        aria-label="Cambiar tema"
-        title="Cambiar tema"
-      >
-        <svg data-theme-icon="sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25M12 18.75V21m9-9h-2.25M5.25 12H3m15.114 6.364-1.591-1.591M7.477 7.477 5.886 5.886m12.228 0-1.591 1.591M7.477 16.523l-1.591 1.591M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-        </svg>
-        <svg data-theme-icon="moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="hidden size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 1 0 21.752 15.002Z" />
-        </svg>
-      </button>
       <button
         id="mobile-menu-open"
         type="button"
-        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+        class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
         aria-controls="mobile-drawer"
         aria-expanded="false"
         aria-label="Abrir menú"
@@ -126,25 +108,10 @@ const navLinks = [
         data-budget-return-focus="mobile-menu-open"
         target="_blank"
         rel="noreferrer"
-        class="electric-cta inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--color-whatsapp)] px-4 py-3 text-sm font-bold text-white"
+        class="electric-cta-secondary inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm font-bold text-[var(--color-text)] hover:border-[var(--color-brand-soft)]"
       >
         {landingContent.cta.primaryLabel}
       </a>
-      <button
-        type="button"
-        data-theme-toggle
-        class="theme-toggle inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-3 py-2 text-sm font-bold text-[var(--color-text)]"
-        aria-label="Cambiar tema"
-        title="Cambiar tema"
-      >
-        <svg data-theme-icon="sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25M12 18.75V21m9-9h-2.25M5.25 12H3m15.114 6.364-1.591-1.591M7.477 7.477 5.886 5.886m12.228 0-1.591 1.591M7.477 16.523l-1.591 1.591M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-        </svg>
-        <svg data-theme-icon="moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="hidden size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 1 0 21.752 15.002Z" />
-        </svg>
-        <span>Cambiar tema</span>
-      </button>
     </div>
   </aside>
 </div>
