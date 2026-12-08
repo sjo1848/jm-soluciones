@@ -4,7 +4,7 @@ import { verifyBudgetGuide } from './budget_guide_qa.mjs';
 
 const baseUrl = process.env.BASE_URL ?? 'http://localhost:8080';
 const outputDir = process.env.OUTPUT_DIR ?? '/output';
-const viewports = [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 1000]];
+const viewports = [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 900]];
 const navLabels = ['Servicios', 'Trabajos', 'Cobertura'];
 const zoneNames = ['Ciudad de Mendoza', 'Godoy Cruz', 'Guaymallén', 'Las Heras', 'Luján de Cuyo', 'Chacras de Coria'];
 const general = 'Hola, quisiera consultar por un trabajo eléctrico.';
@@ -102,6 +102,70 @@ async function checkNavigation(page, width, color) {
   }
 }
 
+async function checkHeroLinks(page, { touch = false, javaScript = true } = {}) {
+  const hero = page.locator('.hero-with-header-offset');
+  const budget = hero.getByRole('link', { name: 'Pedir presupuesto', exact: true });
+  const services = hero.getByRole('link', { name: 'Ver servicios', exact: true });
+  const direct = hero.getByRole('link', { name: 'Consultar por WhatsApp', exact: true });
+  assert.deepEqual(await texts(hero.locator('a')), ['Pedir presupuesto', 'Ver servicios', 'Consultar por WhatsApp']);
+  assert.equal(await hero.locator('.electric-cta').count(), 1);
+  assert.equal(await direct.getAttribute('data-budget-source'), null);
+  assert.equal(await direct.getAttribute('aria-haspopup'), null);
+  await checkMessage(direct, general, 'hero');
+  await checkMessage(budget, general, 'hero');
+  assert.equal(await direct.getAttribute('href'), await budget.getAttribute('href'));
+
+  const primaryBox = await budget.boundingBox();
+  const viewport = page.viewportSize();
+  for (const link of [services, direct]) {
+    const box = await link.boundingBox();
+    assert.ok(box.height >= 44, 'Área táctil mínima de 44 px');
+    assert.ok(box.y >= primaryBox.y + primaryBox.height, 'Los enlaces secundarios están debajo del CTA');
+    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width && box.width >= 44);
+    assert.ok(await link.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  }
+
+  await budget.focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await services.evaluate((el) => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'));
+  await page.keyboard.press('Tab');
+  assert.ok(await direct.evaluate((el) => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'));
+
+  const intercept = (route) => route.fulfill({ body: 'WhatsApp simulado' });
+  await page.context().route('https://wa.me/**', intercept);
+  try {
+    for (const link of javaScript ? [direct] : [direct, budget]) {
+      const [popup] = await Promise.all([
+        page.waitForEvent('popup'),
+        touch ? link.tap() : link.press('Enter'),
+      ]);
+      assert.equal(await popup.locator('body').innerText(), 'WhatsApp simulado');
+      assert.equal(new URL(popup.url()).searchParams.get('text'), `${general}\n\nOrigen web: hero`);
+      assert.equal(await page.locator('[data-service-guide]').isVisible(), false);
+      await popup.close();
+    }
+  } finally {
+    await page.context().unroute('https://wa.me/**', intercept);
+  }
+
+  await services.press('Enter');
+  assert.equal(new URL(page.url()).hash, '#servicios');
+  await open(page, '/');
+}
+
+async function galleryImageUrls(page) {
+  return page.locator('.js-lightbox-dialog img').evaluateAll((images) => {
+    const lightbox = images.map((image) => image.src);
+    const otherImages = [...document.images].filter((image) => !image.closest('.js-lightbox-dialog'));
+    const ordinary = new Set(otherImages.flatMap((image) => [
+      image.src,
+      ...image.srcset.split(',').map((entry) => entry.trim().split(/\s+/)[0])
+        .filter(Boolean).map((url) => new URL(url, document.baseURI).href),
+    ]));
+    return lightbox.filter((url) => !ordinary.has(url));
+  });
+}
+
 async function checkHome(page) {
   assert.deepEqual(await page.locator('main > section, main > #credenciales').evaluateAll(
     (items) => items.map((el) => el.id || (el.classList.contains('hero-with-header-offset') ? 'hero' : 'extra')),
@@ -156,7 +220,12 @@ async function checkHome(page) {
   await checkCommon(page, general, 'flotante');
 }
 
-async function checkGallery(page, width) {
+async function checkGallery(page, width, requestedImages) {
+  const exclusive = await galleryImageUrls(page);
+  assert.equal(new Set(exclusive).size, 24, 'La galería conserva 24 recursos ampliados exclusivos');
+  assert.equal(requestedImages.size > 0, true, 'Se registraron las solicitudes de imagen iniciales');
+  assert.deepEqual(exclusive.filter((url) => requestedImages.has(url)), []);
+
   const cards = page.locator('[data-gallery-filename]:visible');
   const limit = width < 768 ? 4 : 6;
   const all = page.locator('[data-gallery-filename]');
@@ -198,13 +267,25 @@ async function checkGallery(page, width) {
   await page.getByRole('button', { name: 'Ver todos', exact: true }).click();
   assert.equal(await cards.count(), limit);
 
+  assert.deepEqual(exclusive.filter((url) => requestedImages.has(url)), [], 'Expandir y filtrar no solicita imágenes ampliadas');
   const first = cards.first().locator('a');
-  await first.press('Enter');
+  const dialogId = await first.getAttribute('data-lightbox-open');
+  const zoom = page.locator(`#${dialogId} img`);
+  const expectedImage = await zoom.evaluate((image) => image.src);
+  assert.ok(exclusive.includes(expectedImage));
+  const [imageResponse] = await Promise.all([
+    page.waitForResponse((response) => response.url() === expectedImage),
+    width === 390 ? first.tap() : first.press('Enter'),
+  ]);
+  assert.ok(imageResponse.ok());
+  await zoom.evaluate((image) => image.decode());
+  assert.ok(await zoom.evaluate((image) => image.naturalWidth > 0 && image.getAttribute('width') === '1200' && Boolean(image.alt)));
+  assert.deepEqual(exclusive.filter((url) => requestedImages.has(url)), [expectedImage]);
   const lightbox = page.locator('dialog.js-lightbox-dialog[open]');
   await lightbox.getByRole('button', { name: 'Cerrar imagen ampliada' }).waitFor();
   await page.keyboard.press('Escape');
   await lightbox.waitFor({ state: 'hidden' });
-  assert.ok(await first.evaluate((el) => el === document.activeElement));
+  if (width !== 390) assert.ok(await first.evaluate((el) => el === document.activeElement));
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
@@ -304,13 +385,18 @@ const browser = await chromium.launch({ headless: true });
 try {
   for (const [width, height] of viewports) {
     const context = await browser.newContext({
-      viewport: { width, height }, colorScheme: 'light', reducedMotion: 'reduce', locale: 'es-AR',
+      viewport: { width, height }, hasTouch: width === 390, colorScheme: 'light', reducedMotion: 'reduce', locale: 'es-AR',
     });
     const page = await context.newPage();
+    const requestedImages = new Set();
+    page.on('request', (request) => {
+      if (request.resourceType() === 'image') requestedImages.add(request.url());
+    });
     await open(page, '/');
     await checkNavigation(page, width, 'light');
     await checkHome(page);
-    await checkGallery(page, width);
+    await checkHeroLinks(page, { touch: width === 390 });
+    await checkGallery(page, width, requestedImages);
     await checkMobileBar(page, width);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === window.innerWidth));
     const device = width === 390 ? 'mobile' : width === 768 ? 'tablet' : width === 1440 ? 'desktop' : '';
@@ -319,6 +405,8 @@ try {
       console.log(`Altura home ${width}×${height}: ${await page.evaluate(() => document.documentElement.scrollHeight)} px`);
     }
     if (width === 390 || width === 1440) {
+      await page.screenshot({ path: `${outputDir}/hero-${device}-${width}.png` });
+      await page.locator('#trabajos').screenshot({ path: `${outputDir}/gallery-${device}-${width}.png` });
       if (width === 1440) {
         for (const id of ['credenciales', 'orientador', 'proceso', 'faq']) {
           await open(page, `/#${id}`);
@@ -335,6 +423,8 @@ try {
       }
       await open(page, '/?theme=dark');
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+      await checkHeroLinks(page, { touch: width === 390 });
+      await open(page, '/?theme=dark');
       await capture(page, `home-${device}-${width}-dark`);
     }
     await context.close();
@@ -344,6 +434,7 @@ try {
   const noJs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await noJs.newPage();
   await open(page, '/');
+  await checkHeroLinks(page, { javaScript: false });
   assert.equal(await page.locator('[data-gallery-filename]:visible').count(), 24);
   assert.equal(await page.locator('[data-gallery-filter]:visible, #gallery-toggle:visible').count(), 0);
   const originals = await page.locator('#gallery-grid figure a').evaluateAll((links) => links.map((link) => link.href));

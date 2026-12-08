@@ -37,6 +37,7 @@ const content: LandingContent = {
   },
   hero: {
     servicesLinkLabel: 'Ver servicios',
+    whatsappLinkLabel: 'Consultar por WhatsApp',
   },
   serviceConditions: ['Condición'],
   trust: { experience: 'Experiencia', budget: 'Presupuesto', photos: 'Fotos' },

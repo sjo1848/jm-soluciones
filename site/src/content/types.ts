@@ -58,6 +58,7 @@ export interface LandingContent {
   };
   hero: {
     servicesLinkLabel: string;
+    whatsappLinkLabel: string;
   };
   serviceConditions: string[];
   trust: { experience: string; budget: string; photos: string };

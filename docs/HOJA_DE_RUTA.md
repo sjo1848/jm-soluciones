@@ -115,6 +115,12 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - Los tres pasos de la guía se conservan. El resultado muestra las respuestas en tres filas y la atribución queda en el mensaje de WhatsApp.
 - La configuración productiva de `PUBLIC_SITE_URL` y la comprobación de WhatsApp con la cuenta real siguen pendientes para el lanzamiento.
 
+### 2026-12-08 — Preparación de publicación (issue #17)
+
+- La portada suma el enlace directo a WhatsApp con origen `hero`. «Pedir presupuesto» abre el diálogo de tres pasos.
+- Se midió la carga inicial de la galería y se probó la descarga de la imagen ampliada al abrirla. El PR registra las métricas y las trazas.
+- El [procedimiento de publicación y rollback](deploy/publicacion-candidato-17.md) documenta la promoción del árbol conjunto y los bloqueantes de Production.
+
 ## Pendientes priorizados
 
 1. Confirmar referencia final de direccion para produccion.
