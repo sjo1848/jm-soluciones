@@ -69,6 +69,13 @@ try {
       const message = new URL(await primaryCta.getAttribute('href')).searchParams.get('text');
       assert.match(message ?? '', /Origen web: hero$/);
 
+      if (capture.viewport.width >= 1280) {
+        const header = page.locator('[data-site-header]');
+        const brand = await header.locator('a[href="/"]').boundingBox();
+        const nav = await header.getByRole('navigation').boundingBox();
+        assert.ok(brand && nav && brand.x + brand.width <= nav.x, 'La marca y la navegación no deben superponerse');
+      }
+
       if (capture.viewport.width >= 768 && capture.viewport.width < 1024) {
         const menuButton = page.getByRole('button', { name: 'Abrir menú' });
         await menuButton.focus();
