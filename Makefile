@@ -10,7 +10,7 @@ down:
 
 # Instala dependencias y ejecuta el quality gate completo en un contenedor efimero
 check:
-	docker run --rm -v "$$PWD/site":/app -w /app node:20-alpine sh -lc "npm ci && npm run release:preflight"
+	docker run --rm -v "$$PWD/site":/app -w /app node:24-alpine sh -lc "npm ci && npm run release:preflight"
 
 # Inicia el entorno de staging local simulando produccion (puerto 8080)
 staging:
