@@ -234,12 +234,12 @@ export const landingContent: LandingContent = {
           caption: 'Spots y rieles en cielorraso',
         },
         {
-          src: 'iluminación-lineal-curva-frontal.jpg',
+          src: 'iluminacion-lineal-curva-frontal.jpg',
           alt: 'Iluminación lineal curva instalada en interior comercial',
           caption: 'Iluminación lineal curva',
         },
         {
-          src: 'iluminación-lineal-curva-lateral.jpg',
+          src: 'iluminacion-lineal-curva-lateral.jpg',
           alt: 'Detalle lateral de iluminación lineal curva en obra terminada',
           caption: 'Detalle de iluminación lineal',
         },
@@ -275,7 +275,7 @@ export const landingContent: LandingContent = {
           caption: 'Canalización en pared',
         },
         {
-          src: 'obra-tradicional-salidas-eléctricas-en-bano.jpeg',
+          src: 'obra-tradicional-salidas-electricas-en-bano.jpeg',
           alt: 'Salidas eléctricas preparadas en baño durante obra y revestimiento',
           caption: 'Salidas eléctricas en baño',
         },
