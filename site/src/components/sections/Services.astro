@@ -18,14 +18,14 @@ const { servicesDetails, contact, cta } = landingContent;
           <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
             <a
               {...budgetLinkAttributes(
-                buildWhatsAppUrl(contact.whatsapp, service.whatsappMessage, 'servicios'),
+                buildWhatsAppUrl(contact.whatsapp, cta.whatsappMessage, 'servicios'),
                 'servicios',
                 getServiceGuideNeed(service.slug),
               )}
               target="_blank"
               rel="noreferrer"
               aria-describedby={`titulo-${service.slug}`}
-              class="electric-cta inline-flex min-h-11 items-center rounded-lg bg-[var(--color-whatsapp)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-whatsapp-hover)]"
+              class="electric-cta-secondary inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-sm font-bold text-[var(--color-text)] hover:border-[var(--color-brand-soft)]"
             >{cta.mobileLabel}</a>
             <a
               href={`/servicios/${service.slug}`}
@@ -36,5 +36,13 @@ const { servicesDetails, contact, cta } = landingContent;
         </article>
       ))}
     </div>
+    <p id="orientador" class="mt-4">
+      <a
+        {...budgetLinkAttributes(buildWhatsAppUrl(contact.whatsapp, cta.whatsappMessage, 'orientador'), 'orientador')}
+        target="_blank"
+        rel="noreferrer"
+        class="inline-flex min-h-11 items-center text-sm font-bold text-[var(--color-brand-soft)] underline underline-offset-4"
+      >{editorialCopy.guideHelp}</a>
+    </p>
   </div>
 </section>

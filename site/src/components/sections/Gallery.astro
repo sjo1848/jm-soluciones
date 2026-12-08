@@ -6,39 +6,40 @@ import type { WorkGalleryCategory } from '../../content/types';
 
 interface Props {
   categories: WorkGalleryCategory[];
-  instagramUrl?: string;
 }
 
 const { categories } = Astro.props;
-const initialAllLimit = 9;
-const initialCategoryLimit = 6;
-
-const galleryEntries = categories.flatMap((category) =>
-  category.images.map((image, categoryIndex) => ({
-    ...image,
-    categoryId: category.id,
-    categoryIndex,
-  })),
-).sort((left, right) => left.categoryIndex - right.categoryIndex);
-
+const featured = [
+  'local-comercial-colgantes-y-rieles.jpg',
+  'tablero-sectorizado-con-protecciones.jpeg',
+  'construccion-seco-vista-general.jpeg',
+  'obra-tradicional-canalizacion-en-muro.jpeg',
+  'iluminacion-lineal-curva-frontal.jpg',
+  'luminaria-exterior-en-fachada.jpeg',
+];
 const localImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/gallery/**/*.{jpeg,jpg,png,gif,webp}', { eager: true });
-
-const getImageMetadata = (srcPath: string) => {
-  const filename = srcPath.split('/').pop();
-  if (!filename) return null;
-  const match = Object.keys(localImages).find((path) => path.endsWith('/' + filename));
-  return match ? localImages[match].default : null;
-};
-
-const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
+const galleryEntries = categories.flatMap((category) =>
+  category.images.map((image, categoryIndex) => {
+    const filename = image.src.split('/').pop();
+    const path = Object.keys(localImages).find((path) => path.endsWith('/' + filename));
+    if (!path) throw new Error(`Falta la foto de galería: ${image.src}`);
+    const featuredIndex = featured.indexOf(filename ?? '');
+    return {
+      ...image,
+      metadata: localImages[path].default,
+      categoryId: category.id,
+      order: featuredIndex < 0 ? featured.length + categoryIndex : featuredIndex,
+    };
+  }),
+).sort((left, right) => left.order - right.order);
 ---
 
 <section class="py-16 md:py-18" id="trabajos">
   <div class="container-shell">
     <SectionTitle title={editorialCopy.gallery} />
 
-    <div class="gallery-filter-shell mb-8 rounded-[1.5rem] border border-[var(--color-border)] bg-[var(--color-surface)]/88 p-4 shadow-sm md:mb-10 md:p-5">
-      <div class="flex flex-wrap gap-2.5" aria-label="Filtrar trabajos por categoría">
+    <div data-gallery-controls hidden class="mb-6">
+      <div class="flex flex-wrap gap-2.5" role="group" aria-label="Filtrar trabajos por categoría">
         <button
           type="button"
           class="js-gallery-filter gallery-filter is-active"
@@ -46,7 +47,6 @@ const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
           aria-pressed="true"
         >
           <span>{editorialCopy.galleryAll}</span>
-          <span class="gallery-filter-count">{galleryEntries.length}</span>
         </button>
         {categories.map((category) => (
           <button
@@ -56,103 +56,72 @@ const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
             aria-pressed="false"
           >
             <span>{category.title}</span>
-            <span class="gallery-filter-count">{category.images.length}</span>
           </button>
         ))}
       </div>
 
     </div>
 
-    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3" id="gallery-grid">
-      {galleryEntries.map((image, index) => {
-        const metadata = getImageMetadata(image.src);
-
-        return (
-          <figure
-            class="js-gallery-card electric-card overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm"
-            data-gallery-item={image.categoryId}
-            data-gallery-all-index={index}
-            data-gallery-category-index={image.categoryIndex}
-            hidden={index >= initialAllLimit}
+    <div class="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3" id="gallery-grid">
+      {galleryEntries.map((image, index) => (
+        <figure
+          class="js-gallery-card electric-card overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm"
+          data-gallery-item={image.categoryId}
+          data-gallery-filename={image.src.split('/').pop()}
+        >
+          <a
+            href={image.metadata.src}
+            class="group block aspect-[4/3] overflow-hidden"
+            data-lightbox-open={`lightbox-${index}`}
+            aria-label={`Abrir imagen: ${image.caption}`}
           >
-            <button
-              type="button"
-              class="group relative block w-full overflow-hidden text-left"
-              data-lightbox-open={`lightbox-${index}`}
-              aria-label={`Abrir imagen: ${image.caption}`}
-            >
-              {isRemoteImage(image.src) ? (
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  loading="lazy"
-                  decoding="async"
-                  width="600"
-                  referrerpolicy="no-referrer"
-                  class="js-gallery-image h-72 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] md:h-80"
-                />
-              ) : metadata ? (
-                <img
-                  src={metadata.src}
-                  alt={image.alt}
-                  loading="lazy"
-                  decoding="async"
-                  width="600"
-                  class="js-gallery-image h-72 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] md:h-80"
-                />
-              ) : (
-                <img
-                  src="/images/placeholder-work.svg"
-                  alt={image.alt}
-                  loading="lazy"
-                  decoding="async"
-                  width="600"
-                  data-fallback-src="/images/placeholder-work.svg"
-                  class="js-gallery-image h-72 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] md:h-80"
-                />
-              )}
-              <span class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/72 via-black/18 to-transparent"></span>
-              <span class="pointer-events-none absolute bottom-4 left-4 right-4 text-sm font-bold text-white md:text-base">
-                {image.caption}
-              </span>
-            </button>
-          </figure>
-        );
-      })}
+            <Image
+              src={image.metadata}
+              alt={image.alt}
+              width={600}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          </a>
+          <figcaption class="px-3 py-2 text-sm font-bold text-[var(--color-text)] md:text-base">
+            {image.caption}
+          </figcaption>
+        </figure>
+      ))}
     </div>
 
-    <div class="mt-8 flex justify-center">
+    <div class="text-center has-[button:not([hidden])]:mt-6">
       <button
         id="gallery-toggle"
         type="button"
         data-expanded="false"
         data-show-more={editorialCopy.galleryShowMore}
         data-show-less={editorialCopy.galleryShowLess}
-        data-all-limit={initialAllLimit}
-        data-category-limit={initialCategoryLimit}
-        class="electric-cta-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-3 text-sm font-extrabold text-[var(--color-text)] transition hover:border-[var(--color-brand-soft)]"
+        hidden
+        class="electric-cta-secondary min-h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-3 text-sm font-extrabold text-[var(--color-text)] transition hover:border-[var(--color-brand-soft)]"
         aria-controls="gallery-grid"
         aria-expanded="false"
       >
         <span data-gallery-toggle-label>{editorialCopy.galleryShowMore}</span>
-        <svg data-gallery-toggle-icon xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <svg data-gallery-toggle-icon xmlns="http://www.w3.org/2000/svg" class="ml-2 inline-block h-4 w-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </div>
   </div>
 </section>
 
 {galleryEntries.map((image, index) => {
-  const metadata = getImageMetadata(image.src);
   return (
     <dialog
       id={`lightbox-${index}`}
+      aria-label={image.caption}
       class="js-lightbox-dialog m-auto max-h-[95vh] max-w-[95vw] border-0 bg-transparent p-0 outline-none"
     >
       <div class="relative flex h-full w-full flex-col items-center justify-center p-4">
         <button
           type="button"
           data-lightbox-close={`lightbox-${index}`}
-          class="absolute right-2 top-2 cursor-pointer rounded-full bg-black/65 p-2 text-white/90 transition-colors hover:text-white md:-right-12 md:top-0"
+          class="absolute right-2 top-2 cursor-pointer rounded-full bg-black/65 p-2 text-white/90 transition-colors hover:text-white"
           aria-label="Cerrar imagen ampliada"
         >
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-6">
@@ -160,13 +129,7 @@ const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
           </svg>
         </button>
 
-        {isRemoteImage(image.src) ? (
-          <img src={image.src} alt={image.alt} referrerpolicy="no-referrer" class="max-h-[85vh] w-auto max-w-full rounded-[1.25rem] border border-white/15 object-contain" />
-        ) : metadata ? (
-          <Image src={metadata} alt={image.alt} width={1200} class="max-h-[85vh] w-auto max-w-full rounded-[1.25rem] border border-white/15 object-contain" />
-        ) : (
-          <img src="/images/placeholder-work.svg" alt={image.alt} class="max-h-[85vh] w-auto max-w-full rounded-[1.25rem] border border-white/15 object-contain" />
-        )}
+        <Image src={image.metadata} alt={image.alt} width={1200} class="max-h-[85vh] w-auto max-w-full rounded-[1.25rem] border border-white/15 object-contain" />
         <p class="mt-4 max-w-2xl px-4 text-center text-sm font-medium text-white md:text-base">{image.caption}</p>
       </div>
     </dialog>
@@ -184,25 +147,16 @@ const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
     let activeFilter = 'all';
     let expanded = false;
 
-    const getLimit = () => {
-      if (!(toggleButton instanceof HTMLElement)) return 9;
-      const raw = activeFilter === 'all' ? toggleButton.dataset.allLimit : toggleButton.dataset.categoryLimit;
-      return Number(raw ?? 9);
-    };
+    const tablet = window.matchMedia('(min-width: 768px)');
 
     const applyGalleryState = () => {
-      const limit = getLimit();
-      const matchingCards = cards.filter((card) =>
-        card instanceof HTMLElement && (activeFilter === 'all' || card.dataset.galleryItem === activeFilter)
-      );
-
-      cards.forEach((card) => {
-        if (!(card instanceof HTMLElement)) return;
-        const matchesFilter = activeFilter === 'all' || card.dataset.galleryItem === activeFilter;
-        const rawIndex = activeFilter === 'all' ? card.dataset.galleryAllIndex : card.dataset.galleryCategoryIndex;
-        const itemIndex = Number(rawIndex ?? 0);
-        card.hidden = !matchesFilter || (!expanded && itemIndex >= limit);
-      });
+      const limit = tablet.matches ? 6 : 4;
+      let matchingCount = 0;
+      for (const card of cards) {
+        const matches = activeFilter === 'all' || card.dataset.galleryItem === activeFilter;
+        if (matches) matchingCount += 1;
+        card.hidden = !matches || (!expanded && matchingCount > limit);
+      }
 
       filterButtons.forEach((button) => {
         if (!(button instanceof HTMLElement)) return;
@@ -213,7 +167,7 @@ const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
 
 
       if (toggleButton instanceof HTMLButtonElement) {
-        const canExpand = matchingCards.length > limit;
+        const canExpand = matchingCount > limit;
         toggleButton.hidden = !canExpand;
         toggleButton.dataset.expanded = expanded ? 'true' : 'false';
         toggleButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
@@ -232,13 +186,6 @@ const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
       }
     };
 
-    document.querySelectorAll('.js-gallery-image').forEach((image) => {
-      image.addEventListener('error', () => {
-        const fallback = image.getAttribute('data-fallback-src');
-        if (fallback && image.getAttribute('src') !== fallback) image.setAttribute('src', fallback);
-      });
-    });
-
     document.querySelectorAll('.js-lightbox-dialog').forEach((dialog) => {
       dialog.addEventListener('click', (event) => {
         if (event.target === dialog) closeDialog(dialog);
@@ -251,10 +198,12 @@ const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
     });
 
     document.querySelectorAll('[data-lightbox-open]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const dialogId = button instanceof HTMLElement ? button.dataset.lightboxOpen : null;
+      button.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const dialogId = button.dataset.lightboxOpen;
         const dialog = dialogId ? document.getElementById(dialogId) : null;
-        if (!(dialog instanceof HTMLDialogElement)) return;
+        if (!(dialog instanceof HTMLDialogElement) || typeof dialog.showModal !== 'function') return;
+        event.preventDefault();
         dialog.showModal();
         if (prefersReducedMotion) dialog.classList.add('is-visible');
         else requestAnimationFrame(() => dialog.classList.add('is-visible'));
@@ -289,6 +238,8 @@ const isRemoteImage = (srcPath: string) => /^https?:\/\//.test(srcPath);
         .filter(Boolean),
     );
     activeFilter = requestedFilter && availableFilters.has(requestedFilter) ? requestedFilter : 'all';
+    tablet.addEventListener('change', applyGalleryState);
     applyGalleryState();
+    document.querySelector('[data-gallery-controls]').hidden = false;
   })();
 </script>

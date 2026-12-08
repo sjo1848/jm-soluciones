@@ -3,12 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/sections/Header.astro';
 import Hero from '../components/sections/Hero.astro';
 import TrustBar from '../components/sections/TrustBar.astro';
-import ServiceGuideEntry from '../components/sections/ServiceGuideEntry.astro';
 import Services from '../components/sections/Services.astro';
-import ProcessFlow from '../components/sections/ProcessFlow.astro';
 import Zones from '../components/sections/Zones.astro';
 import Gallery from '../components/sections/Gallery.astro';
-import Faq from '../components/sections/Faq.astro';
 import FinalCta from '../components/sections/FinalCta.astro';
 import Footer from '../components/sections/Footer.astro';
 import FloatingWhatsapp from '../components/sections/FloatingWhatsapp.astro';
@@ -39,11 +36,6 @@ const heroBg = resolveGalleryImage([
   'construccion-seco-vista-general.jpeg',
   'obra-tradicional-cableado-de-losa.jpeg',
   'local-comercial-colgantes-y-rieles.jpg',
-]);
-const finalCtaBg = resolveGalleryImage([
-  'local-comercial-colgantes-y-rieles.jpg',
-  'iluminacion-lineal-curva-frontal.jpg',
-  'construccion-seco-aberturas-y-canalizacion.jpeg',
 ]);
 
 const whatsappBaseUrl = buildWhatsAppUrl(
@@ -79,7 +71,7 @@ const schema = buildLandingPageSchema(landingContent, new URL(canonical), whatsa
   canonical={canonical}
   schema={schema}
 >
-  <Header brandName={landingContent.brand.name} />
+  <Header slot="header" brandName={landingContent.brand.name} />
   <Hero
     h1={landingContent.brand.h1}
     subtitle={landingContent.brand.subtitle}
@@ -87,18 +79,14 @@ const schema = buildLandingPageSchema(landingContent, new URL(canonical), whatsa
     whatsappUrl={whatsappHeroUrl}
     ctaLabel={landingContent.cta.primaryLabel}
     servicesLinkLabel={landingContent.hero.servicesLinkLabel}
-    requestNote={landingContent.hero.requestNote}
     backgroundImage={heroBg}
   />
   <TrustBar />
   <Services />
-  <ServiceGuideEntry whatsappPhone={landingContent.contact.whatsapp} />
   <Gallery categories={landingContent.galleryCategories} />
-  <ProcessFlow steps={landingContent.processSteps} />
-  <Zones zones={landingContent.localZones} coverageText={landingContent.zonesCoverageText} />
-  <Faq items={landingContent.faq} />
-  <FinalCta whatsappUrl={whatsappFinalUrl} backgroundImage={finalCtaBg} />
-  <Footer showConditions={false} />
+  <Zones />
+  <FinalCta whatsappUrl={whatsappFinalUrl} />
+  <Footer slot="footer" whatsappUrl={whatsappFloatingUrl} />
   <FloatingWhatsapp whatsappUrl={whatsappFloatingUrl} />
   <MobileActionBar source="flotante" whatsappUrl={whatsappFloatingUrl} whatsappLabel={landingContent.cta.mobileLabel} />
 </BaseLayout>

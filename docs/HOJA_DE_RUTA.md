@@ -108,6 +108,13 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 
 - Los accesos de presupuesto abren un único diálogo compartido por página, con tarjetas y avance automático. Las fichas y zonas preseleccionan su contexto. El mensaje final conserva el origen y agrega `Recorrido: orientador`.
 
+### 2026-12-08 — Simplificación comercial del candidato (issue #15)
+
+- La portada concentra la navegación en servicios, trabajos y cobertura. La galería conserva las 24 fotos y el cierre enlaza al diálogo de presupuesto.
+- Fichas, zonas y error comparten las condiciones del footer. Las fichas alimentan el catálogo estructurado. Se conservan las rutas existentes y los orígenes de WhatsApp.
+- Los tres pasos de la guía se conservan. El resultado muestra las respuestas en tres filas y la atribución queda en el mensaje de WhatsApp.
+- La configuración productiva de `PUBLIC_SITE_URL` y la comprobación de WhatsApp con la cuenta real siguen pendientes para el lanzamiento.
+
 ## Pendientes priorizados
 
 1. Confirmar referencia final de direccion para produccion.

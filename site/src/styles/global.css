@@ -795,3 +795,9 @@ button:focus-visible {
     transition: none !important;
   }
 }
+
+@media (width < 768px) {
+  .mobile-action-space {
+    padding-bottom: calc(3rem + 0.5rem + 0.65rem + 1px + env(safe-area-inset-bottom));
+  }
+}

@@ -11,7 +11,7 @@ interface Props {
 const { whatsappUrl, whatsappLabel, source } = Astro.props;
 ---
 
-<div class="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-3 pb-[calc(0.65rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur md:hidden">
+<div data-mobile-budget-bar class="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-3 pb-[calc(0.65rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur md:hidden">
   <div class="mx-auto grid w-full max-w-3xl grid-cols-1 gap-2">
     <a
       {...budgetLinkAttributes(whatsappUrl, source)}
@@ -26,3 +26,32 @@ const { whatsappUrl, whatsappLabel, source } = Astro.props;
     </a>
   </div>
 </div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mobile-budget-bar]');
+  const primaryActions = document.querySelectorAll('[data-main-budget]');
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+
+  if (bar && primaryActions.length && 'IntersectionObserver' in window) {
+    const fullyVisible = new Set<Element>();
+    let observer: IntersectionObserver | undefined;
+
+    function observeActions() {
+      if (!bar) return;
+      observer?.disconnect();
+      fullyVisible.clear();
+      observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio === 1) fullyVisible.add(entry.target);
+          else fullyVisible.delete(entry.target);
+        }
+        bar.hidden = fullyVisible.size > 0;
+      }, { rootMargin: `-${header?.offsetHeight ?? 0}px 0px 0px 0px`, threshold: 1 });
+
+      primaryActions.forEach((action) => observer?.observe(action));
+    }
+
+    observeActions();
+    if (header && 'ResizeObserver' in window) new ResizeObserver(observeActions).observe(header);
+  }
+</script>

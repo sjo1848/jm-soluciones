@@ -5,27 +5,24 @@ import Footer from '../components/sections/Footer.astro';
 import FloatingWhatsapp from '../components/sections/FloatingWhatsapp.astro';
 import MobileActionBar from '../components/sections/MobileActionBar.astro';
 import { editorialCopy, landingContent } from '../content/landing';
-import { budgetLinkAttributes } from '../utils/service-guide';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 const whatsappUrl = buildWhatsAppUrl(
   landingContent.contact.whatsapp,
-  'Hola, no encontré la página que buscaba en la web, ¿podrían ayudarme?',
+  editorialCopy.notFoundMessage,
   '404'
 );
-// Reactivar cuando exista contenido publicado en Instagram.
-// const instagramUrl = import.meta.env.PUBLIC_INSTAGRAM_URL ?? '';
+const budgetUrl = buildWhatsAppUrl(landingContent.contact.whatsapp, landingContent.cta.whatsappMessage, '404');
 ---
 
 <BaseLayout
-  title="Pagina no encontrada | jm-soluciones"
+  title={editorialCopy.notFoundPageTitle}
   description="Lo sentimos, la página que buscas no existe o ha sido movida."
   noindex={true}
 >
-  <Header brandName={landingContent.brand.name} />
+  <Header slot="header" brandName={landingContent.brand.name} />
 
   <section class="main-with-header-offset flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
-    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-soft)]">404</p>
     <h1 class="mt-3 text-4xl font-black text-[var(--color-text)] md:text-6xl">{editorialCopy.notFoundTitle}</h1>
 
     <p class="mb-10 mt-5 max-w-md text-lg text-[var(--color-text-muted)]">
@@ -35,22 +32,23 @@ const whatsappUrl = buildWhatsAppUrl(
     <div class="flex flex-col items-center gap-4 sm:flex-row">
       <a
         href="/"
+        data-main-budget
         class="electric-cta inline-flex items-center justify-center rounded-xl bg-[var(--color-brand-cta)] px-8 py-4 text-sm font-bold text-white transition hover:bg-[var(--color-brand-cta-hover)]"
       >
-        Volver al inicio
+        {editorialCopy.notFoundHome}
       </a>
       <a
-        {...budgetLinkAttributes(whatsappUrl, '404')}
+        href={whatsappUrl}
         target="_blank"
         rel="noreferrer"
         class="electric-cta-secondary inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-8 py-4 text-sm font-bold text-[var(--color-text)] transition hover:border-[var(--color-whatsapp)]"
       >
-        {landingContent.cta.primaryLabel}
+        {editorialCopy.notFoundContact}
       </a>
     </div>
   </section>
 
-  <Footer />
+  <Footer slot="footer" whatsappUrl={whatsappUrl} />
   <FloatingWhatsapp whatsappUrl={whatsappUrl} />
-  <MobileActionBar source="404" whatsappUrl={whatsappUrl} whatsappLabel={landingContent.cta.mobileLabel} />
+  <MobileActionBar source="404" whatsappUrl={budgetUrl} whatsappLabel={landingContent.cta.mobileLabel} />
 </BaseLayout>
