@@ -85,6 +85,15 @@ if [[ -f "$INDEX_FILE" ]]; then
   assert_contains "schema_offercatalog" "\"@type\":\"OfferCatalog\"" "$INDEX_FILE"
 fi
 
+if [[ -d "$DIST_DIR" ]]; then
+  if grep -rlF --include='*.html' 'ampliaciónes' "$DIST_DIR"; then
+    echo "FAIL errata ampliaciónes en HTML público"
+    fail=1
+  else
+    echo "OK   HTML público sin la errata ampliaciónes"
+  fi
+fi
+
 echo
 if [[ "$fail" -eq 0 ]]; then
   echo "Integridad de dist: OK"

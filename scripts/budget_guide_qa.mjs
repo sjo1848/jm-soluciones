@@ -254,6 +254,8 @@ export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
 
       for (const [slug, label] of [['chacras-de-coria', 'Chacras de Coria'], ['capital', 'Ciudad de Mendoza'], ['ciudad', 'Ciudad de Mendoza'], ['lujan-de-cuyo', 'Luján de Cuyo']]) {
         await page.goto(new URL(`/zona/${slug}/`, baseUrl).toString());
+        const seoLocality = slug === 'capital' ? 'Capital' : label;
+        assert.equal(await page.title(), `Electricista en ${seoLocality} | JM Soluciones Eléctricas`);
         await openGuide(cta(page, 'zona').filter({ visible: true }), guide, 0);
         await option(guide, 'Todavía no sé').click();
         await checkStep(guide, 1);

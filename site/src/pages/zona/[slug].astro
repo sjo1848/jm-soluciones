@@ -28,7 +28,7 @@ const siteUrl = import.meta.env.PUBLIC_SITE_URL;
 const canonical = siteUrl ? new URL(Astro.url.pathname, siteUrl).toString() : Astro.url.toString();
 const schema = buildLocalZonePageSchema(landingContent, zone, new URL(canonical), zoneWhatsappUrl);
 
-const zoneTitle = `Electricista en ${zone.name} | JM Soluciones Electricas`;
+const zoneTitle = `Electricista en ${zone.name} | JM Soluciones Eléctricas`;
 const zoneDescription = `${zone.description} Presupuesto por WhatsApp.`;
 const otherZones = landingContent.localZones.filter((item) => item.slug !== zone.slug);
 ---

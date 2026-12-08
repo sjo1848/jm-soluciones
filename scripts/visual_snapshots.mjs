@@ -35,6 +35,10 @@ try {
 
     if (capture.path === '/') {
       assert.equal(await page.getByText('5 años de experiencia', { exact: true }).count(), 1);
+      const trust = page.locator('#credenciales');
+      assert.equal(await trust.getByText('Presupuesto previo', { exact: true }).count(), 1);
+      assert.equal(await trust.getByRole('link', { name: 'Trabajos reales', exact: true }).getAttribute('href'), '#trabajos');
+      assert.equal(await page.getByText('Instalaciones eléctricas para obras nuevas, ampliaciones y reformas.', { exact: true }).count(), 1);
       assert.equal(await page.locator('[data-service-guide]').isVisible(), false);
       const faqSchema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
         ['@graph'].find((node) => node['@type'] === 'FAQPage');

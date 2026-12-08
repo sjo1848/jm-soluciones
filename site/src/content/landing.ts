@@ -19,7 +19,7 @@ const seoTitle =
   import.meta.env.PUBLIC_SEO_TITLE ?? 'Electricista en Mendoza | JM Soluciones Eléctricas';
 const seoDescription =
   import.meta.env.PUBLIC_SEO_DESCRIPTION ??
-  'Electricista en Gran Mendoza para obras, ampliaciónes y refacciones. Instalaciones eléctricas, tableros y reparaciones. Pedí presupuesto por WhatsApp.';
+  'Electricista en Gran Mendoza para obras, ampliaciones y refacciones. Instalaciones eléctricas, tableros y reparaciones. Pedí presupuesto por WhatsApp.';
 const seoKeywords =
   import.meta.env.PUBLIC_SEO_KEYWORDS ??
   'electricidad para obras y refacciones mendoza, instalaciones eléctricas mendoza, reparacion tableros electricos mendoza, cableado electrico mendoza, electricista en mendoza';
@@ -51,8 +51,8 @@ export const landingContent: LandingContent = {
   ],
   trust: {
     experience: '5 años de experiencia',
-    budget: 'Presupuesto antes de empezar',
-    photos: 'Fotos reales de nuestros trabajos',
+    budget: 'Presupuesto previo',
+    photos: 'Trabajos reales',
   },
   processSteps: [
     {
@@ -119,8 +119,8 @@ export const landingContent: LandingContent = {
       title: 'Obras y refacciones',
       heading: 'Instalaciones eléctricas para obras y refacciones en Mendoza',
       seoTitle: 'Instalaciones eléctricas para obras y refacciones en Mendoza | JM Soluciones Eléctricas',
-      seoDescription: 'Instalaciones eléctricas para obras nuevas, ampliaciónes y reformas.',
-      description: 'Hacemos tableros, cableado y circuitos para obras nuevas, ampliaciónes y reformas. Si el trabajo lo permite, coordinamos por etapas.',
+      seoDescription: 'Instalaciones eléctricas para obras nuevas, ampliaciones y reformas.',
+      description: 'Hacemos tableros, cableado y circuitos para obras nuevas, ampliaciones y reformas. Si el trabajo lo permite, coordinamos por etapas.',
       whatsappMessage: 'Hola, __JM_SALUDO__ quisiera consultar por una obra o refacción. Estoy en [zona].\nDetalle: [detalle]',
       features: [
         'Armado y ampliación de tableros',
@@ -214,7 +214,7 @@ export const landingContent: LandingContent = {
     {
       slug: 'ciudad',
       name: 'Ciudad de Mendoza',
-      description: 'Electricidad para obras, ampliaciónes y refacciones en la Ciudad de Mendoza. Contanos en qué barrio es el trabajo y en qué etapa está.',
+      description: 'Electricidad para obras, ampliaciones y refacciones en la Ciudad de Mendoza. Contanos en qué barrio es el trabajo y en qué etapa está.',
     },
   ],
   zonesCoverageText: 'Si estás en otra zona, consultanos por WhatsApp.',
@@ -372,7 +372,7 @@ export const landingContent: LandingContent = {
   ],
   faq: [
     { question: '¿Cómo pido un presupuesto?', answer: 'Escribinos por WhatsApp con tu zona y el trabajo que necesitás. Si hace falta una visita, la coordinamos.' },
-    { question: '¿Hacen instalaciones para obras nuevas?', answer: 'Sí, hacemos instalaciones para obras nuevas, ampliaciónes y refacciones.' },
+    { question: '¿Hacen instalaciones para obras nuevas?', answer: 'Sí, hacemos instalaciones para obras nuevas, ampliaciones y refacciones.' },
     { question: '¿Se puede trabajar por etapas?', answer: 'Sí, cuando el trabajo lo permite. Coordinamos qué sectores intervenir y cuándo.' },
     { question: '¿Atienden fallas eléctricas?', answer: 'Revisamos cortes internos, cortocircuitos y problemas de tablero. Consultá disponibilidad por WhatsApp.' },
     { question: '¿En qué zonas trabajan?', answer: 'Trabajamos en Gran Mendoza. Si estás en otra zona, consultanos por WhatsApp.' },
