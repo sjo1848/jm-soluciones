@@ -43,6 +43,7 @@ export const landingContent: LandingContent = {
   },
   hero: {
     servicesLinkLabel: 'Ver servicios',
+    whatsappLinkLabel: 'Consultar por WhatsApp',
   },
   serviceConditions: [
     'Empezamos después de acordar y aprobar el presupuesto.',
