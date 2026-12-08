@@ -111,8 +111,10 @@ else
 fi
 
 hero_count="$(count_value_in_column 3 hero)"
+header_count="$(count_value_in_column 3 encabezado)"
 services_count="$(count_value_in_column 3 servicios)"
 service_detail_count="$(count_value_in_column 3 servicio-detalle)"
+guide_count="$(count_value_in_column 3 orientador)"
 final_count="$(count_value_in_column 3 final)"
 floating_count="$(count_value_in_column 3 flotante)"
 error_404_count="$(count_value_in_column 3 404)"
@@ -136,8 +138,10 @@ Semana: [$DATE_FROM a $DATE_TO]
 ## Origen de conversion (CTA)
 
 - Hero: $hero_count
+- Encabezado: $header_count
 - Servicios: $services_count
 - Servicio detalle: $service_detail_count
+- Orientador: $guide_count
 - Final: $final_count
 - Flotante: $floating_count
 - 404: $error_404_count

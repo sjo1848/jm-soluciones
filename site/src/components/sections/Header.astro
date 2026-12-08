@@ -1,25 +1,25 @@
 ---
+import { budgetLinkAttributes } from '../../utils/service-guide';
 import '../../styles/professional.css';
+import { landingContent } from '../../content/landing';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 interface Props {
   brandName: string;
-  whatsappUrl?: string;
+  whatsappMessage?: string;
 }
 
-const fallbackWhatsappUrl = buildWhatsAppUrl(
-  import.meta.env.PUBLIC_WHATSAPP ?? '5492613465718',
-  import.meta.env.PUBLIC_WHATSAPP_MESSAGE ??
-    'Hola, __JM_SALUDO__ quiero pedir presupuesto por una obra, refaccion o trabajo electrico.\nZona: [barrio/ciudad]\nTipo de trabajo: [obra/refaccion/instalacion]\nDetalle: [detalle]',
+const { brandName, whatsappMessage = landingContent.cta.whatsappMessage } = Astro.props;
+const whatsappUrl = buildWhatsAppUrl(
+  landingContent.contact.whatsapp,
+  whatsappMessage,
+  'encabezado',
 );
-const { brandName, whatsappUrl = fallbackWhatsappUrl } = Astro.props;
 
 const navLinks = [
   { href: '/#servicios', label: 'Servicios' },
-  { href: '/#proceso', label: 'Cómo trabajamos' },
   { href: '/#trabajos', label: 'Trabajos' },
   { href: '/#cobertura', label: 'Cobertura' },
-  { href: '/#faq', label: 'Preguntas' },
 ];
 ---
 
@@ -29,22 +29,19 @@ const navLinks = [
 >
   <span class="electric-strip"></span>
   <div class="site-header-inner container-shell flex items-center justify-between gap-4 py-2.5">
-    <a href="/" class="group inline-flex min-w-0 flex-col justify-center py-1" aria-label={`${brandName}, inicio`}>
-      <p class="truncate text-lg font-extrabold uppercase leading-none tracking-[0.04em] text-[var(--color-text)] transition-colors group-hover:text-[var(--color-brand-soft)] md:text-xl">
+    <a href="/" class="group inline-flex min-w-0 flex-col justify-center py-1 xl:shrink-0" aria-label={`${brandName}, inicio`}>
+      <p class="text-balance text-base font-extrabold uppercase leading-tight sm:text-lg xl:whitespace-nowrap tracking-[0.04em] text-[var(--color-text)] transition-colors group-hover:text-[var(--color-brand-soft)] md:text-xl">
         {brandName}
-      </p>
-      <p class="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)] sm:block">
-        Obras, refacciones e instalaciones
       </p>
     </a>
 
-    <nav class="hidden items-center gap-5 text-sm font-semibold text-[var(--color-text-muted)] lg:flex" aria-label="Navegación principal">
+    <nav class="hidden items-center gap-3 text-sm xl:gap-5 font-semibold text-[var(--color-text-muted)] lg:flex xl:whitespace-nowrap" aria-label="Navegación principal">
       {navLinks.map((link) => (
         <a href={link.href} class="electric-link transition-colors hover:text-[var(--color-brand-soft)]">{link.label}</a>
       ))}
     </nav>
 
-    <div class="hidden items-center gap-2 md:flex">
+    <div class="flex shrink-0 items-center gap-2">
       <button
         type="button"
         data-theme-toggle
@@ -60,34 +57,17 @@ const navLinks = [
         </svg>
       </button>
       <a
-        href={whatsappUrl}
+        {...budgetLinkAttributes(whatsappUrl, 'encabezado')}
         target="_blank"
         rel="noreferrer"
-        class="electric-cta inline-flex min-h-10 items-center justify-center rounded-lg bg-[var(--color-whatsapp)] px-4 py-2 text-sm font-bold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
+        class="electric-cta-secondary hidden min-h-10 items-center justify-center whitespace-nowrap rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-sm font-bold text-[var(--color-text)] transition hover:border-[var(--color-brand-soft)] lg:inline-flex"
       >
-        Pedir presupuesto
+        {landingContent.cta.mobileLabel}
       </a>
-    </div>
-
-    <div class="flex items-center gap-2 md:hidden">
-      <button
-        type="button"
-        data-theme-toggle
-        class="theme-toggle inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
-        aria-label="Cambiar tema"
-        title="Cambiar tema"
-      >
-        <svg data-theme-icon="sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25M12 18.75V21m9-9h-2.25M5.25 12H3m15.114 6.364-1.591-1.591M7.477 7.477 5.886 5.886m12.228 0-1.591 1.591M7.477 16.523l-1.591 1.591M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-        </svg>
-        <svg data-theme-icon="moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="hidden size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 1 0 21.752 15.002Z" />
-        </svg>
-      </button>
       <button
         id="mobile-menu-open"
         type="button"
-        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
+        class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)]"
         aria-controls="mobile-drawer"
         aria-expanded="false"
         aria-label="Abrir menú"
@@ -100,13 +80,12 @@ const navLinks = [
   </div>
 </header>
 
-<div id="mobile-drawer" class="pointer-events-none fixed inset-0 z-[60] hidden md:hidden">
+<div id="mobile-drawer" class="pointer-events-none fixed inset-0 z-[60] hidden lg:hidden">
   <button id="mobile-drawer-backdrop" class="absolute inset-0 bg-black/55 opacity-0 transition-opacity" aria-label="Cerrar menú"></button>
-  <aside id="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Menú de navegación" class="electric-card absolute right-0 top-0 h-full w-[86%] max-w-sm translate-x-full border-l border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl transition-transform duration-300">
+  <aside id="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="Menú de navegación" class="electric-card absolute right-0 top-0 h-full w-[86%] max-w-sm translate-x-full overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-2xl transition-transform duration-300">
     <div class="flex items-center justify-between gap-3 border-b border-[var(--color-border)] pb-4">
       <div>
         <p class="text-sm font-extrabold uppercase tracking-[0.08em] text-[var(--color-text)]">{brandName}</p>
-        <p class="mt-1 text-xs text-[var(--color-text-muted)]">Electricidad para obras y refacciones</p>
       </div>
       <button id="mobile-menu-close" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-text)]" aria-label="Cerrar menú">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-5">
@@ -125,28 +104,14 @@ const navLinks = [
 
     <div class="mt-5 grid gap-3 border-t border-[var(--color-border)] pt-5">
       <a
-        href={whatsappUrl}
+        {...budgetLinkAttributes(whatsappUrl, 'encabezado')}
+        data-budget-return-focus="mobile-menu-open"
         target="_blank"
         rel="noreferrer"
-        class="electric-cta inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--color-whatsapp)] px-4 py-3 text-sm font-bold text-white"
+        class="electric-cta-secondary inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm font-bold text-[var(--color-text)] hover:border-[var(--color-brand-soft)]"
       >
-        Pedir presupuesto por WhatsApp
+        {landingContent.cta.primaryLabel}
       </a>
-      <button
-        type="button"
-        data-theme-toggle
-        class="theme-toggle inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-soft)] px-3 py-2 text-sm font-bold text-[var(--color-text)]"
-        aria-label="Cambiar tema"
-        title="Cambiar tema"
-      >
-        <svg data-theme-icon="sun" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25M12 18.75V21m9-9h-2.25M5.25 12H3m15.114 6.364-1.591-1.591M7.477 7.477 5.886 5.886m12.228 0-1.591 1.591M7.477 16.523l-1.591 1.591M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-        </svg>
-        <svg data-theme-icon="moon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="hidden size-5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 1 0 21.752 15.002Z" />
-        </svg>
-        <span>Cambiar tema</span>
-      </button>
     </div>
   </aside>
 </div>
@@ -159,11 +124,12 @@ const navLinks = [
   const closeBtn = document.getElementById('mobile-menu-close');
   const linkBtns = document.querySelectorAll('.js-drawer-link');
   const siteHeader = document.querySelector<HTMLElement>('[data-site-header]');
-  const desktopBreakpoint = window.matchMedia('(min-width: 768px)');
+  const desktopBreakpoint = window.matchMedia('(min-width: 64rem)');
   const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
   let lastFocusedElement: HTMLElement | null = null;
+  let closeTimer: number | undefined;
 
-  const isDrawerOpen = () => !!drawer && !drawer.classList.contains('hidden');
+  const isDrawerOpen = () => openBtn?.getAttribute('aria-expanded') === 'true';
 
   const updateHeaderOffset = () => {
     if (!siteHeader) return;
@@ -172,6 +138,7 @@ const navLinks = [
 
   const openDrawer = () => {
     if (!drawer || !panel || !backdrop || !openBtn) return;
+    window.clearTimeout(closeTimer);
     lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     drawer.classList.remove('hidden', 'pointer-events-none');
     document.body.style.overflow = 'hidden';
@@ -183,20 +150,27 @@ const navLinks = [
     panel.querySelector<HTMLElement>(focusableSelector)?.focus();
   };
 
-  const closeDrawer = () => {
-    if (!drawer || !panel || !backdrop || !openBtn) return;
+  const closeDrawer = (immediate = false) => {
+    if (!drawer || !panel || !backdrop || !openBtn || !isDrawerOpen()) return;
     panel.classList.add('translate-x-full');
     backdrop.classList.add('opacity-0');
     openBtn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
-    setTimeout(() => drawer.classList.add('hidden', 'pointer-events-none'), 260);
-    lastFocusedElement?.focus();
+    if (immediate) drawer.classList.add('hidden', 'pointer-events-none');
+    else closeTimer = window.setTimeout(() => drawer.classList.add('hidden', 'pointer-events-none'), 260);
+    if (desktopBreakpoint.matches) {
+      siteHeader?.querySelector<HTMLElement>('nav a')?.focus();
+    } else {
+      lastFocusedElement?.focus();
+    }
   };
 
   openBtn?.addEventListener('click', openDrawer);
-  closeBtn?.addEventListener('click', closeDrawer);
-  backdrop?.addEventListener('click', closeDrawer);
-  linkBtns.forEach((link) => link.addEventListener('click', closeDrawer));
+  closeBtn?.addEventListener('click', () => closeDrawer());
+  backdrop?.addEventListener('click', () => closeDrawer());
+  linkBtns.forEach((link) => link.addEventListener('click', () => closeDrawer()));
+
+  panel?.querySelector('[data-budget-source]')?.addEventListener('click', () => closeDrawer(true));
 
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeDrawer();

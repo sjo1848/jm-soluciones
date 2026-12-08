@@ -4,7 +4,7 @@ import {
   type ServiceGuideStage,
   type ServiceGuideZone,
 } from '../content/service-guide';
-import { buildWhatsAppUrl } from './whatsapp';
+import { buildWhatsAppUrl, type WhatsAppSource } from './whatsapp';
 
 export interface ServiceGuideSelection {
   need: ServiceGuideNeed;
@@ -23,26 +23,44 @@ export function getServiceGuideRecommendation(need: ServiceGuideNeed) {
   return serviceGuideContent.recommendations[need];
 }
 
+export function getServiceGuideNeed(slug: string) {
+  return serviceGuideContent.needs.find(({ value }) =>
+    serviceGuideContent.recommendations[value].slug === slug,
+  )?.value;
+}
+
+export function getServiceGuideZone(slug: string) {
+  const value = slug === 'ciudad' ? 'capital' : slug === 'lujan-de-cuyo' ? 'lujan' : slug;
+  return serviceGuideContent.zones.find((option) => option.value === value)?.value;
+}
+
+export function budgetLinkAttributes(url: string, source: WhatsAppSource, need?: ServiceGuideNeed) {
+  return {
+    href: url,
+    'data-budget-source': source,
+    'data-budget-need': need,
+  };
+}
+
 export function buildServiceGuideMessage(selection: ServiceGuideSelection): string {
-  const recommendation = getServiceGuideRecommendation(selection.need);
   const needLabel = findOptionLabel(serviceGuideContent.needs, selection.need);
   const zoneLabel = findOptionLabel(serviceGuideContent.zones, selection.zone);
   const stageLabel = findOptionLabel(serviceGuideContent.stages, selection.stage);
 
   return [
-    `Hola, quiero consultar por ${recommendation.messageSubject}.`,
+    'Hola, quisiera pedir un presupuesto.',
     '',
     `Necesidad: ${needLabel}`,
     `Zona: ${zoneLabel}`,
-    `Estado actual: ${stageLabel}`,
-    '',
-    'Quisiera recibir orientacion y coordinar un relevamiento o presupuesto.',
+    `Etapa: ${stageLabel}`,
+    'Recorrido: orientador',
   ].join('\n');
 }
 
 export function buildServiceGuideWhatsAppUrl(
   phone: string,
   selection: ServiceGuideSelection,
+  source: WhatsAppSource = 'orientador',
 ): string {
-  return buildWhatsAppUrl(phone, buildServiceGuideMessage(selection), 'orientador');
+  return buildWhatsAppUrl(phone, buildServiceGuideMessage(selection), source);
 }

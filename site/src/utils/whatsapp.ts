@@ -1,5 +1,6 @@
 export type WhatsAppSource =
   | 'hero'
+  | 'encabezado'
   | 'servicios'
   | 'servicio-detalle'
   | 'orientador'
@@ -11,6 +12,7 @@ export type WhatsAppSource =
 
 const sourceLabelMap: Record<WhatsAppSource, string> = {
   hero: 'hero',
+  encabezado: 'encabezado',
   servicios: 'servicios',
   'servicio-detalle': 'servicio-detalle',
   orientador: 'orientador',
@@ -20,6 +22,14 @@ const sourceLabelMap: Record<WhatsAppSource, string> = {
   zona: 'zona',
   sin_dato: 'sin_dato',
 };
+
+export function isWhatsAppSource(source: string | undefined): source is WhatsAppSource {
+  return source !== undefined && Object.hasOwn(sourceLabelMap, source);
+}
+
+export function isValidWhatsAppMessageOverride(message: string | undefined): message is string {
+  return Boolean(message?.trim()) && !/__JM_SALUDO__|\[(?:zona|detalle)\]|^\s*(?:Origen web|Recorrido):/im.test(message ?? '');
+}
 
 export function buildWhatsAppUrl(
   phone: string,

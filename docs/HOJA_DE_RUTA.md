@@ -4,13 +4,19 @@
 
 Mantener una referencia unica de contexto para producto, contenido y despliegue.
 
-## Estado actual (2026-03-04)
+## Estado de referencia (2026-03-04)
 
 - Marca principal: `jm-soluciones`.
 - Landing orientada a servicio tecnico electrico en Gran Mendoza.
 - Fase actual: desarrollo interno (pre-QA), sin salida productiva.
 - Deploy productivo: pendiente (sin dominio por ahora).
 - Demo externa: disponible por Cloudflare Tunnel temporal.
+
+## Estado de producción (2026-12-07)
+
+- Cloudflare Pages entrega la home por HTTPS y redirige HTTP a HTTPS. La URL pública vigente es `https://jm-soluciones.pages.dev`.
+- El HTML publica canonical a `localhost` y el sitemap anuncia URLs locales. La API de Cloudflare confirmó el despliegue productivo `0a00f7f` desde `main` y que `PUBLIC_SITE_URL` falta en Production.
+- El PR #9 sigue abierto. Se documentó el procedimiento de lanzamiento y se prepararon materiales para comenzar la captación por WhatsApp y referidos con ARS 0.
 
 ## Decisiones tomadas
 
@@ -92,12 +98,45 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - La revisión visual final confirmó coherencia responsive y correcta presentación de hero, servicios, galería progresiva y páginas internas.
 - Validación final: Astro check sin errores, 13/13 tests, build de 13 páginas, integridad de `dist`, galería, smoke HTTP y snapshots responsive en verde.
 
+### 2026-12-07 — Solicitud de servicio en la portada
+
+- Se priorizó la acción «Solicitar servicio por WhatsApp» en la primera pantalla y se alinearon el encabezado y la barra móvil. El botón inicia la consulta con el mensaje prellenado y conserva la atribución por CTA.
+- Se añadió una indicación breve para que el cliente comparta la zona y el trabajo que necesita. El catálogo y el orientador siguen disponibles para quienes están evaluando servicios.
+- Validación en Docker con 17 tests, build, integridad, galería y smoke HTTP. Playwright verificó que el CTA queda visible al abrir la portada entre 320 y 1440 px de ancho y comprobó el acceso a WhatsApp con una respuesta simulada.
+- La revisión del PR habilitó el menú en tablet y su desplazamiento en pantallas bajas. La atribución del encabezado se distingue como `encabezado` y el resumen semanal incluye también `orientador`.
+
+### 2026-12-07 — Revisión editorial comercial
+
+- El issue #13 aprobó una portada con lenguaje breve, fotos reales, servicios y presupuesto por WhatsApp. JM confirmó 5 años de experiencia.
+- Se simplificaron las fichas, las zonas, las condiciones y el orientador opcional. Se retiraron los testimonios, los casos pendientes de validar y las valoraciones generadas por el sitio. Se conservaron las rutas, el catálogo y los orígenes de WhatsApp.
+
+### 2026-12-07 — Solicitud guiada de presupuesto
+
+- Los accesos de presupuesto abren un único diálogo compartido por página, con tarjetas y avance automático. Las fichas y zonas preseleccionan su contexto. El mensaje final conserva el origen y agrega `Recorrido: orientador`.
+
+### 2026-12-08 — Simplificación comercial del candidato (issue #15)
+
+- La portada concentra la navegación en servicios, trabajos y cobertura. La galería conserva las 24 fotos y el cierre enlaza al diálogo de presupuesto.
+- Fichas, zonas y error comparten las condiciones del footer. Las fichas alimentan el catálogo estructurado. Se conservan las rutas existentes y los orígenes de WhatsApp.
+- Los tres pasos de la guía se conservan. El resultado muestra las respuestas en tres filas y la atribución queda en el mensaje de WhatsApp.
+- La configuración productiva de `PUBLIC_SITE_URL` y la comprobación de WhatsApp con la cuenta real siguen pendientes para el lanzamiento.
+
+### 2026-12-08 — Preparación de publicación (issue #17)
+
+- La portada suma el enlace directo a WhatsApp con origen `hero`. «Pedir presupuesto» abre el diálogo de tres pasos.
+- Se midió la carga inicial de la galería y se probó la descarga de la imagen ampliada al abrirla. El PR registra las métricas y las trazas.
+- El [procedimiento de publicación y rollback](deploy/publicacion-candidato-17.md) documenta la promoción del árbol conjunto y los bloqueantes de Production.
+
 ## Pendientes priorizados
 
-1. Confirmar referencia final de direccion para produccion.
-2. Definir dominio final y setear `PUBLIC_SITE_URL` productivo.
-3. Ejecutar preflight final y registrar evidencia de release con esos datos definitivos.
-4. Publicar el sitio y ejecutar una validación posdeploy de SEO, rendimiento y conversión.
+1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.
+2. Validar la referencia comercial y la cuenta de WhatsApp con JM.
+3. Ejecutar el preflight con la URL de producción. Integrar y publicar con autorización explícita y validar el resultado según el procedimiento de lanzamiento.
+4. Registrar consultas, presupuestos, trabajos y facturación desde la primera activación.
+
+### 2026-12-07 — Remediación de dependencias
+
+- El issue #10 sigue la actualización de Astro, Node y herramientas de build. La web de Cloudflare Pages continúa siendo estática. El cambio debe validar la versión de Node de build y el quality gate antes de cualquier integración.
 
 ## Regla de continuidad
 

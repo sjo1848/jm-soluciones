@@ -1,40 +1,30 @@
 import type { LandingContent, LocalZone, ServiceDetail } from '../content/types';
 
+function buildServiceOffers(content: LandingContent, pageUrl: URL) {
+  return content.servicesDetails.map((service) => ({
+    '@type': 'Offer',
+    itemOffered: {
+      '@type': 'Service',
+      name: service.title,
+      url: new URL(`/servicios/${service.slug}/`, pageUrl).toString(),
+      serviceType: service.features.join(', '),
+    },
+  }));
+}
+
 export function buildLocalBusinessSchema(
   content: LandingContent,
   pageUrl: URL,
   whatsappUrl: string,
 ) {
   const addressLocality = import.meta.env.PUBLIC_ADDRESS_LOCALITY ?? 'Mendoza';
+  const streetAddress = import.meta.env.PUBLIC_STREET_ADDRESS?.trim();
   const addressCountry = import.meta.env.PUBLIC_ADDRESS_COUNTRY ?? 'AR';
   // Reactivar Instagram en sameAs cuando el perfil tenga contenido publicado nuevamente.
   const instagramUrl = import.meta.env.PUBLIC_INSTAGRAM_URL ?? '';
   const whatsappPhone = content.contact.whatsapp.replace(/\D/g, '');
   const cleanWhatsAppUrl = whatsappPhone ? `https://wa.me/${whatsappPhone}` : whatsappUrl;
   const sameAs = [pageUrl.origin, instagramUrl, cleanWhatsAppUrl].filter(Boolean);
-
-  const serviceItems = content.serviceCategories.map((category) => ({
-    '@type': 'Offer',
-    itemOffered: {
-      '@type': 'Service',
-      name: category.title,
-      serviceType: category.items.join(', '),
-    },
-  }));
-
-  const reviews = content.testimonials.map((testimonial) => ({
-    '@type': 'Review',
-    reviewRating: {
-      '@type': 'Rating',
-      ratingValue: '5',
-      bestRating: '5',
-    },
-    author: {
-      '@type': 'Person',
-      name: testimonial.name,
-    },
-    reviewBody: testimonial.quote,
-  }));
 
   return {
     '@context': 'https://schema.org',
@@ -47,7 +37,8 @@ export function buildLocalBusinessSchema(
     url: pageUrl.toString(),
     address: {
       '@type': 'PostalAddress',
-      streetAddress: content.footer.addressReference,
+      ...(streetAddress ? { streetAddress } : {}),
+      addressRegion: 'Mendoza',
       addressLocality,
       addressCountry,
     },
@@ -61,14 +52,8 @@ export function buildLocalBusinessSchema(
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'Servicios electricos para obras, refacciones y tableros',
-      itemListElement: serviceItems,
-    },
-    review: reviews,
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '5.0',
-      reviewCount: reviews.length.toString(),
+      name: 'Servicios eléctricos para obras, refacciones y tableros',
+      itemListElement: buildServiceOffers(content, pageUrl),
     },
     sameAs,
   };
@@ -81,23 +66,10 @@ export function buildLandingPageSchema(
 ) {
   const localBusiness = buildLocalBusinessSchema(content, pageUrl, whatsappUrl);
 
-  const faqItems = content.faq.map((item) => ({
-    '@type': 'Question',
-    name: item.question,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: item.answer,
-    },
-  }));
-
   return {
     '@context': 'https://schema.org',
     '@graph': [
       localBusiness,
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqItems,
-      },
       {
         '@type': 'WebPage',
         name: content.seo.title,
@@ -119,16 +91,6 @@ export function buildLocalZonePageSchema(
 ) {
   const homeUrl = new URL('/', pageUrl);
   const localBusiness = buildLocalBusinessSchema(content, homeUrl, whatsappUrl);
-
-  const serviceItems = content.servicesDetails.map((service) => ({
-    '@type': 'Offer',
-    itemOffered: {
-      '@type': 'Service',
-      name: service.title,
-      url: new URL(`/servicios/${service.slug}`, homeUrl).toString(),
-      serviceType: service.features.join(', '),
-    },
-  }));
 
   return {
     '@context': 'https://schema.org',
@@ -153,7 +115,7 @@ export function buildLocalZonePageSchema(
       },
       {
         '@type': 'Service',
-        name: `Electricidad para obras y refacciones en ${zone.name}`,
+        name: `Electricista en ${zone.name}`,
         description: zone.description,
         areaServed: zone.name,
         url: pageUrl.toString(),
@@ -166,13 +128,12 @@ export function buildLocalZonePageSchema(
         },
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
-          name: `Servicios electricos en ${zone.name}`,
-          itemListElement: serviceItems,
+          name: `Servicios eléctricos en ${zone.name}`,
+          itemListElement: buildServiceOffers(content, homeUrl),
         },
         offers: {
           '@type': 'Offer',
           url: whatsappUrl,
-          availability: 'https://schema.org/InStock',
         },
         mainEntityOfPage: {
           '@type': 'WebPage',
@@ -229,7 +190,6 @@ export function buildServicePageSchema(
         offers: {
           '@type': 'Offer',
           url: whatsappUrl,
-          availability: 'https://schema.org/InStock',
         },
         mainEntityOfPage: {
           '@type': 'WebPage',

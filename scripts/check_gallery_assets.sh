@@ -69,7 +69,7 @@ done
 
 if [[ "$missing" -eq 1 ]]; then
   echo
-  echo "Faltan fotos o carpetas de galeria. El sitio usa fallback automatico a placeholder."
+  echo "Faltan fotos o carpetas de galeria."
   if [[ "$ALLOW_MISSING" -eq 1 ]]; then
     echo "Modo allow-missing activo: no se bloquea el flujo."
     exit 0

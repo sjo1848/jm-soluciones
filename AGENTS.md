@@ -9,7 +9,7 @@ Landing comercial de servicio técnico eléctrico en Gran Mendoza (`JM Solucione
 
 Stack principal:
 
-- Astro 5
+- Astro 7
 - Tailwind CSS 4
 - TypeScript
 - Vitest
@@ -17,7 +17,7 @@ Stack principal:
 - Nginx
 - GitHub Actions
 
-Estado: producto técnicamente preparado para validación final de release, pero todavía sin despliegue productivo. Faltan dominio y referencia o dirección final.
+Estado: sitio activo en `https://jm-soluciones.pages.dev`, servido por Cloudflare Pages desde `main`. El próximo release debe corregir la configuración de URL pública y validar los datos comerciales. Ver `docs/deploy/lanzamiento-comercial.md`.
 
 ## Estructura relevante
 
@@ -53,7 +53,7 @@ Comando equivalente:
 docker run --rm \
   -v "$PWD/site":/app \
   -w /app \
-  node:20-alpine \
+  node:24-alpine \
   sh -lc "npm ci && npm run release:preflight"
 ```
 

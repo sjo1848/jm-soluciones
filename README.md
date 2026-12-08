@@ -14,15 +14,15 @@ El producto se encuentra técnicamente preparado para una validación final de r
 - Quality gate automatizado en GitHub Actions.
 - Build estático servido con Nginx para staging.
 
-El despliegue productivo continúa pendiente hasta confirmar:
+El sitio está publicado en [Cloudflare Pages](https://jm-soluciones.pages.dev/). Cloudflare construye la rama `main` desde `site` con `npm run build` y publica `dist`.
 
-1. Dominio final y `PUBLIC_SITE_URL`.
-2. Referencia o dirección comercial definitiva.
-3. Ejecución del preflight con los datos productivos.
+La comprobación del 7 de diciembre confirmó HTTPS y WhatsApp. El canonical y el sitemap de la versión publicada apuntan a `localhost`. La variable no estaba definida en el entorno Production. El próximo build debe recibir `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` y pasar la validación de lanzamiento. El PR #9 sigue pendiente de integración.
+
+[Procedimiento de lanzamiento y rollback](docs/deploy/lanzamiento-comercial.md)
 
 ## Stack
 
-- Astro 5
+- Astro 7
 - Tailwind CSS 4
 - TypeScript
 - Vitest
@@ -123,7 +123,7 @@ Comando equivalente:
 docker run --rm \
   -v "$PWD/site":/app \
   -w /app \
-  node:20-alpine \
+  node:24-alpine \
   sh -lc "npm ci && npm run release:preflight"
 ```
 
@@ -232,7 +232,6 @@ Usar `site/.env.example` como referencia. No commitear archivos `.env` reales.
 - `PUBLIC_BUSINESS_H1`
 - `PUBLIC_BUSINESS_DESCRIPTOR`
 - `PUBLIC_BUSINESS_SUBTITLE`
-- `PUBLIC_BUSINESS_LABEL`
 
 ### Contacto y conversión
 
@@ -244,7 +243,6 @@ Usar `site/.env.example` como referencia. No commitear archivos `.env` reales.
 ### Ubicación y cobertura
 
 - `PUBLIC_LOCATION_LABEL`
-- `PUBLIC_COVERAGE_LABEL`
 - `PUBLIC_ADDRESS_REFERENCE`
 - `PUBLIC_ADDRESS_LOCALITY`
 - `PUBLIC_ADDRESS_COUNTRY`

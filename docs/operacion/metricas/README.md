@@ -19,9 +19,10 @@ Estado actual:
 
 1. Registrar cada consulta recibida por WhatsApp.
 2. Copiar `origen_cta` desde la línea `Origen web: ...` del mensaje cuando exista.
-2. Actualizar estado de cierre (si termino en trabajo o no).
-3. Completar resumen semanal.
-4. Definir ajustes de copy, CTA y fotos.
+3. Registrar el canal de llegada cuando se conozca, por ejemplo `referido` o `whatsapp-status`. El valor de `origen_cta` identifica el botón de la web.
+4. Actualizar estado de cierre (si termino en trabajo o no).
+5. Completar resumen semanal.
+6. Definir ajustes de copy, CTA y fotos.
 
 ## Resumen semanal automatico
 
@@ -66,4 +67,7 @@ Notas:
 - Cargar `cerrada` solo con `si` o `no`.
 - Si no hay monto, dejar `0`.
 - Evitar comas en campos libres como `observaciones`; usar punto y coma si hace falta separar ideas.
-- `origen_cta` debe usar valores: `hero`, `servicios`, `servicio-detalle`, `final`, `flotante`, `404`, `zona`, `sin_dato`.
+- `origen_cta` debe usar valores: `hero`, `encabezado`, `servicios`, `servicio-detalle`, `orientador`, `final`, `flotante`, `404`, `zona`, `sin_dato`.
+- Para comparar períodos, tener en cuenta que los enlaces anteriores al cambio de atribución podían registrar el encabezado de la portada como `hero`.
+
+Las consultas que completan la guía incluyen `Recorrido: orientador` además de `Origen web: ...`. Conservá el valor de `Origen web` en `origen_cta` y registrá el recorrido en `observaciones` si necesitás distinguirlo de un contacto directo. La alternativa «Consultar por WhatsApp» conserva el origen del botón y no agrega la marca de recorrido.

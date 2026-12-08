@@ -71,11 +71,11 @@ if [[ -f "$INDEX_FILE" ]]; then
   wa_count="$(count_matches_in_file 'https://wa.me/[^"]*' "$INDEX_FILE")"
 
   assert_count_eq "h1_count" "$h1_count" 1
-  assert_count_ge "h2_count" "$h2_count" 5
+  assert_count_eq "h2_count" "$h2_count" 5
   assert_count_ge "wa_link_count" "$wa_count" 5
 
-  for section in servicios proceso especialidades diferenciales cobertura faq testimonios; do
-    assert_contains "section_$section" "id=\"$section\"" "$INDEX_FILE"
+  for section in servicios orientador trabajos proceso cobertura credenciales faq; do
+    assert_contains "anchor_$section" "id=\"$section\"" "$INDEX_FILE"
   done
 
   assert_contains "meta_description" "<meta name=\"description\"" "$INDEX_FILE"
@@ -83,6 +83,15 @@ if [[ -f "$INDEX_FILE" ]]; then
   assert_contains "canonical" "<link rel=\"canonical\"" "$INDEX_FILE"
   assert_contains "schema_localbusiness" "\"@type\":\"LocalBusiness\"" "$INDEX_FILE"
   assert_contains "schema_offercatalog" "\"@type\":\"OfferCatalog\"" "$INDEX_FILE"
+fi
+
+if [[ -d "$DIST_DIR" ]]; then
+  if grep -rlE --include='*.html' 'ampliaciónes|FAQPage|__JM_SALUDO__|(%5B|\[)(zona|detalle)(%5D|\])' "$DIST_DIR"; then
+    echo "FAIL contenido obsoleto en HTML público"
+    fail=1
+  else
+    echo "OK   HTML público sin FAQPage, marcadores ni erratas retiradas"
+  fi
 fi
 
 echo

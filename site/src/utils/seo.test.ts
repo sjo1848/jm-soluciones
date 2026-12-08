@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { LandingContent, ServiceDetail } from '../content/types';
 import {
   buildLandingPageSchema,
@@ -9,21 +9,13 @@ import {
 const service: ServiceDetail = {
   slug: 'electricidad-para-obras-y-refacciones-mendoza',
   title: 'Electricidad para Obras y Refacciones',
+  heading: 'Instalaciones eléctricas en Mendoza',
   seoTitle: 'Instalaciones Electricas para Obras y Refacciones en Mendoza',
   seoDescription: 'Descripcion SEO del servicio.',
   description: 'Descripcion comercial del servicio.',
-  commercialSummary: 'Resumen comercial.',
   whatsappMessage: 'Hola, quiero presupuesto de obra.',
-  serviceHighlights: ['Avance por etapas'],
-  supportBadge: 'Trabajo por etapas',
   features: ['Montaje de tableros', 'Tendido de lineas'],
-  commonJobs: ['Instalaciones trifasicas'],
   relatedGalleryImages: ['construccion-seco-vista-general.jpeg'],
-  caseStudy: {
-    problem: 'Problema',
-    solution: 'Solucion',
-    result: 'Resultado',
-  },
 };
 
 const content: LandingContent = {
@@ -37,69 +29,34 @@ const content: LandingContent = {
   contact: {
     whatsapp: '5492613465718',
     phoneLabel: '+54 9 2613 46-5718',
-    responseTimeLabel: 'Respuesta por WhatsApp',
   },
   cta: {
     whatsappMessage: 'Hola, quiero presupuesto',
     primaryLabel: 'Coordinar',
-    servicesLabel: 'No se que servicio',
-    finalLabel: 'Coordinar visita',
-    detailLabel: 'Coordinar visita',
     mobileLabel: 'Coordinar',
   },
-  legal: {
-    availability: 'Disponible',
-    warranty: 'Garantia',
-    serviceConditions: ['Condicion 1'],
-    commercialNotice: 'Aviso',
+  hero: {
+    servicesLinkLabel: 'Ver servicios',
+    whatsappLinkLabel: 'Consultar por WhatsApp',
   },
-  heroChecks: ['Obras'],
-  trustPoints: ['Punto'],
-  proofMetrics: [
-    { value: '12+', label: 'Anios', detail: 'Experiencia' },
-  ],
-  processSteps: [
-    { step: 'Paso 1', title: 'Relevamiento', description: 'Desc' },
-  ],
-  serviceCategories: [
-    { title: 'Obras y refacciones', priority: 'high', items: ['Trifasica'] },
-  ],
+  serviceConditions: ['Condición'],
+  trust: { experience: 'Experiencia', budget: 'Presupuesto', photos: 'Fotos' },
   servicesDetails: [service],
-  technicalScope: [
-    { title: 'Obras', points: ['Cableado'] },
-  ],
-  whyChoosePoints: [
-    { title: 'Alcance', description: 'Definido' },
-  ],
   zones: ['Capital', 'Godoy Cruz'],
   localZones: [
     {
       slug: 'godoy-cruz',
       name: 'Godoy Cruz',
       description: 'Instalaciones en Godoy Cruz.',
-      coverageNote: 'Cobertura en Godoy Cruz.',
     },
   ],
-  zonesCoverageText: 'Cobertura en Gran Mendoza.',
   galleryCategories: [
     {
       id: 'rieles-dicroicas',
       title: 'Rieles',
-      description: 'Desc',
-      images: [{ src: 'foto.jpg', alt: 'Foto' }],
+      images: [{ src: 'foto.jpg', alt: 'Foto', caption: 'Trabajo' }],
     },
   ],
-  testimonials: [
-    { name: 'Cliente', quote: 'Muy buen trabajo', area: 'Capital' },
-  ],
-  faq: [
-    { question: 'Presupuestan?', answer: 'Si' },
-  ],
-  footer: {
-    addressReference: 'Gran Mendoza',
-    coverageLabel: 'Cobertura',
-    businessLabel: 'Label',
-  },
   seo: {
     title: 'Titulo',
     description: 'Descripcion',
@@ -150,12 +107,38 @@ describe('buildServicePageSchema', () => {
 });
 
 describe('buildLandingPageSchema', () => {
-  it('incluye FAQPage con las preguntas', () => {
-    const schema = buildLandingPageSchema(content, pageUrl, whatsappUrl);
-    const faq = findNode(schema, 'FAQPage');
+  it('omite valoraciones sin respaldo y conserva el catálogo', () => {
+    const business = findNode(buildLandingPageSchema(content, pageUrl, whatsappUrl), 'LocalBusiness');
 
-    expect(faq.mainEntity).toHaveLength(content.faq.length);
-    expect(faq.mainEntity[0].name).toBe(content.faq[0].question);
+    expect(business).not.toHaveProperty('review');
+    expect(business).not.toHaveProperty('aggregateRating');
+    expect(business.hasOfferCatalog.itemListElement).toEqual([{
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name: service.title,
+        serviceType: service.features.join(', '),
+        url: pageUrl.toString(),
+      },
+    }]);
+  });
+
+  it('conserva los datos de localidad y omite el domicilio sin una calle confirmada', () => {
+    vi.stubEnv('PUBLIC_STREET_ADDRESS', '');
+    try {
+      const business = findNode(buildLandingPageSchema(content, pageUrl, whatsappUrl), 'LocalBusiness');
+      expect(business.address).toEqual({
+        '@type': 'PostalAddress',
+        addressLocality: 'Mendoza',
+        addressRegion: 'Mendoza',
+        addressCountry: 'AR',
+      });
+      vi.stubEnv('PUBLIC_STREET_ADDRESS', ' Calle de prueba 123 ');
+      const withStreet = findNode(buildLandingPageSchema(content, pageUrl, whatsappUrl), 'LocalBusiness');
+      expect(withStreet.address.streetAddress).toBe('Calle de prueba 123');
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
@@ -176,7 +159,7 @@ describe('buildLocalZonePageSchema', () => {
     const schema = buildLocalZonePageSchema(content, zone, zoneUrl, whatsappUrl);
     const serviceNode = findNode(schema, 'Service');
 
-    expect(serviceNode.name).toBe(`Electricidad para obras y refacciones en ${zone.name}`);
+    expect(serviceNode.name).toBe(`Electricista en ${zone.name}`);
     expect(serviceNode.areaServed).toBe(zone.name);
     expect(serviceNode.offers.url).toBe(whatsappUrl);
   });
