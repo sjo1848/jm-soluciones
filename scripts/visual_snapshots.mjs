@@ -62,6 +62,10 @@ try {
     if (capture.path === '/' && !capture.prepare) {
       assert.equal(await page.getByText('5 años de experiencia', { exact: true }).count(), 1);
       assert.equal(await page.locator('#orientador details').getAttribute('open'), null);
+      const faqSchema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+        ['@graph'].find((node) => node['@type'] === 'FAQPage');
+      const visibleQuestions = await page.locator('#faq summary').allTextContents();
+      assert.deepEqual(visibleQuestions.map((question) => question.trim()), faqSchema.mainEntity.map((item) => item.name));
       const primaryCta = page.locator('.hero-with-header-offset').getByRole('link', { name: 'Pedir presupuesto por WhatsApp', exact: true });
       const ctaBox = await primaryCta.boundingBox();
       assert.ok(ctaBox && ctaBox.y >= 0 && ctaBox.y + ctaBox.height <= capture.viewport.height,
