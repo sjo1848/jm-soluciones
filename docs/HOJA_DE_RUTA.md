@@ -4,13 +4,19 @@
 
 Mantener una referencia unica de contexto para producto, contenido y despliegue.
 
-## Estado actual (2026-03-04)
+## Estado de referencia (2026-03-04)
 
 - Marca principal: `jm-soluciones`.
 - Landing orientada a servicio tecnico electrico en Gran Mendoza.
 - Fase actual: desarrollo interno (pre-QA), sin salida productiva.
 - Deploy productivo: pendiente (sin dominio por ahora).
 - Demo externa: disponible por Cloudflare Tunnel temporal.
+
+## Estado de producción (2026-12-07)
+
+- Cloudflare Pages entrega la home por HTTPS y redirige HTTP a HTTPS. La URL pública vigente es `https://jm-soluciones.pages.dev`.
+- El HTML publica canonical a `localhost` y el sitemap anuncia URLs locales. La API de Cloudflare confirmó el despliegue productivo `0a00f7f` desde `main` y que `PUBLIC_SITE_URL` falta en Production.
+- El PR #9 sigue abierto. Se documentó el procedimiento de lanzamiento y se prepararon materiales para comenzar la captación por WhatsApp y referidos con ARS 0.
 
 ## Decisiones tomadas
 
@@ -117,10 +123,14 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 
 ## Pendientes priorizados
 
-1. Confirmar referencia final de direccion para produccion.
-2. Definir dominio final y setear `PUBLIC_SITE_URL` productivo.
-3. Ejecutar preflight final y registrar evidencia de release con esos datos definitivos.
-4. Publicar el sitio y ejecutar una validación posdeploy de SEO, rendimiento y conversión.
+1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.
+2. Validar la referencia comercial y la cuenta de WhatsApp con JM.
+3. Ejecutar el preflight con la URL de producción. Integrar y publicar con autorización explícita y validar el resultado según el procedimiento de lanzamiento.
+4. Registrar consultas, presupuestos, trabajos y facturación desde la primera activación.
+
+### 2026-12-07 — Remediación de dependencias
+
+- El issue #10 sigue la actualización de Astro, Node y herramientas de build. La web de Cloudflare Pages continúa siendo estática. El cambio debe validar la versión de Node de build y el quality gate antes de cualquier integración.
 
 ## Regla de continuidad
 
