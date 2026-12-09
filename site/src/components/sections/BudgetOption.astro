@@ -1,0 +1,19 @@
+---
+import type { ServiceGuideOption } from '../../content/service-guide';
+
+interface Props {
+  option: ServiceGuideOption;
+  keyName: string;
+  icon?: string;
+}
+const { option, keyName, icon } = Astro.props;
+---
+
+<button type="button" class="budget-option" data-question={keyName} data-value={option.value} aria-pressed="false">
+  {icon && <span class="budget-option-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={icon} /></svg>
+  </span>}
+  <span>{option.label}</span>
+  <svg class="budget-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+</button>

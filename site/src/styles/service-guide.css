@@ -7,6 +7,7 @@ html.budget-open {
   inset: 0;
   width: min(640px, calc(100% - 2rem));
   max-width: 640px;
+  height: min(720px, calc(100dvh - 2rem));
   max-height: calc(100dvh - 2rem);
   margin: auto;
   overflow: hidden;
@@ -25,7 +26,7 @@ html.budget-open {
 .budget-layout {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  max-height: inherit;
+  height: 100%;
 }
 
 .budget-header,
@@ -77,22 +78,35 @@ html.budget-open {
 
 .budget-progress {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.375rem;
   margin-top: 0.75rem;
 }
 
 .budget-progress span {
+  overflow: hidden;
   height: 0.25rem;
   border-radius: 1rem;
   background: var(--color-border);
 }
 
-.budget-progress [data-active="true"] {
+.budget-progress span::after {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
   background: var(--color-brand-soft);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms ease-out;
+}
+
+.budget-progress [data-active="true"]::after {
+  transform: scaleX(1);
 }
 
 .budget-scroll {
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-block: 1rem;
@@ -127,6 +141,8 @@ html.budget-open {
   border-radius: 0.75rem;
   background: var(--color-surface-soft);
   text-align: left;
+  overflow-wrap: anywhere;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
   font-weight: 700;
   cursor: pointer;
 }
@@ -146,7 +162,9 @@ html.budget-open {
   flex: none;
   margin-left: auto;
   color: var(--color-brand-soft);
-  visibility: hidden;
+  opacity: 0;
+  transform: scale(.9);
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
 }
 
 .budget-option:hover,
@@ -155,7 +173,8 @@ html.budget-open {
 }
 
 .budget-option[aria-pressed="true"] .budget-option-check {
-  visibility: visible;
+  opacity: 1;
+  transform: scale(1);
 }
 
 .budget-answers {
@@ -164,9 +183,10 @@ html.budget-open {
   margin-bottom: 0.625rem;
 }
 
-.budget-answers div {
+.budget-answer {
+  position: relative;
   min-width: 0;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 5rem 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 0.625rem;
   background: var(--color-surface-soft);
@@ -179,6 +199,22 @@ html.budget-open {
 
 .budget-answers dd {
   font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.budget-answers dd span {
+  display: block;
+}
+
+.budget-edit {
+  position: absolute;
+  top: .25rem;
+  right: .5rem;
+}
+
+.budget-edit button {
+  justify-content: center;
+  min-width: 44px;
 }
 
 .budget-result-note {
@@ -221,7 +257,8 @@ html.budget-open {
 .budget-footer {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.75rem;
   padding-block: 0.375rem;
   border-top: 1px solid var(--color-border);
 }
@@ -246,8 +283,9 @@ html.budget-open {
   .budget-dialog {
     width: 100%;
     max-width: none;
-    height: 100dvh;
-    max-height: 100dvh;
+    inset: var(--budget-viewport-top, 0) 0 auto;
+    height: var(--budget-viewport-height, 100dvh);
+    max-height: var(--budget-viewport-height, 100dvh);
     margin: 0;
     border: 0;
     border-radius: 0;
@@ -269,5 +307,116 @@ html.budget-open {
 
   .budget-footer {
     padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
+  }
+}
+
+.budget-dialog [hidden] {
+  display: none;
+}
+
+.budget-scroll:focus {
+  outline: none;
+}
+
+.budget-option[aria-pressed="true"] {
+  background: var(--color-surface);
+}
+
+.budget-option[data-pointer] {
+  transform: scale(.98);
+}
+
+.budget-field {
+  display: grid;
+  gap: .375rem;
+  margin-top: .875rem;
+  font-weight: 650;
+}
+
+.budget-field input,
+.budget-field select,
+.budget-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: .625rem;
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.budget-help,
+.budget-field-help {
+  margin-block: .375rem .625rem;
+  font-size: .875rem;
+  color: var(--color-text-muted);
+}
+
+.budget-field-help {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.budget-field-help span {
+  flex: none;
+}
+
+.budget-options .budget-safety {
+  grid-column: 1 / -1;
+}
+
+.budget-safety:empty {
+  position: absolute;
+}
+
+.budget-error:not(:empty),
+.budget-safety:not(:empty) {
+  margin-block: .625rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--color-brand-soft);
+  border-radius: .625rem;
+  font-weight: 650;
+}
+
+.budget-field :focus-visible,
+.budget-options:focus-visible {
+  outline: 2px solid var(--color-brand-soft);
+  outline-offset: 2px;
+}
+
+.budget-dialog[data-motion="opening"]::backdrop {
+  animation: budget-backdrop-in 220ms cubic-bezier(.22,1,.36,1) both;
+}
+
+.budget-dialog[data-motion="closing"]::backdrop {
+  animation: budget-backdrop-in 200ms cubic-bezier(.4,0,.2,1) reverse both;
+}
+
+@keyframes budget-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 379px) {
+  .budget-continue {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-dialog *,
+  .budget-dialog *::after {
+    transition: none;
+  }
+
+  .budget-option[data-pointer] {
+    transform: none;
+  }
+
+  .budget-dialog[data-motion]::backdrop {
+    animation: none;
   }
 }

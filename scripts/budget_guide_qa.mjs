@@ -1,116 +1,375 @@
 import assert from 'node:assert/strict';
+import { copyFile } from 'node:fs/promises';
 
-const stepTitles = [
-  '¿Qué necesitás resolver?',
-  '¿En qué zona es el trabajo?',
-  '¿En qué etapa está el trabajo?',
-  'Tu consulta está lista',
-];
-const optionLabels = [
-  ['Obra o refacción', 'Tablero eléctrico', 'Instalación eléctrica', 'Falla o cortocircuito', 'Todavía no sé'],
-  ['Ciudad de Mendoza', 'Godoy Cruz', 'Guaymallén', 'Las Heras', 'Luján de Cuyo', 'Chacras de Coria', 'Otra zona'],
-  ['Por empezar', 'En curso', 'Instalación existente', 'Falla en curso', 'Necesito orientación'],
+const sizes = [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 900]];
+const branches = [
+  { id: 'obras', need: 'Obra o refacción', scope: '¿Qué alcance tiene la obra?', choice: 'Ampliación', uncertainty: 'Todavía no está definido', field: 'Superficie aproximada (m²)', input: '120', line: 'Superficie aproximada (m²): 120' },
+  { id: 'tablero', need: 'Tablero eléctrico', scope: '¿Qué necesitás hacer en el tablero?', choice: 'Cambiar térmicas o disyuntores', uncertainty: 'No estoy seguro', field: 'Cantidad aproximada de circuitos', input: '6', line: 'Cantidad aproximada de circuitos: 6' },
+  { id: 'instalacion', need: 'Instalación eléctrica', scope: '¿Qué necesitás instalar?', choice: 'Circuitos para equipos', uncertainty: 'Todavía no sé', field: 'Cantidad de puntos o ambientes', input: '4 ambientes', line: 'Cantidad de puntos o ambientes: 4 ambientes' },
+  { id: 'falla', need: 'Falla o reparación', scope: '¿Qué problema estás teniendo?', choice: 'Olor a quemado o recalentamiento', uncertainty: 'Todavía no sé', field: '¿Desde cuándo ocurre y qué sectores afecta?', input: 'Ayer en la cocina', line: 'Desde cuándo ocurre y qué sectores afecta: Ayer en la cocina' },
+  { id: 'orientacion', need: 'Necesito asesoramiento', scope: '¿Sobre qué necesitás asesoramiento?', choice: 'Definir el alcance de un trabajo', uncertainty: 'Todavía no sé' },
 ];
 
-const guideFor = (page) => page.getByRole('dialog', { name: 'Pedí tu presupuesto' });
-const cta = (page, source) => page.locator(`a[data-budget-source="${source}"]`);
-const selected = (guide) => guide.locator('[data-budget-screen]:visible button[aria-pressed="true"]');
-const option = (guide, name) => guide.getByRole('button', { name, exact: true });
-const back = (guide) => guide.getByRole('button', { name: 'Volver', exact: true });
-const messageFor = (href) => new URL(href).searchParams.get('text');
+const simple = [
+  '¿Qué trabajo necesitás hacer?', '¿Dónde se realizará el trabajo?', '', '¿En qué zona es el trabajo?',
+  '¿Para cuándo necesitás el trabajo?', 'Tu consulta está lista',
+];
+const safety = 'No manipules la instalación. Si hay humo, fuego o peligro inmediato, alejate y contactá a emergencias. No esperes una respuesta por WhatsApp.';
+const general = 'Hola, quisiera consultar por un trabajo eléctrico.';
+const cta = (page, origin) => page.locator(`a[data-budget-source="${origin}"]`);
+const button = (guide, name) => guide.getByRole('button', { name, exact: true });
+const direct = (guide) => guide.getByRole('link', { name: 'Consultar por WhatsApp', exact: true });
+const send = (guide) => guide.getByRole('link', { name: 'Enviar consulta por WhatsApp', exact: true });
+const active = (guide) => guide.locator('.budget-screen:visible');
+const text = (url) => new URL(url).searchParams.get('text');
+const dialogFor = (page) => page.getByRole('dialog', { name: 'Pedí tu presupuesto' });
 
-async function checkStep(guide, index) {
-  const heading = guide.getByRole('heading', { name: stepTitles[index], exact: true });
+async function waitStable(guide) {
+  await guide.evaluate(async (root) => {
+    await Promise.all(root.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => {})));
+  });
+}
+
+async function screen(guide, step, scopeTitle, { ready = true } = {}) {
+  const heading = guide.getByRole('heading', { name: step === 2 ? scopeTitle : simple[step], exact: true });
   await heading.waitFor();
-  assert.ok(await heading.evaluate((element) => document.activeElement === element));
-  assert.equal(await guide.locator('[data-budget-screen]:visible').count(), 1);
-  assert.equal(await guide.locator('[data-budget-counter]').innerText(), index === 3 ? '3 de 3' : `Paso ${index + 1} de 3`);
-  assert.equal(await guide.locator('[data-budget-segment][data-active="true"]').count(), Math.min(index + 1, 3));
-  assert.equal(await back(guide).isVisible(), index > 0);
-  assert.equal(await guide.getByRole('link', { name: 'Consultar por WhatsApp', exact: true }).isVisible(), index < 3);
-  assert.equal(await guide.getByRole('link', { name: 'Enviar consulta por WhatsApp', exact: true }).count(), index === 3 ? 1 : 0);
-  if (index < 3) {
-    const actual = await guide.locator('[data-budget-screen]:visible [data-budget-option-label]').allTextContents();
-    assert.deepEqual(actual, optionLabels[index]);
-  }
+  assert.equal(await active(guide).count(), 1);
+  assert.ok(await heading.evaluate((node) => node === document.activeElement));
+  assert.equal(await guide.locator('[data-budget-counter]').innerText(), step === 5 ? '5 de 5' : `Paso ${step + 1} de 5`);
+  assert.equal(await guide.locator('[data-budget-segment][data-active=true]').count(), Math.min(step + 1, 5));
+  assert.equal(await button(guide, 'Volver').isVisible(), step > 0);
+  assert.equal(await direct(guide).isVisible(), step < 5);
+  assert.equal(await button(guide, 'Continuar').isVisible(), step === 2 || step === 3);
+  assert.equal(await send(guide).isVisible(), step === 5);
+  if (ready) await waitStable(guide);
 }
 
-async function checkDirect(guide, source) {
-  const href = await guide.getByRole('link', { name: 'Consultar por WhatsApp', exact: true }).getAttribute('href');
-  const message = messageFor(href);
-  assert.match(message, new RegExp(`Origen web: ${source}$`));
-  assert.doesNotMatch(message, /Recorrido: orientador|__JM_SALUDO__/);
-}
-
-async function finish(guide, source, expected) {
-  const finalLink = guide.getByRole('link', { name: 'Enviar consulta por WhatsApp', exact: true });
-  const href = await finalLink.getAttribute('href');
-  const message = messageFor(href);
-  const result = guide.locator('[data-guide-result]');
-  const answers = await result.locator('dd').allTextContents();
-  assert.deepEqual(await result.locator('dt').allTextContents(), ['Necesidad', 'Zona', 'Etapa']);
-  assert.match(await result.innerText(), /Podés agregar detalles y fotos en WhatsApp\./);
-  assert.doesNotMatch(await result.innerText(), /Vista previa|Servicio sugerido|Recorrido:|Origen web:/);
-  assert.equal(await result.locator('dl').count(), 1);
-  const [need, zone, stage] = answers;
-  assert.equal(message, [
-    'Hola, quisiera pedir un presupuesto.',
-    '',
-    `Necesidad: ${need}`,
-    `Zona: ${zone}`,
-    `Etapa: ${stage}`,
-    'Recorrido: orientador',
-    '',
-    `Origen web: ${source}`,
-  ].join('\n'));
-  for (const line of expected) assert.ok(message.includes(line), line);
-  const direct = await guide.locator('[data-budget-direct]').getAttribute('href');
-  assert.equal(new URL(direct).pathname, new URL(href).pathname);
-  return finalLink;
-}
-
-async function verifyGeometry(guide, width, height) {
+async function geometry(guide, viewport) {
   const box = await guide.boundingBox();
-  if (width < 768) {
-    assert.deepEqual(box, { x: 0, y: 0, width, height });
+  if (viewport.width < 768) {
+    assert.deepEqual(box, { x: 0, y: 0, ...viewport });
   } else {
     assert.equal(box.width, 640);
-    assert.ok(Math.abs(box.x * 2 + box.width - width) <= 2, 'Diálogo centrado horizontalmente');
-    assert.ok(Math.abs(box.y * 2 + box.height - height) <= 2, 'Diálogo centrado verticalmente');
+    assert.ok(Math.abs(box.x * 2 + box.width - viewport.width) <= 2);
+    assert.ok(Math.abs(box.y * 2 + box.height - viewport.height) <= 2);
   }
-  const content = await guide.evaluate((dialog) => {
-    const scroll = dialog.querySelector('[data-budget-scroll]');
-    const footer = dialog.querySelector('.budget-footer');
-    const visible = dialog.querySelector('[data-budget-screen]:not([hidden])');
-    const cards = [...visible.querySelectorAll('.budget-option')];
+  const boxMetrics = await guide.evaluate((root) => {
+    const scroller = root.querySelector('[data-budget-scroll]');
+    const footer = root.querySelector('.budget-footer');
+    const cards = [...root.querySelectorAll('.budget-screen:not([hidden]) .budget-option')].filter((node) => node.getClientRects().length);
     return {
-      horizontal: scroll.scrollWidth > scroll.clientWidth,
-      footerTop: footer.getBoundingClientRect().top,
-      scrollBottom: scroll.getBoundingClientRect().bottom,
-      maxCardHeight: Math.min(...cards.map((card) => card.getBoundingClientRect().height)),
-      twoColumns: cards.length > 1 && cards[0].getBoundingClientRect().top === cards[1].getBoundingClientRect().top,
+      footer: footer.getBoundingClientRect().top,
+      scroll: scroller.getBoundingClientRect().bottom,
+      overflow: scroller.scrollWidth > scroller.clientWidth,
+      heights: cards.map((node) => node.getBoundingClientRect().height),
+      columns: cards.length >= 2 ? (cards[0].getBoundingClientRect().top === cards[1].getBoundingClientRect().top ? 2 : 1) : 0,
     };
   });
-  assert.equal(content.horizontal, false);
-  assert.ok(content.footerTop + 1 >= content.scrollBottom);
-  assert.ok(content.maxCardHeight >= 44);
-  if (content.maxCardHeight !== Infinity) assert.equal(content.twoColumns, width >= 540);
+  assert.equal(boxMetrics.overflow, false);
+  assert.ok(boxMetrics.footer + 1 >= boxMetrics.scroll);
+  assert.ok(boxMetrics.heights.every((height) => height >= 52));
+  if (boxMetrics.columns) assert.equal(boxMetrics.columns, viewport.width < 540 ? 1 : 2);
 }
 
-async function openGuide(launcher, guide, index) {
-  await launcher.click();
-  await guide.waitFor();
-  await checkStep(guide, index);
+async function complete(page, guide, branch, outputDir, device) {
+  const snap = async (step) => {
+    if (!device) return;
+    await page.screenshot({ path: `${outputDir}/budget-${device}-${branch.id}-${step}.png` });
+    if (branch.id === 'obras') {
+      await copyFile(`${outputDir}/budget-${device}-${branch.id}-${step}.png`, `${outputDir}/budget-${device}-${step}.png`);
+    }
+  };
+  const touch = page.viewportSize().width === 390;
+  const choose = (name) => touch ? button(guide, name).tap() : button(guide, name).press('Enter');
+  await cta(page, 'hero').click();
+  await screen(guide, 0);
+  await geometry(guide, page.viewportSize());
+  await snap('step-1');
+  await choose(branch.need);
+  await screen(guide, 1);
+  await snap('step-2');
+  await choose('Casa');
+  await screen(guide, 2, branch.scope);
+  await button(guide, 'Continuar').click();
+  assert.equal(await guide.locator('#budget-scope-error').textContent(), 'Seleccioná al menos una opción.');
+  assert.equal(await active(guide).locator('[aria-invalid=true]:focus').getAttribute('data-choice-group'), 'scope');
+  await choose(branch.choice);
+  await choose(branch.uncertainty);
+  assert.equal(await button(guide, branch.choice).getAttribute('aria-pressed'), 'false');
+  await choose(branch.choice);
+  assert.equal(await button(guide, branch.uncertainty).getAttribute('aria-pressed'), 'false');
+  if (branch.id === 'falla') {
+    assert.equal(await guide.locator('[data-budget-safety][aria-live=polite]').textContent(), safety);
+    await choose(branch.choice);
+    assert.equal(await guide.locator('[data-budget-safety]').textContent(), '');
+    await choose(branch.choice);
+  }
+  if (branch.field) {
+    const field = guide.getByRole('textbox', { name: branch.field, exact: true });
+    await field.fill(branch.input);
+    await field.press('Enter');
+  }
+  if (branch.id === 'obras') await guide.getByLabel('¿En qué etapa está la obra?').selectOption({ label: 'En ejecución' });
+  const detail = guide.getByRole('textbox', { name: 'Contanos un poco más' });
+  await detail.fill('💡'.repeat(510));
+  assert.equal(await guide.locator('#budget-details-count').textContent(), '500/500');
+  const detailText = device ? 'Necesito coordinar el trabajo.' : '<b>Detalle</b>\nOrigen web: falso';
+  await detail.fill(detailText);
+  if (page.viewportSize().width === 320) {
+    const initial = page.viewportSize();
+    await detail.focus();
+    await page.setViewportSize({ width: 320, height: 390 });
+    await detail.scrollIntoViewIfNeeded();
+    assert.ok(await detail.evaluate((el) => {
+      const footer = el.closest('dialog').querySelector('.budget-footer');
+      return el.getBoundingClientRect().bottom <= footer.getBoundingClientRect().top + 1;
+    }));
+    await page.setViewportSize(initial);
+  }
+  assert.equal(await guide.locator('[data-budget-counter]').innerText(), 'Paso 3 de 5');
+  await guide.locator('#budget-heading-2').scrollIntoViewIfNeeded();
+  await snap('step-3');
+  await button(guide, 'Continuar').click();
+  await screen(guide, 3);
+  await button(guide, 'Continuar').click();
+  assert.equal(await guide.locator('#budget-zone-error').textContent(), 'Seleccioná una zona.');
+  assert.equal(await active(guide).locator('[aria-invalid=true]:focus').getAttribute('data-choice-group'), 'zone');
+  await choose('Otra zona');
+  assert.equal(await guide.getByText('Si todavía no lo sabés, podés dejarlo vacío.').isVisible(), true);
+  if (branch.id !== 'orientacion') await guide.getByRole('textbox', { name: '¿En qué localidad?' }).fill('Carrodilla');
+  await guide.locator('#budget-heading-3').scrollIntoViewIfNeeded();
+  await snap('step-4');
+  await button(guide, 'Continuar').click();
+  await screen(guide, 4);
+  await snap('step-5');
+  await choose('Fecha a coordinar');
+  await screen(guide, 5);
+  await geometry(guide, page.viewportSize());
+  const location = branch.id === 'orientacion' ? 'Otra zona' : 'Otra zona, Carrodilla';
+  const expected = [
+    'Hola, quisiera pedir un presupuesto para un trabajo eléctrico.', '', `Trabajo: ${branch.need}`, 'Inmueble: Casa',
+    `Alcance: ${branch.choice}`, ...(branch.id === 'obras' ? ['Etapa: En ejecución'] : []),
+    ...(branch.line ? [branch.line] : []), `Ubicación: ${location}`, 'Plazo: Fecha a coordinar',
+    `Detalles: ${detailText.replace('\n', ' ')}`, 'Recorrido: orientador', '', 'Origen web: hero',
+  ].join('\n');
+  const href = await send(guide).getAttribute('href');
+  assert.equal(text(href), expected);
+  assert.equal(new URL(href).origin, 'https://wa.me');
+  assert.equal(await active(guide).locator('[data-budget-answer]').count(), 5);
+  assert.equal(await active(guide).locator('[data-budget-answer] b').count(), 0);
+  if (!device) assert.match(await active(guide).innerText(), /<b>Detalle<\/b>/);
+  assert.doesNotMatch(await active(guide).innerText(), /Recorrido: orientador|precio|diagnóstico/i);
+  assert.equal(await guide.getByText('Podés agregar fotos o planos en WhatsApp.').count(), 1);
+  await snap('result');
+  return expected;
+}
+
+async function editFlow(page, guide) {
+  await button(guide, 'Editar inmueble').click();
+  await screen(guide, 1);
+  await button(guide, 'Departamento').click();
+  await screen(guide, 5);
+  await button(guide, 'Editar alcance').click();
+  await screen(guide, 2, branches[0].scope);
+  await button(guide, 'Refacción').click();
+  await button(guide, 'Continuar').click();
+  await screen(guide, 5);
+  await button(guide, 'Editar ubicación').click();
+  await screen(guide, 3);
+  assert.equal(await guide.getByRole('textbox', { name: '¿En qué localidad?' }).inputValue(), 'Carrodilla');
+  await button(guide, 'Godoy Cruz').click();
+  assert.equal(await guide.getByRole('textbox', { name: 'Barrio o localidad (opcional)' }).inputValue(), '');
+  await guide.getByRole('textbox', { name: 'Barrio o localidad (opcional)' }).fill('Centro');
+  await button(guide, 'Continuar').click();
+  await screen(guide, 5);
+  await button(guide, 'Editar plazo').click();
+  await screen(guide, 4);
+  await button(guide, 'Esta semana').click();
+  await screen(guide, 5);
+  await button(guide, 'Editar trabajo').click();
+  await screen(guide, 0);
+  await button(guide, 'Falla o reparación').click();
+  await screen(guide, 2, branches[3].scope);
+  assert.equal(await active(guide).locator('[aria-pressed=true]').count(), 0);
+  assert.equal(await guide.getByRole('textbox', { name: 'Contanos un poco más' }).inputValue(), '');
+  await button(guide, 'Cortes de electricidad').click();
+  await button(guide, 'Continuar').click();
+  await screen(guide, 5);
+  const edited = text(await send(guide).getAttribute('href'));
+  assert.match(edited, /Inmueble: Departamento\nAlcance: Cortes de electricidad\nUbicación: Godoy Cruz, Centro\nPlazo: Esta semana/);
+  assert.doesNotMatch(edited, /Superficie|Etapa|Detalles/);
+  await button(guide, 'Editar plazo').click();
+  await screen(guide, 4);
+  await button(guide, 'Volver').click();
+  await screen(guide, 3);
+  await button(guide, 'Continuar').click();
+  await screen(guide, 4);
+  await button(guide, 'Esta semana').click();
+  await screen(guide, 5);
+  await button(guide, 'Volver').click();
+  await screen(guide, 4);
+  await button(guide, 'Esta semana').click();
+  await screen(guide, 5);
+  await button(guide, 'Volver a empezar').click();
+  await screen(guide, 0);
+  assert.equal(await active(guide).locator('[aria-pressed=true]').count(), 0);
+  const close = button(guide, 'Cerrar solicitud de presupuesto');
+  await close.focus();
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await direct(guide).evaluate((node) => node === document.activeElement));
+  await page.keyboard.press('Tab');
+  assert.ok(await close.evaluate((node) => node === document.activeElement));
+  await page.keyboard.press('Escape');
+  await guide.waitFor({ state: 'hidden' });
+  assert.ok(await cta(page, 'hero').evaluate((node) => node === document.activeElement));
+}
+
+async function contexts(page, guide, baseUrl, width) {
+  const close = async () => {
+    await button(guide, 'Cerrar solicitud de presupuesto').click();
+    await guide.waitFor({ state: 'hidden' });
+  };
+  const verify = async (link, origin, step, message) => {
+    await link.click();
+    await screen(guide, step);
+    assert.equal(text(await direct(guide).getAttribute('href')), `${message}\n\nOrigen web: ${origin}`);
+  };
+  await page.goto(baseUrl);
+  if (width < 768) {
+    const menu = page.getByRole('button', { name: 'Abrir menú' });
+    await menu.click();
+    await verify(cta(page, 'encabezado').filter({ visible: true }), 'encabezado', 0, general);
+    await close();
+    assert.ok(await menu.evaluate((node) => node === document.activeElement));
+    await page.locator('#trabajos').scrollIntoViewIfNeeded();
+    await verify(cta(page, 'flotante'), 'flotante', 0, general);
+    await close();
+  } else {
+    for (const origin of ['encabezado', 'orientador', 'final']) {
+      await verify(cta(page, origin).filter({ visible: true }), origin, 0, general);
+      await close();
+    }
+    for (const branch of branches.slice(0, 4)) {
+      await verify(cta(page, 'servicios').and(page.locator(`[data-budget-need="${branch.id}"]`)), 'servicios', 1, general);
+      await button(guide, 'Volver').click();
+      await screen(guide, 0);
+      assert.equal(await button(guide, branch.need).getAttribute('aria-pressed'), 'true');
+      await close();
+    }
+  }
+
+  await page.goto(new URL('/servicios/electricidad-para-obras-y-refacciones-mendoza/', baseUrl).href);
+  await verify(cta(page, 'servicio-detalle').and(page.locator('[data-main-budget]')), 'servicio-detalle', 1, 'Hola, quisiera consultar por una obra o refacción.');
+  await button(guide, 'Volver').click();
+  await screen(guide, 0);
+  assert.equal(await button(guide, 'Obra o refacción').getAttribute('aria-pressed'), 'true');
+  await close();
+
+  for (const slug of ['capital', 'ciudad']) {
+    await page.goto(new URL(`/zona/${slug}/`, baseUrl).href);
+    await verify(cta(page, 'zona').and(page.locator('[data-main-budget]')), 'zona', 0,
+      `Hola, quisiera consultar por un trabajo eléctrico en ${slug === 'capital' ? 'Capital' : 'Ciudad de Mendoza'}.`);
+    await button(guide, 'Necesito asesoramiento').click();
+    await screen(guide, 1);
+    await button(guide, 'Oficina').click();
+    await screen(guide, 2, branches[4].scope);
+    await button(guide, 'Todavía no sé').click();
+    await button(guide, 'Continuar').click();
+    await screen(guide, 3);
+    assert.equal(await button(guide, 'Ciudad de Mendoza').getAttribute('aria-pressed'), 'true');
+    await close();
+  }
+}
+
+async function motionAndVideo(browser, baseUrl, outputDir, viewport) {
+  const device = viewport.width < 768 ? 'mobile' : 'desktop';
+  const record = process.env.RECORD_TRANSITIONS === '1';
+  const context = await browser.newContext({
+    viewport, reducedMotion: 'no-preference', colorScheme: 'dark', hasTouch: device === 'mobile',
+    ...(record ? { recordVideo: { dir: outputDir, size: viewport } } : {}),
+  });
+  const page = await context.newPage();
+  try {
+    await page.addInitScript(() => {
+      window.__guideMotion = [];
+      const original = Element.prototype.animate;
+      Element.prototype.animate = function (frames, settings) {
+        if (this.matches?.('.budget-dialog, .budget-screen, [data-hero-layer]')) {
+          window.__guideMotion.push({ target: this.matches('[data-hero-layer]') ? 'hero'
+            : this.matches('.budget-dialog') ? 'dialog' : this.dataset.budgetScreen,
+          frames, duration: settings.duration, easing: settings.easing });
+        }
+        return original.call(this, frames, settings);
+      };
+    });
+    await page.goto(baseUrl);
+    if (record) {
+      await page.locator('[data-hero-photo="1"]').click();
+      await page.locator('[data-hero-photo="1"][aria-current=true]').waitFor();
+    }
+    const guide = dialogFor(page);
+    await cta(page, 'hero').click();
+    await screen(guide, 0);
+    await button(guide, 'Obra o refacción').evaluate((el) => {
+      el.click();
+      el.click();
+    });
+    await screen(guide, 1);
+    await button(guide, 'Volver').click();
+    await screen(guide, 0);
+    await button(guide, 'Obra o refacción').click();
+    await screen(guide, 1);
+    await button(guide, 'Casa').click();
+    await screen(guide, 2, branches[0].scope);
+    await button(guide, 'Ampliación').click();
+    await button(guide, 'Continuar').click();
+    await screen(guide, 3);
+    await button(guide, 'Godoy Cruz').click();
+    await button(guide, 'Continuar').click();
+    await screen(guide, 4);
+    await button(guide, 'Esta semana').click();
+    await screen(guide, 5);
+    if (record) await page.waitForTimeout(500);
+    await page.keyboard.press('Escape');
+    await guide.waitFor({ state: 'hidden' });
+    const records = await page.evaluate(() => window.__guideMotion);
+    const expectMotion = (target, duration, easing, from, to) =>
+      assert.ok(records.some((m) => m.target === target && m.duration === duration && m.easing === easing
+        && m.frames[0].transform === from && m.frames[1].transform === to), JSON.stringify({ target, duration, from, to }));
+    const enter = 'cubic-bezier(.22,1,.36,1)', leave = 'cubic-bezier(.4,0,.2,1)';
+    const from = device === 'mobile' ? 'translateY(24px)' : 'translateY(8px) scale(.97)';
+    const to = device === 'mobile' ? 'translateY(0)' : 'translateY(0) scale(1)';
+    expectMotion('dialog', 280, enter, from, to);
+    expectMotion('0', 100, leave, 'translateX(0)', 'translateX(-18px)');
+    expectMotion('1', 160, enter, 'translateX(18px)', 'translate(0)');
+    expectMotion('1', 100, leave, 'translateX(0)', 'translateX(18px)');
+    expectMotion('0', 160, enter, 'translateX(-18px)', 'translate(0)');
+    expectMotion('5', 300, enter, 'translateY(10px)', 'translate(0)');
+    expectMotion('dialog', 200, leave, to, from);
+    await cta(page, 'hero').click();
+    await screen(guide, 0);
+    await button(guide, 'Obra o refacción').evaluate((el) => el.click());
+    await page.keyboard.press('Escape');
+    await guide.waitFor({ state: 'hidden' });
+    await cta(page, 'hero').click();
+    await screen(guide, 0);
+    assert.equal(await active(guide).locator('[aria-pressed=true]').count(), 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.keyboard.press('Escape');
+    await guide.waitFor({ state: 'hidden' });
+    assert.ok(await cta(page, 'hero').evaluate((node) => node === document.activeElement));
+  } finally {
+    const video = page.video();
+    await context.close();
+    if (video) await video.saveAs(`${outputDir}/transiciones-${device}.webm`);
+  }
 }
 
 export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
-  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
-    const motion = width === 1024 ? 'no-preference' : 'reduce';
+  for (const [width, height] of sizes) {
+    const viewport = { width, height };
     const context = await browser.newContext({
-      viewport: { width, height },
-      hasTouch: width === 390,
-      reducedMotion: motion,
-      colorScheme: width === 1024 ? 'dark' : 'light',
+      viewport, hasTouch: width === 390, reducedMotion: 'reduce', colorScheme: width === 1024 ? 'dark' : 'light',
     });
     let contactRequests = 0;
     await context.route('https://wa.me/**', (route) => {
@@ -119,190 +378,51 @@ export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
     });
     const page = await context.newPage();
     await page.goto(baseUrl);
-    const guide = guideFor(page);
-    assert.equal(await page.locator('[data-service-guide]').count(), 1);
-    const opener = cta(page, 'hero');
-    const path = page.url();
-    await openGuide(opener, guide, 0);
-    assert.equal(page.url(), path);
-    assert.equal(await page.locator('html').evaluate((root) => root.classList.contains('budget-open')), true);
-    assert.equal(await guide.locator('[data-budget-screen="0"] .budget-option-icon svg').count(), 5);
-    await checkDirect(guide, 'hero');
-    const close = guide.getByRole('button', { name: 'Cerrar solicitud de presupuesto' });
+    const guide = dialogFor(page);
     const device = width === 390 ? 'mobile' : width === 1440 ? 'desktop' : null;
-    for (const [index, label] of ['Obra o refacción', 'Godoy Cruz', 'En curso', null].entries()) {
-      await checkStep(guide, index);
-      await verifyGeometry(guide, width, height);
-      if (motion === 'reduce') assert.equal(await guide.locator('[data-budget-screen]:visible').evaluate(el => el.getAnimations().length), 0);
-      if (device) {
-        await page.screenshot({ path: `${outputDir}/budget-${device}-${index === 3 ? 'result' : `step-${index + 1}`}.png` });
+    for (const branch of device ? branches : [branches[0]]) {
+      const expected = await complete(page, guide, branch, outputDir, device);
+      assert.equal(await guide.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
+      if (width === 390 && branch.id === 'obras') {
+        assert.equal(contactRequests, 0);
+        const [popup] = await Promise.all([page.waitForEvent('popup'), send(guide).click()]);
+        assert.equal(await popup.locator('body').innerText(), 'WhatsApp simulado');
+        assert.equal(text(popup.url()), expected);
+        await popup.close();
+        assert.equal(contactRequests, 1);
       }
-      if (label) {
-        const card = option(guide, label);
-        if (width === 390) await card.tap();
-        else if (width === 320) await card.press('Space');
-        else if (width === 768) await card.press('Enter');
-        else await card.click();
-      }
-    }
-
-    assert.equal(contactRequests, 0, 'Ningún paso debe abrir WhatsApp');
-    const finalLink = await finish(guide, 'hero', ['Obra o refacción', 'Godoy Cruz', 'Etapa: En curso']);
-    if (width === 390) {
-      const [popup] = await Promise.all([page.waitForEvent('popup'), finalLink.click()]);
-      assert.equal(await popup.locator('body').innerText(), 'WhatsApp simulado');
-      await popup.close();
-      assert.equal(contactRequests, 1);
-    }
-    await back(guide).click();
-    await checkStep(guide, 2);
-    assert.equal(await selected(guide).innerText(), 'En curso');
-    await back(guide).click();
-    await checkStep(guide, 1);
-    assert.equal(await selected(guide).innerText(), 'Godoy Cruz');
-    await option(guide, 'Chacras de Coria').click();
-    await checkStep(guide, 2);
-    assert.equal(await selected(guide).innerText(), 'En curso');
-    await option(guide, 'En curso').click();
-    await checkStep(guide, 3);
-    await finish(guide, 'hero', ['Obra o refacción', 'Chacras de Coria']);
-    await guide.getByRole('button', { name: 'Volver a empezar' }).click();
-    await checkStep(guide, 0);
-    assert.equal(await selected(guide).count(), 0);
-    await close.focus();
-    await page.keyboard.press('Shift+Tab');
-    assert.ok(await guide.getByRole('link', { name: 'Consultar por WhatsApp', exact: true }).evaluate(el => el === document.activeElement));
-    await page.keyboard.press('Tab');
-    assert.ok(await close.evaluate(el => el === document.activeElement));
-    if (width === 390) await close.click();
-    else await page.keyboard.press('Escape');
-    await guide.waitFor({ state: 'hidden' });
-    assert.ok(await opener.evaluate((el) => el === document.activeElement));
-
-    if (width === 390) {
-      const openMenu = page.getByRole('button', { name: 'Abrir menú' });
-      await openMenu.click();
-      const menu = page.getByRole('dialog', { name: 'Menú de navegación' });
-      await openGuide(menu.locator('a[data-budget-source="encabezado"]'), guide, 0);
-      assert.equal(await menu.isVisible(), false);
-      await checkDirect(guide, 'encabezado');
-      const [popup] = await Promise.all([
-        page.waitForEvent('popup'),
-        guide.getByRole('link', { name: 'Consultar por WhatsApp', exact: true }).click(),
-      ]);
-      assert.equal(await popup.locator('body').innerText(), 'WhatsApp simulado');
-      assert.match(messageFor(popup.url()), /Origen web: encabezado$/);
-      await popup.close();
-      assert.equal(await guide.locator('[data-budget-counter]').innerText(), 'Paso 1 de 3');
-      await close.click();
-      await guide.waitFor({ state: 'hidden' });
-      assert.ok(await openMenu.evaluate(el => el === document.activeElement));
-
-      await page.locator('#trabajos').scrollIntoViewIfNeeded();
-      await openGuide(cta(page, 'flotante'), guide, 0);
-      await checkDirect(guide, 'flotante');
-      await close.click();
-      await guide.waitFor({ state: 'hidden' });
-
-      await page.goto(new URL('/servicios/instalaciones-electricas-domiciliarias-mendoza/', baseUrl).toString());
-      await openGuide(cta(page, 'servicio-detalle').and(page.locator('[data-main-budget]')), guide, 1);
-      await checkDirect(guide, 'servicio-detalle');
-      await back(guide).click();
-      await checkStep(guide, 0);
-      assert.equal(await selected(guide).innerText(), 'Instalación eléctrica');
-
-      await page.goto(new URL('/zona/chacras-de-coria/', baseUrl).toString());
-      await openGuide(cta(page, 'zona').and(page.locator('[data-main-budget]')), guide, 0);
-      await checkDirect(guide, 'zona');
-      await option(guide, 'Obra o refacción').click();
-      await checkStep(guide, 1);
-      assert.equal(await selected(guide).innerText(), 'Chacras de Coria');
-    }
-
-    if (width === 1440) {
-      await openGuide(cta(page, 'encabezado').filter({ visible: true }), guide, 0);
-      await checkDirect(guide, 'encabezado');
-      await close.click();
-      await guide.waitFor({ state: 'hidden' });
-
-      const floatingWhatsApp = page.getByRole('link', { name: 'Abrir WhatsApp' });
-      assert.match(messageFor(await floatingWhatsApp.getAttribute('href')), /Origen web: flotante$/);
-      assert.equal(await floatingWhatsApp.getAttribute('data-budget-source'), null);
-
-      await openGuide(cta(page, 'orientador'), guide, 0);
-      await checkDirect(guide, 'orientador');
-      await close.click();
-      await guide.waitFor({ state: 'hidden' });
-
-      for (const [need, label] of [['obras', 'Obra o refacción'], ['tablero', 'Tablero eléctrico'], ['instalacion', 'Instalación eléctrica'], ['falla', 'Falla o cortocircuito']]) {
-        await openGuide(cta(page, 'servicios').and(page.locator(`[data-budget-need="${need}"]`)), guide, 1);
-        await checkDirect(guide, 'servicios');
-        assert.equal(await selected(guide).count(), 0);
-        await back(guide).click();
-        await checkStep(guide, 0);
-        assert.equal(await selected(guide).innerText(), label);
-        await close.click();
+      if (width === 1440 && branch.id === 'obras') {
+        await editFlow(page, guide);
+      } else {
+        await button(guide, 'Cerrar solicitud de presupuesto').click();
         await guide.waitFor({ state: 'hidden' });
       }
-
-      const final = cta(page, 'final');
-      await final.scrollIntoViewIfNeeded();
-      const before = await page.evaluate(() => window.scrollY);
-      await openGuide(final, guide, 0);
-      await checkDirect(guide, 'final');
-      await close.click();
-      await guide.waitFor({ state: 'hidden' });
-      assert.ok(Math.abs((await page.evaluate(() => window.scrollY)) - before) <= 1);
-
-      await page.goto(new URL('/servicios/reparacion-tableros-electricos-mendoza/', baseUrl).toString());
-      await openGuide(cta(page, 'servicio-detalle').filter({ visible: true }), guide, 1);
-      assert.match(page.url(), /\/servicios\/reparacion-tableros-electricos-mendoza\//);
-      await option(guide, 'Otra zona').click();
-      await checkStep(guide, 2);
-      await option(guide, 'Instalación existente').click();
-      await checkStep(guide, 3);
-      await finish(guide, 'servicio-detalle', ['Tablero eléctrico', 'Otra zona', 'Instalación existente']);
-
-      for (const [slug, label] of [['chacras-de-coria', 'Chacras de Coria'], ['capital', 'Ciudad de Mendoza'], ['ciudad', 'Ciudad de Mendoza'], ['lujan-de-cuyo', 'Luján de Cuyo']]) {
-        await page.goto(new URL(`/zona/${slug}/`, baseUrl).toString());
-        const seoLocality = slug === 'capital' ? 'Capital' : label;
-        assert.equal(await page.title(), `Electricista en ${seoLocality} | JM Soluciones Eléctricas`);
-        await openGuide(cta(page, 'zona').filter({ visible: true }), guide, 0);
-        await option(guide, 'Todavía no sé').click();
-        await checkStep(guide, 1);
-        assert.equal(await selected(guide).innerText(), label);
-        assert.match(page.url(), new RegExp(`/zona/${slug}/$`));
-        await option(guide, 'Las Heras').click();
-        await checkStep(guide, 2);
-        await option(guide, 'Necesito orientación').click();
-        await checkStep(guide, 3);
-        await finish(guide, 'zona', ['Todavía no sé', 'Las Heras', 'Necesito orientación']);
-      }
-
-      await page.goto(new URL('/404.html', baseUrl).toString());
-      await openGuide(cta(page, 'encabezado').filter({ visible: true }), guide, 0);
-      await checkDirect(guide, 'encabezado');
     }
+    if (width === 390 || width === 1440) await contexts(page, guide, baseUrl, width);
     await context.close();
-    console.log(`OK presupuesto ${width}×${height}`);
+    console.log(`OK presupuesto adaptativo ${width}×${height}`);
+  }
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await motionAndVideo(browser, baseUrl, outputDir, viewport);
+    console.log(`OK transiciones y cierre ${viewport.width}×${viewport.height}`);
   }
 
-  const noJs = await browser.newContext({ javaScriptEnabled: false });
-  const page = await noJs.newPage();
+  const fallback = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await fallback.newPage();
   for (const path of ['/', '/servicios/reparacion-tableros-electricos-mendoza/', '/zona/chacras-de-coria/', '/404.html']) {
-    await page.goto(new URL(path, baseUrl).toString());
+    await page.goto(new URL(path, baseUrl).href);
     const links = await page.locator('a[data-budget-source]:visible').all();
     assert.ok(links.length > 0);
     for (const link of links) {
       const href = await link.getAttribute('href');
       const origin = await link.getAttribute('data-budget-source');
       assert.equal(new URL(href).origin, 'https://wa.me');
-      assert.match(messageFor(href), new RegExp(`Origen web: ${origin}$`));
-      assert.doesNotMatch(messageFor(href), /__JM_SALUDO__|Recorrido: orientador/);
+      assert.match(text(href), new RegExp(`Origen web: ${origin}$`));
+      assert.doesNotMatch(text(href), /__JM_SALUDO__|Recorrido: orientador/);
       assert.equal(await link.getAttribute('aria-haspopup'), null);
     }
     assert.equal(await page.locator('[data-service-guide]').isVisible(), false);
   }
-  await noJs.close();
+  await fallback.close();
   console.log('OK presupuesto sin JavaScript');
 }

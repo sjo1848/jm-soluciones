@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { verifyBudgetGuide } from './budget_guide_qa.mjs';
+import { verifyHeroPhotos } from './hero_photos_qa.mjs';
 
 const baseUrl = process.env.BASE_URL ?? 'http://localhost:8080';
 const outputDir = process.env.OUTPUT_DIR ?? '/output';
@@ -180,7 +181,7 @@ async function checkHome(page) {
   assert.deepEqual(await texts(page.locator('#credenciales li')), ['5 años de experiencia', 'Presupuesto previo', 'Trabajos reales']);
   assert.equal(await page.getByRole('link', { name: 'Trabajos reales', exact: true }).getAttribute('href'), '#trabajos');
   assert.deepEqual(await texts(page.locator('main h2')), [
-    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', '¿Necesitás un electricista?',
+    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', '¿Qué trabajo necesitás hacer?',
   ]);
   const catalog = page.locator('#servicios article');
   assert.equal(await catalog.count(), 4);
@@ -202,7 +203,7 @@ async function checkHome(page) {
   await checkMessage(coverage.getByRole('link', { name: 'WhatsApp', exact: true }), general, 'zona');
   const closing = page.locator('#proceso');
   assert.deepEqual(await texts(closing.locator('h2, a, p')), [
-    '¿Necesitás un electricista?', 'Pedir presupuesto', 'Si el trabajo lo permite, coordinamos por etapas.',
+    '¿Qué trabajo necesitás hacer?', 'Pedir presupuesto',
   ]);
   assert.equal(await closing.locator('img').count(), 0);
   await checkMessage(budget(page, 'hero'), general, 'hero');
@@ -450,6 +451,7 @@ try {
   console.log('OK galería y barra móvil sin JavaScript');
 
   await verifyBudgetGuide(browser, baseUrl, outputDir);
+  await verifyHeroPhotos(browser, baseUrl, outputDir);
 } finally {
   await browser.close();
 }

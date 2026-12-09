@@ -127,6 +127,11 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - Se midió la carga inicial de la galería y se probó la descarga de la imagen ampliada al abrirla. El PR registra las métricas y las trazas.
 - El [procedimiento de publicación y rollback](deploy/publicacion-candidato-17.md) documenta la promoción del árbol conjunto y los bloqueantes de Production.
 
+### 2026-12-08 — Hero fotográfico y presupuesto adaptativo (issue #20)
+
+- El candidato desde producción incorpora cuatro fotos en la portada, cinco pasos de presupuesto con revisión editable y el título de cierre «¿Qué trabajo necesitás hacer?».
+- El acceso directo y la atribución conservan el contrato vigente. Las respuestas del asistente se mantienen en memoria hasta cerrar la sesión.
+
 ## Pendientes priorizados
 
 1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.

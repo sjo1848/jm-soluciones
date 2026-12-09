@@ -1,62 +1,108 @@
 export type ServiceGuideNeed = 'obras' | 'tablero' | 'instalacion' | 'falla' | 'orientacion';
-export type ServiceGuideZone =
-  | 'capital'
-  | 'godoy-cruz'
-  | 'guaymallen'
-  | 'las-heras'
-  | 'lujan'
-  | 'chacras-de-coria'
-  | 'otra';
-export type ServiceGuideStage =
-  | 'por-comenzar'
-  | 'en-ejecucion'
-  | 'instalacion-existente'
-  | 'urgencia'
-  | 'asesoramiento';
 
-export interface ServiceGuideOption<T extends string> {
-  value: T;
+export interface ServiceGuideOption {
+  value: string;
   label: string;
-  description?: string;
 }
 
-export interface ServiceGuideRecommendation {
-  slug: string;
-  title: string;
-  summary: string;
-  messageSubject: string;
+interface Scope {
+  heading: string;
+  options: readonly ServiceGuideOption[];
+  uncertain: string;
+  field?: { label: string; messageLabel?: string; placeholder: string; limit: number };
 }
 
 export const serviceGuideContent = {
-  title: '¿No sabés qué servicio necesitás?',
-  description: 'Respondé tres preguntas para encontrar por dónde empezar.',
-  openLabel: 'Usar el orientador',
-  contactLabel: 'Consultar por WhatsApp',
-  fallbackMessage: 'Hola, quisiera consultar por un trabajo eléctrico. Estoy en [zona].',
   needs: [
-    {
-      value: 'obras',
-      label: 'Obra o refacción',
+    { value: 'obras', label: 'Obra o refacción', slug: 'electricidad-para-obras-y-refacciones-mendoza' },
+    { value: 'tablero', label: 'Tablero eléctrico', slug: 'reparacion-tableros-electricos-mendoza' },
+    { value: 'instalacion', label: 'Instalación eléctrica', slug: 'instalaciones-electricas-domiciliarias-mendoza' },
+    { value: 'falla', label: 'Falla o reparación', slug: 'cortocircuitos-urgencias-electricas-mendoza' },
+    { value: 'orientacion', label: 'Necesito asesoramiento' },
+  ] as const satisfies readonly (ServiceGuideOption & { value: ServiceGuideNeed; slug?: string })[],
+  properties: [
+    { value: 'casa', label: 'Casa' },
+    { value: 'departamento', label: 'Departamento' },
+    { value: 'comercio', label: 'Local comercial' },
+    { value: 'oficina', label: 'Oficina' },
+    { value: 'obra', label: 'Obra en construcción' },
+    { value: 'otro', label: 'Otro' },
+  ],
+  scopes: {
+    obras: {
+      heading: '¿Qué alcance tiene la obra?',
+      options: [
+        { value: 'completa', label: 'Instalación completa' },
+        { value: 'ampliacion', label: 'Ampliación' },
+        { value: 'refaccion', label: 'Refacción' },
+        { value: 'sectores', label: 'Trabajo por sectores' },
+        { value: 'indefinido', label: 'Todavía no está definido' },
+      ],
+      uncertain: 'indefinido',
+      field: { label: 'Superficie aproximada (m²)', placeholder: 'Ej.: 120', limit: 40 },
     },
-    {
-      value: 'tablero',
-      label: 'Tablero eléctrico',
-      description: 'Térmicas que saltan o recalentamiento.',
+    tablero: {
+      heading: '¿Qué necesitás hacer en el tablero?',
+      options: [
+        { value: 'nuevo', label: 'Instalar uno nuevo' },
+        { value: 'ampliar', label: 'Ampliar el existente' },
+        { value: 'protecciones', label: 'Cambiar térmicas o disyuntores' },
+        { value: 'falla', label: 'Revisar una falla' },
+        { value: 'inseguro', label: 'No estoy seguro' },
+      ],
+      uncertain: 'inseguro',
+      field: { label: 'Cantidad aproximada de circuitos', placeholder: 'Ej.: 6', limit: 40 },
     },
-    {
-      value: 'instalacion',
-      label: 'Instalación eléctrica',
+    instalacion: {
+      heading: '¿Qué necesitás instalar?',
+      options: [
+        { value: 'iluminacion', label: 'Iluminación' },
+        { value: 'tomas', label: 'Tomacorrientes y llaves' },
+        { value: 'cableado', label: 'Cableado' },
+        { value: 'equipos', label: 'Circuitos para equipos' },
+        { value: 'renovacion', label: 'Renovación de instalación' },
+        { value: 'otro', label: 'Otro' },
+        { value: 'no-se', label: 'Todavía no sé' },
+      ],
+      uncertain: 'no-se',
+      field: { label: 'Cantidad de puntos o ambientes', placeholder: 'Ej.: 4 ambientes', limit: 80 },
     },
-    {
-      value: 'falla',
-      label: 'Falla o cortocircuito',
-      description: 'Cortes internos o protecciones que saltan.',
+    falla: {
+      heading: '¿Qué problema estás teniendo?',
+      options: [
+        { value: 'termicas', label: 'Saltan las térmicas' },
+        { value: 'cortes', label: 'Cortes de electricidad' },
+        { value: 'iluminacion', label: 'Problemas de iluminación' },
+        { value: 'enchufes', label: 'Enchufes que no funcionan' },
+        { value: 'recalentamiento', label: 'Olor a quemado o recalentamiento' },
+        { value: 'otro', label: 'Otro' },
+        { value: 'no-se', label: 'Todavía no sé' },
+      ],
+      uncertain: 'no-se',
+      field: {
+        label: '¿Desde cuándo ocurre y qué sectores afecta?',
+        messageLabel: 'Desde cuándo ocurre y qué sectores afecta',
+        placeholder: 'Ej.: Desde ayer, en la cocina', limit: 120,
+      },
     },
-    {
-      value: 'orientacion',
-      label: 'Todavía no sé',
+    orientacion: {
+      heading: '¿Sobre qué necesitás asesoramiento?',
+      options: [
+        { value: 'planificar', label: 'Planificar una instalación' },
+        { value: 'revisar', label: 'Revisar una instalación existente' },
+        { value: 'alcance', label: 'Definir el alcance de un trabajo' },
+        { value: 'otro', label: 'Otro' },
+        { value: 'no-se', label: 'Todavía no sé' },
+      ],
+      uncertain: 'no-se',
     },
-  ] satisfies ServiceGuideOption<ServiceGuideNeed>[],
+  } satisfies Record<ServiceGuideNeed, Scope> as Record<ServiceGuideNeed, Scope>,
+  stages: [
+    { value: 'planificacion', label: 'En planificación' },
+    { value: 'ejecucion', label: 'En ejecución' },
+    { value: 'terminacion', label: 'En terminación' },
+    { value: 'no-se', label: 'Todavía no sé' },
+  ],
   zones: [
     { value: 'capital', label: 'Ciudad de Mendoza' },
     { value: 'godoy-cruz', label: 'Godoy Cruz' },
@@ -64,65 +110,41 @@ export const serviceGuideContent = {
     { value: 'las-heras', label: 'Las Heras' },
     { value: 'lujan', label: 'Luján de Cuyo' },
     { value: 'chacras-de-coria', label: 'Chacras de Coria' },
-    { value: 'otra', label: 'Otra zona', description: 'Consultá si podemos ir.' },
-  ] satisfies ServiceGuideOption<ServiceGuideZone>[],
-  stages: [
-    {
-      value: 'por-comenzar',
-      label: 'Por empezar',
-    },
-    {
-      value: 'en-ejecucion',
-      label: 'En curso',
-    },
-    {
-      value: 'instalacion-existente',
-      label: 'Instalación existente',
-    },
-    {
-      value: 'urgencia',
-      label: 'Falla en curso',
-    },
-    {
-      value: 'asesoramiento',
-      label: 'Necesito orientación',
-    },
-  ] satisfies ServiceGuideOption<ServiceGuideStage>[],
-  recommendations: {
-    obras: {
-      slug: 'electricidad-para-obras-y-refacciones-mendoza',
-      title: 'Obras y refacciones',
-      summary:
-        'Instalaciones eléctricas para obras nuevas, ampliaciones y reformas.',
-      messageSubject: 'electricidad para una obra o refacción',
-    },
-    tablero: {
-      slug: 'reparacion-tableros-electricos-mendoza',
-      title: 'Tableros eléctricos',
-      summary:
-        'Revisión y reparación de tableros, térmicas y disyuntores.',
-      messageSubject: 'la revisión de un tablero eléctrico',
-    },
-    instalacion: {
-      slug: 'instalaciones-electricas-domiciliarias-mendoza',
-      title: 'Instalaciones eléctricas',
-      summary:
-        'Cableado, iluminación, tomas y circuitos para viviendas y comercios.',
-      messageSubject: 'una instalación eléctrica',
-    },
-    falla: {
-      slug: 'cortocircuitos-urgencias-electricas-mendoza',
-      title: 'Fallas eléctricas',
-      summary:
-        'Revisamos cortes internos, cortocircuitos y otras fallas. Consultá disponibilidad.',
-      messageSubject: 'una falla eléctrica',
-    },
-    orientacion: {
-      slug: 'electricidad-para-obras-y-refacciones-mendoza',
-      title: 'Orientación inicial',
-      summary:
-        'Contanos qué necesitás para definir qué trabajo corresponde.',
-      messageSubject: 'orientación para un trabajo eléctrico',
-    },
-  } satisfies Record<ServiceGuideNeed, ServiceGuideRecommendation>,
+    { value: 'otra', label: 'Otra zona' },
+  ] as const,
+  terms: [
+    { value: 'pronto', label: 'Lo antes posible' },
+    { value: 'semana', label: 'Esta semana' },
+    { value: 'proximas', label: 'Durante las próximas semanas' },
+    { value: 'coordinar', label: 'Fecha a coordinar' },
+    { value: 'averiguando', label: 'Solo estoy averiguando' },
+  ],
+  headings: [
+    '¿Qué trabajo necesitás hacer?',
+    '¿Dónde se realizará el trabajo?',
+    '',
+    '¿En qué zona es el trabajo?',
+    '¿Para cuándo necesitás el trabajo?',
+    'Tu consulta está lista',
+  ],
+  review: ['Trabajo', 'Inmueble', 'Alcance', 'Ubicación', 'Plazo'],
+  scopeHelp: 'Seleccioná las opciones que correspondan.',
+  details: {
+    label: 'Contanos un poco más',
+    placeholder: 'Describí brevemente el trabajo que necesitás…',
+    help: 'No hace falta que conozcas detalles técnicos.',
+    limit: 500,
+  },
+  locality: {
+    label: 'Barrio o localidad (opcional)',
+    otherLabel: '¿En qué localidad?',
+    placeholder: 'Ej.: Carrodilla',
+    otherHelp: 'Si todavía no lo sabés, podés dejarlo vacío.',
+    limit: 80,
+  },
+  safety: 'No manipules la instalación. Si hay humo, fuego o peligro inmediato, alejate y contactá a emergencias. No esperes una respuesta por WhatsApp.',
+  termHelp: 'Coordinamos la disponibilidad cuando recibimos tu consulta.',
+  resultNote: 'Podés agregar fotos o planos en WhatsApp.',
 } as const;
+
+export type ServiceGuideZone = typeof serviceGuideContent.zones[number]['value'];
