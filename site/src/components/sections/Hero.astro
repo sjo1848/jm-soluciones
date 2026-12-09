@@ -129,9 +129,18 @@ const alternatives = await Promise.all(photos.slice(1).map(async ({ image }) => 
     right: 16px;
     bottom: 16px;
     display: flex;
-    border-radius: .75rem;
-    background: rgba(16, 23, 34, .86);
+    isolation: isolate;
     color: white;
+  }
+
+  .hero-photo-controls::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    z-index: -1;
+    border-radius: .75rem;
+    background: rgb(16 23 34 / .72);
+    pointer-events: none;
   }
 
   .hero-photo-controls button:not([hidden]) {
@@ -148,10 +157,12 @@ const alternatives = await Promise.all(photos.slice(1).map(async ({ image }) => 
     height: 8px;
     border-radius: 1rem;
     background: currentColor;
+    opacity: .86;
   }
 
   .hero-photo-controls [aria-current="true"] span {
     width: 20px;
+    opacity: 1;
   }
 
   .hero-photo-controls svg {

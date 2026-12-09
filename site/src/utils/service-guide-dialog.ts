@@ -21,6 +21,8 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
   const direct = find<HTMLAnchorElement>('[data-budget-direct]');
   const submit = find<HTMLAnchorElement>('[data-guide-whatsapp]');
   const reset = find<HTMLButtonElement>('[data-budget-reset]');
+  const details = find<HTMLDetailsElement>('[data-budget-details]');
+  const initialHelp = find('[data-budget-initial-help]');
   const options = [...dialog.querySelectorAll<HTMLButtonElement>('[data-question]')];
   const fields = [...dialog.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-field]')];
   const branches = [...dialog.querySelectorAll<HTMLElement>('[data-scope-branch]')];
@@ -115,8 +117,10 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     return href;
   }
 
-  function show(index: number) {
+  function show(index: number, initial = false) {
     step = index;
+    initialHelp.hidden = !(initial && step === 1);
+    if (step === 2) details.open = Boolean(selection.stage || selection.additional?.trim() || selection.details?.trim());
     clearErrors();
     syncSelections();
     screens.forEach((panel, i) => {
@@ -230,7 +234,8 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     window.visualViewport?.addEventListener('resize', syncViewport);
     window.visualViewport?.addEventListener('scroll', syncViewport);
     syncViewport();
-    show(selection.need ? 1 : 0);
+    details.open = false;
+    show(selection.need ? 1 : 0, true);
     dialog.dispatchEvent(new Event('budget:open', { bubbles: true }));
     const token = session;
     dialog.dataset.motion = 'opening';
@@ -280,7 +285,10 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
       if (moving || closing || !screens[step].contains(option)) return;
       const { question, value } = option.dataset;
       if (!value) return;
-      if (question === 'need' && isServiceGuideNeed(value)) selection = changeGuideNeed(selection, value);
+      if (question === 'need' && isServiceGuideNeed(value) && value !== selection.need) {
+        selection = changeGuideNeed(selection, value);
+        details.open = false;
+      }
       if (question === 'property') selection.property = value;
       if (question === 'term') selection.term = value;
       if (question === 'scope' && isServiceGuideNeed(selection.need)) selection.scope = toggleGuideScope(selection.need, selection.scope, value);
@@ -329,8 +337,9 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
 
   dialog.addEventListener('keydown', (event) => {
     if (event.key !== 'Tab') return;
-    const focusable = [...dialog.querySelectorAll<HTMLElement>('button, a[href], input, textarea, select')]
-      .filter((node) => !node.matches(':disabled') && !node.closest('[inert]') && node.getClientRects().length > 0);
+    const focusable = [...dialog.querySelectorAll<HTMLElement>('button, a[href], input, textarea, select, summary')]
+      .filter((node) => !node.matches(':disabled') && !node.closest('[inert]') &&
+        !node.matches('details:not([open]) .budget-details-content *') && node.getClientRects().length > 0);
     const first = focusable[0];
     const last = focusable.at(-1);
     const target = document.activeElement;

@@ -11,10 +11,11 @@ const branches = [
 ];
 
 const simple = [
-  '¿Qué trabajo necesitás hacer?', '¿Dónde se realizará el trabajo?', '', '¿En qué zona es el trabajo?',
+  '¿Qué trabajo necesitás hacer?', '¿En qué tipo de inmueble?', '', '¿En qué zona es el trabajo?',
   '¿Para cuándo necesitás el trabajo?', 'Tu consulta está lista',
 ];
 const safety = 'No manipules la instalación. Si hay humo, fuego o peligro inmediato, alejate y contactá a emergencias. No esperes una respuesta por WhatsApp.';
+const introduction = 'Respondé unas preguntas y enviá tu consulta por WhatsApp.';
 const general = 'Hola, quisiera consultar por un trabajo eléctrico.';
 const cta = (page, origin) => page.locator(`a[data-budget-source="${origin}"]`);
 const button = (guide, name) => guide.getByRole('button', { name, exact: true });
@@ -83,13 +84,20 @@ async function complete(page, guide, branch, outputDir, device) {
   const choose = (name) => touch ? button(guide, name).tap() : button(guide, name).press('Enter');
   await cta(page, 'hero').click();
   await screen(guide, 0);
+  assert.equal(await guide.getByText(introduction, { exact: true }).filter({ visible: true }).count(), 1);
   await geometry(guide, page.viewportSize());
   await snap('step-1');
   await choose(branch.need);
   await screen(guide, 1);
+  assert.equal(await guide.getByText(introduction, { exact: true }).filter({ visible: true }).count(), 0);
   await snap('step-2');
   await choose('Casa');
   await screen(guide, 2, branch.scope);
+  assert.equal(await active(guide).getByText('Elegí una o más opciones.', { exact: true }).count(), 1);
+  const panel = guide.locator('[data-budget-details]');
+  const toggle = panel.locator('summary');
+  assert.equal(await toggle.innerText(), 'Agregar detalles (opcional)');
+  assert.equal(await panel.getAttribute('open'), null);
   await button(guide, 'Continuar').click();
   assert.equal(await guide.locator('#budget-scope-error').textContent(), 'Seleccioná al menos una opción.');
   assert.equal(await active(guide).locator('[aria-invalid=true]:focus').getAttribute('data-choice-group'), 'scope');
@@ -104,12 +112,19 @@ async function complete(page, guide, branch, outputDir, device) {
     assert.equal(await guide.locator('[data-budget-safety]').textContent(), '');
     await choose(branch.choice);
   }
+  await toggle.press('Tab');
+  assert.ok(await button(guide, 'Volver').evaluate((el) => el === document.activeElement));
+  await toggle.press('Enter');
+  assert.notEqual(await panel.getAttribute('open'), null);
+  assert.equal(await panel.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
+  await toggle.press('Tab');
+  assert.ok(await panel.evaluate((el) => el.querySelector('select:focus, input:focus, textarea:focus') !== null));
   if (branch.field) {
-    const field = guide.getByRole('textbox', { name: branch.field, exact: true });
+    const field = guide.getByRole('textbox', { name: `${branch.field} (opcional)`, exact: true });
     await field.fill(branch.input);
     await field.press('Enter');
   }
-  if (branch.id === 'obras') await guide.getByLabel('¿En qué etapa está la obra?').selectOption({ label: 'En ejecución' });
+  if (branch.id === 'obras') await guide.getByLabel('¿En qué etapa está la obra? (opcional)', { exact: true }).selectOption({ label: 'En ejecución' });
   const detail = guide.getByRole('textbox', { name: 'Contanos un poco más' });
   await detail.fill('💡'.repeat(510));
   assert.equal(await guide.locator('#budget-details-count').textContent(), '500/500');
@@ -126,9 +141,22 @@ async function complete(page, guide, branch, outputDir, device) {
     }));
     await page.setViewportSize(initial);
   }
+  await detail.scrollIntoViewIfNeeded();
+  await snap('step-3-details');
+  await toggle.press('Space');
+  assert.equal(await panel.getAttribute('open'), null);
+  assert.equal(await detail.isVisible(), false);
+  if (branch.id === 'falla') assert.equal(await guide.locator('[data-budget-safety]').isVisible(), true);
   assert.equal(await guide.locator('[data-budget-counter]').innerText(), 'Paso 3 de 5');
   await guide.locator('#budget-heading-2').scrollIntoViewIfNeeded();
   await snap('step-3');
+  await button(guide, 'Continuar').click();
+  await screen(guide, 3);
+  await button(guide, 'Volver').click();
+  await screen(guide, 2, branch.scope);
+  assert.notEqual(await panel.getAttribute('open'), null);
+  assert.equal(await detail.inputValue(), detailText);
+  await toggle.press('Space');
   await button(guide, 'Continuar').click();
   await screen(guide, 3);
   await button(guide, 'Continuar').click();
@@ -171,6 +199,8 @@ async function editFlow(page, guide) {
   await screen(guide, 5);
   await button(guide, 'Editar alcance').click();
   await screen(guide, 2, branches[0].scope);
+  assert.notEqual(await guide.locator('[data-budget-details]').getAttribute('open'), null);
+  assert.equal(await guide.getByRole('textbox', { name: 'Superficie aproximada (m²) (opcional)' }).inputValue(), '120');
   await button(guide, 'Refacción').click();
   await button(guide, 'Continuar').click();
   await screen(guide, 5);
@@ -191,7 +221,8 @@ async function editFlow(page, guide) {
   await button(guide, 'Falla o reparación').click();
   await screen(guide, 2, branches[3].scope);
   assert.equal(await active(guide).locator('[aria-pressed=true]').count(), 0);
-  assert.equal(await guide.getByRole('textbox', { name: 'Contanos un poco más' }).inputValue(), '');
+  assert.equal(await guide.locator('[data-budget-details]').getAttribute('open'), null);
+  assert.equal(await guide.locator('#budget-details').inputValue(), '');
   await button(guide, 'Cortes de electricidad').click();
   await button(guide, 'Continuar').click();
   await screen(guide, 5);
@@ -232,6 +263,7 @@ async function contexts(page, guide, baseUrl, width) {
   const verify = async (link, origin, step, message) => {
     await link.click();
     await screen(guide, step);
+    assert.equal(await guide.getByText(introduction, { exact: true }).filter({ visible: true }).count(), 1);
     assert.equal(text(await direct(guide).getAttribute('href')), `${message}\n\nOrigen web: ${origin}`);
   };
   await page.goto(baseUrl);
@@ -495,7 +527,7 @@ export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
     await page.goto(baseUrl);
     const guide = dialogFor(page);
     const device = width === 390 ? 'mobile' : width === 1440 ? 'desktop' : null;
-    for (const branch of device ? branches : [branches[0]]) {
+    for (const branch of branches) {
       const expected = await complete(page, guide, branch, outputDir, device);
       assert.equal(await guide.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
       if (width === 390 && branch.id === 'obras') {

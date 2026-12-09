@@ -132,6 +132,10 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - El candidato desde producción incorpora cuatro fotos en la portada, cinco pasos de presupuesto con revisión editable y el título de cierre «¿Qué trabajo necesitás hacer?».
 - El acceso directo y la atribución conservan el contrato vigente. Las respuestas del asistente se mantienen en memoria hasta cerrar la sesión.
 
+### 2026-12-09 — Última iteración UX del PR #21
+
+- El candidato concentra la protección del fondo sobre el texto del hero y agrupa los datos opcionales del alcance en un desplegable. El mensaje y los controles de navegación conservan el comportamiento aprobado.
+
 ## Pendientes priorizados
 
 1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.

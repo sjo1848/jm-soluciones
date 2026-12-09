@@ -47,6 +47,8 @@ const needIcons: Record<ServiceGuideNeed, string> = {
       {simple.map(({ step, key, options }) => (
         <section class="budget-screen" data-budget-screen={step} hidden>
           <h3 id={`budget-heading-${step}`} class="budget-heading" tabindex="-1" aria-describedby="budget-progress-count" data-budget-heading>{content.headings[step]}</h3>
+          {step === 0 && <p class="budget-help">{content.introHelp}</p>}
+          {step === 1 && <p class="budget-help" data-budget-initial-help hidden>{content.introHelp}</p>}
           {step === 4 && <p class="budget-help">{content.termHelp}</p>}
           {step === 3 && <p id="budget-zone-error" class="budget-error" aria-live="polite"></p>}
           <div class="budget-options" role="group" aria-labelledby={`budget-heading-${step}`} tabindex="-1" data-choice-group={key}
@@ -70,7 +72,7 @@ const needIcons: Record<ServiceGuideNeed, string> = {
         <p class="budget-help" id="budget-scope-help">{content.scopeHelp}</p>
         <p id="budget-scope-error" class="budget-error" aria-live="polite"></p>
         {content.needs.map(({ value }) => {
-          const { options, field } = content.scopes[value];
+          const { options } = content.scopes[value];
           return <div data-scope-branch={value} hidden>
             <div class="budget-options" role="group" tabindex="-1" data-choice-group="scope" aria-labelledby="budget-heading-2"
               aria-describedby="budget-scope-help budget-scope-error">
@@ -80,28 +82,38 @@ const needIcons: Record<ServiceGuideNeed, string> = {
                   <p class="budget-safety" data-budget-safety aria-live="polite" aria-atomic="true"></p>}
               </>)}
             </div>
-            {value === 'obras' && <div class="budget-field">
-              <label for="budget-stage">¿En qué etapa está la obra?</label>
-              <select id="budget-stage" data-field="stage">
-                <option value=""></option>
-                {content.stages.map((option) => <option value={option.value}>{option.label}</option>)}
-              </select>
-            </div>}
-            {field && <label class="budget-field">
-              {field.label}
-              <input type="text" data-field="additional" data-limit={field.limit} placeholder={field.placeholder} />
-            </label>}
           </div>;
         })}
-        <label class="budget-field" for="budget-details">
-          {content.details.label}
-          <textarea id="budget-details" rows="3" data-field="details" data-limit={content.details.limit}
-            placeholder={content.details.placeholder} aria-describedby="budget-details-help budget-details-count"></textarea>
-        </label>
-        <div class="budget-field-help">
-          <p id="budget-details-help">{content.details.help}</p>
-          <span id="budget-details-count">0/{content.details.limit}</span>
-        </div>
+        <details class="budget-details" data-budget-details>
+          <summary>{content.optionalDetails}</summary>
+          <div class="budget-details-content">
+            {content.needs.map(({ value }) => {
+              const { field } = content.scopes[value];
+              return field && <div data-scope-branch={value} hidden>
+                {value === 'obras' && <div class="budget-field">
+                  <label for="budget-stage">¿En qué etapa está la obra? (opcional)</label>
+                  <select id="budget-stage" data-field="stage">
+                    <option value=""></option>
+                    {content.stages.map((option) => <option value={option.value}>{option.label}</option>)}
+                  </select>
+                </div>}
+                <label class="budget-field">
+                  {field.label} (opcional)
+                  <input type="text" data-field="additional" data-limit={field.limit} placeholder={field.placeholder} />
+                </label>
+              </div>;
+            })}
+            <label class="budget-field" for="budget-details">
+              {content.details.label} (opcional)
+              <textarea id="budget-details" rows="3" data-field="details" data-limit={content.details.limit}
+                placeholder={content.details.placeholder} aria-describedby="budget-details-help budget-details-count"></textarea>
+            </label>
+            <div class="budget-field-help">
+              <p id="budget-details-help">{content.details.help}</p>
+              <span id="budget-details-count">0/{content.details.limit}</span>
+            </div>
+          </div>
+        </details>
       </section>
 
       <section class="budget-screen" data-budget-screen="5" data-guide-result hidden>

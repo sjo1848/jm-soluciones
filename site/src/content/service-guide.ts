@@ -121,14 +121,16 @@ export const serviceGuideContent = {
   ],
   headings: [
     '¿Qué trabajo necesitás hacer?',
-    '¿Dónde se realizará el trabajo?',
+    '¿En qué tipo de inmueble?',
     '',
     '¿En qué zona es el trabajo?',
     '¿Para cuándo necesitás el trabajo?',
     'Tu consulta está lista',
   ],
   review: ['Trabajo', 'Inmueble', 'Alcance', 'Ubicación', 'Plazo'],
-  scopeHelp: 'Seleccioná las opciones que correspondan.',
+  introHelp: 'Respondé unas preguntas y enviá tu consulta por WhatsApp.',
+  scopeHelp: 'Elegí una o más opciones.',
+  optionalDetails: 'Agregar detalles (opcional)',
   details: {
     label: 'Contanos un poco más',
     placeholder: 'Describí brevemente el trabajo que necesitás…',
