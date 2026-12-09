@@ -294,7 +294,7 @@ async function motionAndVideo(browser, baseUrl, outputDir, viewport) {
       window.__guideMotion = [];
       const original = Element.prototype.animate;
       Element.prototype.animate = function (frames, settings) {
-        if (this.matches?.('.budget-dialog, .budget-screen, [data-hero-layer]')) {
+        if (this.matches?.('.budget-dialog, .budget-screen, [data-hero-layer]') && !settings.pseudoElement) {
           window.__guideMotion.push({ target: this.matches('[data-hero-layer]') ? 'hero'
             : this.matches('.budget-dialog') ? 'dialog' : this.dataset.budgetScreen,
           frames, duration: settings.duration, easing: settings.easing });

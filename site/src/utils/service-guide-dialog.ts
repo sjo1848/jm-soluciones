@@ -43,10 +43,10 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     if (node.textContent !== text) node.textContent = text;
   };
 
-  function animate(node: HTMLElement, frames: Keyframe[], duration: number, easing: string) {
+  function animate(node: HTMLElement, frames: Keyframe[], duration: number, easing: string, pseudoElement?: string) {
     if (reduce.matches) return undefined;
     try {
-      const motion = node.animate(frames, { duration, easing, fill: 'both' });
+      const motion = node.animate(frames, { duration, easing, fill: 'both', pseudoElement });
       animations.add(motion);
       return motion;
     } catch {
@@ -251,12 +251,13 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     const backdropOpacity = getComputedStyle(dialog, '::backdrop').opacity;
     session += 1;
     cancelAnimations();
-    dialog.style.setProperty('--budget-backdrop-close-from', backdropOpacity);
     dialog.dataset.motion = 'closing';
     const motion = animate(dialog, [currentFrame, openingFrames()[0]], 200, leave);
+    const backdrop = motion && animate(dialog, [{ opacity: Number(backdropOpacity) }, { opacity: 0 }], 200, leave, '::backdrop');
     if (motion) await motion.finished.catch(() => {});
     dialog.close();
     stop(motion);
+    stop(backdrop);
   }
 
   document.querySelectorAll<HTMLAnchorElement>('a[data-budget-source]').forEach((link) => {
@@ -348,7 +349,6 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     session += 1;
     cancelAnimations();
     delete dialog.dataset.motion;
-    dialog.style.removeProperty('--budget-backdrop-close-from');
     window.visualViewport?.removeEventListener('resize', syncViewport);
     window.visualViewport?.removeEventListener('scroll', syncViewport);
     dialog.style.removeProperty('--budget-viewport-height');
