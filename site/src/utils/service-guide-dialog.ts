@@ -20,6 +20,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
   const next = find<HTMLButtonElement>('[data-budget-continue]');
   const direct = find<HTMLAnchorElement>('[data-budget-direct]');
   const submit = find<HTMLAnchorElement>('[data-guide-whatsapp]');
+  const reset = find<HTMLButtonElement>('[data-budget-reset]');
   const options = [...dialog.querySelectorAll<HTMLButtonElement>('[data-question]')];
   const fields = [...dialog.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-field]')];
   const branches = [...dialog.querySelectorAll<HTMLElement>('[data-scope-branch]')];
@@ -129,6 +130,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     back.hidden = step === 0;
     direct.hidden = step === review;
     next.hidden = step !== 2 && step !== 3;
+    reset.hidden = submit.hidden = step !== review;
     if (step !== review) submit.removeAttribute('href');
     scrollArea.scrollTop = 0;
     heading(step).focus({ preventScroll: true });
@@ -304,7 +306,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     editing = true;
     void move(Number(button.dataset.budgetEdit), false);
   }));
-  find('[data-budget-reset]').addEventListener('click', () => {
+  reset.addEventListener('click', () => {
     if (moving || closing) return;
     selection = { scope: [] };
     editing = false;

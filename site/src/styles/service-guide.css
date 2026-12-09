@@ -400,7 +400,12 @@ html.budget-open {
   to { opacity: 1; }
 }
 
-@media (max-width: 379px) {
+.budget-reset {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 460px) {
+  .budget-send,
   .budget-continue {
     flex-basis: 100%;
   }

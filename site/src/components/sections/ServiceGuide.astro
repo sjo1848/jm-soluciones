@@ -117,8 +117,6 @@ const needIcons: Record<ServiceGuideNeed, string> = {
           ))}
         </dl>
         <p class="budget-result-note">{content.resultNote}</p>
-        <a class="budget-submit electric-cta" data-guide-whatsapp target="_blank" rel="noreferrer">Enviar consulta por WhatsApp</a>
-        <button type="button" class="budget-link" data-budget-reset>Volver a empezar</button>
       </section>
     </div>
 
@@ -126,6 +124,8 @@ const needIcons: Record<ServiceGuideNeed, string> = {
       <button type="button" class="budget-link" data-budget-back hidden>Volver</button>
       <a class="budget-link budget-direct" data-budget-direct target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
       <button type="button" class="budget-submit budget-continue electric-cta" data-budget-continue hidden>Continuar</button>
+      <button type="button" class="budget-link budget-reset" data-budget-reset hidden>Volver a empezar</button>
+      <a class="budget-submit budget-send electric-cta" data-guide-whatsapp target="_blank" rel="noreferrer" hidden>Enviar consulta por WhatsApp</a>
     </footer>
   </div>
 </dialog>
