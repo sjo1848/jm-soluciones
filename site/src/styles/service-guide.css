@@ -392,12 +392,17 @@ html.budget-open {
 }
 
 .budget-dialog[data-motion="closing"]::backdrop {
-  animation: budget-backdrop-in 200ms cubic-bezier(.4,0,.2,1) reverse both;
+  animation: budget-backdrop-out 200ms cubic-bezier(.4,0,.2,1) both;
 }
 
 @keyframes budget-backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes budget-backdrop-out {
+  from { opacity: var(--budget-backdrop-close-from, 1); }
+  to { opacity: 0; }
 }
 
 .budget-reset {

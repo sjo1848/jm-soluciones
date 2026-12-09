@@ -97,7 +97,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
   function renderReview() {
     const summary = summarizeGuide(selection);
     const href = buildServiceGuideWhatsAppUrl(dialog.dataset.phone ?? '', selection, source);
-    if (!summary || !href) return false;
+    if (!summary || !href) return undefined;
     const { work, property, scope, stage, additional, details, location, term } = summary;
     const groups = [
       [work], [property],
@@ -112,8 +112,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
         return span;
       }));
     });
-    submit.href = href;
-    return true;
+    return href;
   }
 
   function show(index: number) {
@@ -137,8 +136,11 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
   }
 
   async function move(index: number, forward: boolean) {
-    if (moving || closing || !dialog.open || (index === review && !renderReview())) return;
+    if (moving || closing || !dialog.open) return;
+    const href = index === review ? renderReview() : undefined;
+    if (index === review && !href) return;
     moving = true;
+    submit.removeAttribute('href');
     const token = session;
     const direction = forward ? 1 : -1;
     const outgoing = screens[step];
@@ -164,6 +166,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     if (token !== session) return;
     stop(arrival);
     moving = false;
+    if (href) submit.href = href;
   }
 
   function finishStep() {
@@ -242,10 +245,15 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
   async function close() {
     if (closing || !dialog.open) return;
     closing = true;
+    submit.removeAttribute('href');
+    const style = getComputedStyle(dialog);
+    const currentFrame = { transform: style.transform, opacity: Number(style.opacity) };
+    const backdropOpacity = getComputedStyle(dialog, '::backdrop').opacity;
     session += 1;
     cancelAnimations();
+    dialog.style.setProperty('--budget-backdrop-close-from', backdropOpacity);
     dialog.dataset.motion = 'closing';
-    const motion = animate(dialog, openingFrames().reverse(), 200, leave);
+    const motion = animate(dialog, [currentFrame, openingFrames()[0]], 200, leave);
     if (motion) await motion.finished.catch(() => {});
     dialog.close();
     stop(motion);
@@ -340,6 +348,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     session += 1;
     cancelAnimations();
     delete dialog.dataset.motion;
+    dialog.style.removeProperty('--budget-backdrop-close-from');
     window.visualViewport?.removeEventListener('resize', syncViewport);
     window.visualViewport?.removeEventListener('scroll', syncViewport);
     dialog.style.removeProperty('--budget-viewport-height');

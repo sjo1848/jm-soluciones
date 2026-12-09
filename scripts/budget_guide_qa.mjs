@@ -40,8 +40,8 @@ async function screen(guide, step, scopeTitle, { ready = true } = {}) {
   assert.equal(await button(guide, 'Volver').isVisible(), step > 0);
   assert.equal(await direct(guide).isVisible(), step < 5);
   assert.equal(await button(guide, 'Continuar').isVisible(), step === 2 || step === 3);
-  assert.equal(await send(guide).isVisible(), step === 5);
   if (ready) await waitStable(guide);
+  assert.equal(await send(guide).isVisible(), ready && step === 5);
 }
 
 async function geometry(guide, viewport) {
@@ -345,7 +345,7 @@ async function motionAndVideo(browser, baseUrl, outputDir, viewport) {
     expectMotion('1', 100, leave, 'translateX(0)', 'translateX(18px)');
     expectMotion('0', 160, enter, 'translateX(-18px)', 'translate(0)');
     expectMotion('5', 300, enter, 'translateY(10px)', 'translate(0)');
-    expectMotion('dialog', 200, leave, to, from);
+    expectMotion('dialog', 200, leave, 'none', from);
     await cta(page, 'hero').click();
     await screen(guide, 0);
     await button(guide, 'Obra o refacción').evaluate((el) => el.click());
@@ -363,6 +363,121 @@ async function motionAndVideo(browser, baseUrl, outputDir, viewport) {
     await context.close();
     if (video) await video.saveAs(`${outputDir}/transiciones-${device}.webm`);
   }
+}
+
+export async function verifyBudgetTransitionEdges(browser, baseUrl, outputDir) {
+  const recording = process.env.RECORD_EDGE_TRANSITIONS === '1';
+  const problems = [];
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const context = await browser.newContext({
+      viewport, reducedMotion: 'no-preference',
+      ...(recording ? { recordVideo: { dir: outputDir, size: viewport } } : {}),
+    });
+    const requests = [];
+    await context.route('https://wa.me/**', (route) => {
+      requests.push(route.request().url());
+      return route.fulfill({ body: 'WhatsApp simulado' });
+    });
+    const page = await context.newPage();
+    const guide = dialogFor(page);
+    const hero = cta(page, 'hero');
+    const link = guide.locator('[data-guide-whatsapp]');
+    try {
+      await page.goto(baseUrl);
+      async function openReview() {
+        await hero.click();
+        for (const [label, step, title] of [
+          ['Obra o refacción', 1], ['Casa', 2, branches[0].scope],
+          ['Continuar', 3], ['Continuar', 4], ['Esta semana', 5],
+        ]) {
+          if (step === 3) await button(guide, 'Ampliación').click();
+          if (step === 4) await button(guide, 'Godoy Cruz').click();
+          await button(guide, label).click();
+          await screen(guide, step, title);
+        }
+      }
+
+      for (const [control, input] of [
+        ['Editar alcance', 'puntero'], ['Volver a empezar', 'teclado'], ['Cerrar solicitud de presupuesto', 'puntero'],
+      ]) {
+        await openReview();
+        const before = requests.length;
+        const hit = await link.boundingBox();
+        await button(guide, control).evaluate((element) => {
+          const root = element.closest('dialog');
+          element.click();
+          for (const animation of root.getAnimations({ subtree: true })) animation.pause();
+          root.querySelector('[data-guide-whatsapp]').focus();
+        });
+        if (input === 'teclado') await page.keyboard.press('Enter');
+        else await page.mouse.click(hit.x + hit.width / 2, hit.y + hit.height / 2);
+        const liveHref = await link.getAttribute('href');
+        await guide.evaluate((root) => root.getAnimations({ subtree: true }).forEach((animation) => animation.play()));
+        if (control !== 'Cerrar solicitud de presupuesto') {
+          await waitStable(guide);
+          await page.keyboard.press('Escape');
+        }
+        await guide.waitFor({ state: 'hidden' });
+        const opened = requests.length - before;
+        console.log(`Salida de revisión ${viewport.width} ${control} (${input}): href=${Boolean(liveHref)}, solicitudes WhatsApp=${opened}`);
+        if (liveHref || opened) problems.push(`${viewport.width}: envío activo al usar ${control} (${input})`);
+      }
+
+      await openReview();
+      const before = requests.length;
+      const [popup] = await Promise.all([page.waitForEvent('popup'), send(guide).press('Enter')]);
+      assert.equal(await popup.locator('body').innerText(), 'WhatsApp simulado');
+      assert.equal(requests.length, before + 1);
+      await popup.close();
+      await page.keyboard.press('Escape');
+      await guide.waitFor({ state: 'hidden' });
+
+      const states = await hero.evaluate((element) => {
+        const dialog = document.querySelector('[data-service-guide]');
+        const state = () => {
+          const style = getComputedStyle(dialog);
+          return { transform: style.transform, opacity: Number(style.opacity),
+            backdrop: Number(getComputedStyle(dialog, '::backdrop').opacity) };
+        };
+        element.click();
+        const opening = dialog.getAnimations({ subtree: true });
+        for (const animation of opening) {
+          animation.pause();
+          animation.currentTime = 40;
+        }
+        const before = state();
+        dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+        const closing = dialog.getAnimations({ subtree: true });
+        for (const animation of closing) {
+          animation.pause();
+          animation.currentTime = 0;
+        }
+        const after = state();
+        const duration = closing.find((animation) => animation.effect.target === dialog &&
+          !animation.effect.pseudoElement)?.effect.getTiming().duration;
+        return { before, after, duration };
+      });
+      console.log(`Cierre durante apertura ${viewport.width}: ${JSON.stringify(states)}`);
+      if (states.before.transform !== states.after.transform ||
+        Math.abs(states.before.opacity - states.after.opacity) > .002 ||
+        Math.abs(states.before.backdrop - states.after.backdrop) > .002 ||
+        states.duration !== 200) problems.push(`${viewport.width}: discontinuidad durante el cierre`);
+      await guide.evaluate(async (root, slow) => {
+        if (slow) await new Promise((resolve) => setTimeout(resolve, 400));
+        for (const animation of root.getAnimations({ subtree: true })) {
+          if (slow) animation.playbackRate = .25;
+          animation.play();
+        }
+      }, recording);
+      await guide.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => document.activeElement === document.querySelector('a[data-budget-source=hero]'));
+    } finally {
+      const video = page.video();
+      await context.close();
+      if (video) await video.saveAs(`${outputDir}/cierre-${viewport.width}.webm`);
+    }
+  }
+  assert.deepEqual(problems, []);
 }
 
 export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
@@ -406,6 +521,8 @@ export async function verifyBudgetGuide(browser, baseUrl, outputDir) {
     await motionAndVideo(browser, baseUrl, outputDir, viewport);
     console.log(`OK transiciones y cierre ${viewport.width}×${viewport.height}`);
   }
+
+  await verifyBudgetTransitionEdges(browser, baseUrl, outputDir);
 
   const fallback = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await fallback.newPage();
