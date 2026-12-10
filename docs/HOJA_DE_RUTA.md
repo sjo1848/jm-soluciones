@@ -148,6 +148,12 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - Las plantillas públicas están vacías. Los ejemplos son sintéticos y el generador los rechaza. La migración conserva únicamente hechos verificables.
 - Piloto de 30 días con oferta publicada y metas comerciales. La activación efectiva depende de los canales autorizados y de la verificación del Perfil de Empresa.
 
+### 2026-12-10 — Revisión previa a la publicación conjunta
+
+- Se verificaron en lectura GitHub, el despliegue de Production, la URL canónica configurada y Node 24.23.0.
+- El [procedimiento conjunto](deploy/publicacion-conjunta-21-23.md) fija una única actualización de `main`, validación de 11 canónicas y rollback al despliegue activo inmediatamente anterior.
+- La [revisión de dependencias](deploy/revision-dependencias-21-23.md) documenta los avisos de la cadena de compilación y el riesgo residual.
+
 ## Pendientes priorizados
 
 1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.

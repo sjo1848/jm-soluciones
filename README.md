@@ -16,9 +16,9 @@ El producto se encuentra técnicamente preparado para una validación final de r
 
 El sitio está publicado en [Cloudflare Pages](https://jm-soluciones.pages.dev/). Cloudflare construye la rama `main` desde `site` con `npm run build` y publica `dist`.
 
-La comprobación del 7 de diciembre confirmó HTTPS y WhatsApp. El canonical y el sitemap de la versión publicada apuntan a `localhost`. La variable no estaba definida en el entorno Production. El próximo build debe recibir `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` y pasar la validación de lanzamiento. El PR #9 sigue pendiente de integración.
+La verificación del 10 de diciembre confirmó que Production sirve el despliegue de `main`, con la URL canónica configurada y el sitemap público con 12 destinos. El candidato conjunto de los PR #21 y #23 conserva el sitio en borrador y prepara 11 canónicas y la redirección Capital → Ciudad.
 
-[Procedimiento de lanzamiento y rollback](docs/deploy/lanzamiento-comercial.md)
+[Procedimiento de publicación conjunta y rollback](docs/deploy/publicacion-conjunta-21-23.md)
 
 ## Stack
 
