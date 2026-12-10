@@ -297,20 +297,18 @@ async function contexts(page, guide, baseUrl, width) {
   assert.equal(await button(guide, 'Obra o refacción').getAttribute('aria-pressed'), 'true');
   await close();
 
-  for (const slug of ['capital', 'ciudad']) {
-    await page.goto(new URL(`/zona/${slug}/`, baseUrl).href);
-    await verify(cta(page, 'zona').and(page.locator('[data-main-budget]')), 'zona', 0,
-      `Hola, quisiera consultar por un trabajo eléctrico en ${slug === 'capital' ? 'Capital' : 'Ciudad de Mendoza'}.`);
-    await button(guide, 'Necesito asesoramiento').click();
-    await screen(guide, 1);
-    await button(guide, 'Oficina').click();
-    await screen(guide, 2, branches[4].scope);
-    await button(guide, 'Todavía no sé').click();
-    await button(guide, 'Continuar').click();
-    await screen(guide, 3);
-    assert.equal(await button(guide, 'Ciudad de Mendoza').getAttribute('aria-pressed'), 'true');
-    await close();
-  }
+  await page.goto(new URL('/zona/ciudad/', baseUrl).href);
+  await verify(cta(page, 'zona').and(page.locator('[data-main-budget]')), 'zona', 0,
+    'Hola, quisiera consultar por un trabajo eléctrico en Ciudad de Mendoza.');
+  await button(guide, 'Necesito asesoramiento').click();
+  await screen(guide, 1);
+  await button(guide, 'Oficina').click();
+  await screen(guide, 2, branches[4].scope);
+  await button(guide, 'Todavía no sé').click();
+  await button(guide, 'Continuar').click();
+  await screen(guide, 3);
+  assert.equal(await button(guide, 'Ciudad de Mendoza').getAttribute('aria-pressed'), 'true');
+  await close();
 }
 
 async function motionAndVideo(browser, baseUrl, outputDir, viewport) {

@@ -4,6 +4,7 @@ export interface ServiceDetail {
   heading: string;
   seoTitle: string;
   seoDescription: string;
+  cardDescription: string;
   description: string;
   detailDescription?: string;
   whatsappMessage: string;

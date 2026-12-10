@@ -12,6 +12,7 @@ const service: ServiceDetail = {
   heading: 'Instalaciones eléctricas en Mendoza',
   seoTitle: 'Instalaciones Electricas para Obras y Refacciones en Mendoza',
   seoDescription: 'Descripcion SEO del servicio.',
+  cardDescription: 'Descripcion de la tarjeta.',
   description: 'Descripcion comercial del servicio.',
   whatsappMessage: 'Hola, quiero presupuesto de obra.',
   features: ['Montaje de tableros', 'Tendido de lineas'],
