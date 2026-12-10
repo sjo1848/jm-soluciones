@@ -142,6 +142,12 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - El grafo usa una identidad Electrician común, mantiene las seis zonas y verifica referencias en las once canónicas. La validación HTTP requiere soporte para `_redirects`.
 - Producción seguía sirviendo las doce rutas del inventario previo. La preferencia de Google y los datos de tráfico de Capital requieren Search Console antes de una publicación autorizada.
 
+### 2026-12-10 — Medición y preparación orgánica ARS 0 (issue #7)
+
+- Registro privado con consultas, presupuestos, aceptaciones y cobros por separado. El informe distingue canal de adquisición, CTA y recorrido.
+- Las plantillas públicas están vacías. Los ejemplos son sintéticos y el generador los rechaza. La migración conserva únicamente hechos verificables.
+- Piloto de 30 días con oferta publicada y metas comerciales. La activación efectiva depende de los canales autorizados y de la verificación del Perfil de Empresa.
+
 ## Pendientes priorizados
 
 1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.

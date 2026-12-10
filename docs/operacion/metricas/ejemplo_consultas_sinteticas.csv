@@ -1,0 +1,3 @@
+id,fecha_consulta,canal,origen_cta,recorrido,zona,servicio,tipo_cliente,calificada,fecha_presupuesto,fecha_aceptacion,importe_acordado_ars,fecha_cobro,importe_cobrado_ars
+3bb41188-6509-4d40-95be-d84f2c0dd028,2026-12-01,referido,hero,orientador,"Luján de Cuyo, área rural",Tableros eléctricos,residencial,si,2026-12-02,2026-12-03,85000.00,,
+cc8b0f74-aef5-4d32-8853-ee96f9d529c3,2026-12-02,desconocido,final,desconocido,Godoy Cruz,Fallas eléctricas,comercial,no,,,,,
