@@ -136,6 +136,12 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 
 - El candidato concentra la protección del fondo sobre el texto del hero y agrupa los datos opcionales del alcance en un desplegable. El mensaje y los controles de navegación conservan el comportamiento aprobado.
 
+### 2026-12-10 — SEO de fichas y consolidación de Capital (issue #22)
+
+- El candidato separado parte del PR #21 y conserva su interfaz. Actualiza metadatos y los párrafos aprobados de las fichas, retira el enlace al alias y propone HTTP 301 de Capital a Ciudad.
+- El grafo usa una identidad Electrician común, mantiene las seis zonas y verifica referencias en las once canónicas. La validación HTTP requiere soporte para `_redirects`.
+- Producción seguía sirviendo las doce rutas del inventario previo. La preferencia de Google y los datos de tráfico de Capital requieren Search Console antes de una publicación autorizada.
+
 ## Pendientes priorizados
 
 1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.

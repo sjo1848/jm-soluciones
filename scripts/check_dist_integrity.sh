@@ -81,7 +81,7 @@ if [[ -f "$INDEX_FILE" ]]; then
   assert_contains "meta_description" "<meta name=\"description\"" "$INDEX_FILE"
   assert_contains "meta_robots" "<meta name=\"robots\"" "$INDEX_FILE"
   assert_contains "canonical" "<link rel=\"canonical\"" "$INDEX_FILE"
-  assert_contains "schema_localbusiness" "\"@type\":\"LocalBusiness\"" "$INDEX_FILE"
+  assert_contains "schema_negocio" '"@type":"\(Electrician\|LocalBusiness\)"' "$INDEX_FILE"
   assert_contains "schema_offercatalog" "\"@type\":\"OfferCatalog\"" "$INDEX_FILE"
 fi
 

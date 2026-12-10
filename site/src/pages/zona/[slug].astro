@@ -31,11 +31,7 @@ const schema = buildLocalZonePageSchema(landingContent, zone, new URL(canonical)
 
 const zoneTitle = `Electricista en ${zone.name} | JM Soluciones Eléctricas`;
 const zoneDescription = `${zone.description} Presupuesto por WhatsApp.`;
-const isMendozaCity = zone.slug === 'capital' || zone.slug === 'ciudad';
-const otherZones = coverageZones.filter((item) => item.slug !== (isMendozaCity ? 'ciudad' : zone.slug));
-const cityAlias = isMendozaCity
-  ? landingContent.localZones.find((item) => item.slug === (zone.slug === 'capital' ? 'ciudad' : 'capital'))
-  : undefined;
+const otherZones = coverageZones.filter((item) => item.slug !== zone.slug);
 ---
 
 <BaseLayout
@@ -93,11 +89,6 @@ const cityAlias = isMendozaCity
             <li><a href={`/zona/${item.slug}/`} class="underline underline-offset-4">{item.name}</a></li>
           ))}
         </ul>
-        {cityAlias && (
-          <p class="mt-3 text-xs text-[var(--color-text-muted)]">
-            <a href={`/zona/${cityAlias.slug}/`} class="underline underline-offset-4">{cityAlias.name}</a>
-          </p>
-        )}
       </div>
     </div>
   </section>

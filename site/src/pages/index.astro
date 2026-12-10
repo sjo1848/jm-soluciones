@@ -25,10 +25,6 @@ const heroImages = heroPhotos.map(({ file, label }) => {
   return { image: galleryImages[path].default, label };
 });
 
-const whatsappBaseUrl = buildWhatsAppUrl(
-  landingContent.contact.whatsapp,
-  landingContent.cta.whatsappMessage,
-);
 const whatsappHeroUrl = buildWhatsAppUrl(
   landingContent.contact.whatsapp,
   landingContent.cta.whatsappMessage,
@@ -48,7 +44,7 @@ const whatsappFloatingUrl = buildWhatsAppUrl(
 // const instagramUrl = import.meta.env.PUBLIC_INSTAGRAM_URL ?? '';
 const siteUrl = import.meta.env.PUBLIC_SITE_URL;
 const canonical = siteUrl ? new URL('/', siteUrl).toString() : Astro.url.toString();
-const schema = buildLandingPageSchema(landingContent, new URL(canonical), whatsappBaseUrl);
+const schema = buildLandingPageSchema(landingContent, new URL(canonical));
 ---
 
 <BaseLayout

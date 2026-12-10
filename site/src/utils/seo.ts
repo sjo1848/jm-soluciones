@@ -1,86 +1,85 @@
 import type { LandingContent, LocalZone, ServiceDetail } from '../content/types';
 
-function buildServiceOffers(content: LandingContent, pageUrl: URL) {
+function buildServiceOffers(content: LandingContent, homeUrl: URL) {
   return content.servicesDetails.map((service) => ({
     '@type': 'Offer',
     itemOffered: {
       '@type': 'Service',
       name: service.title,
-      url: new URL(`/servicios/${service.slug}/`, pageUrl).toString(),
+      url: new URL(`/servicios/${service.slug}/`, homeUrl).href,
       serviceType: service.features.join(', '),
     },
   }));
 }
 
-export function buildLocalBusinessSchema(
-  content: LandingContent,
-  pageUrl: URL,
-  whatsappUrl: string,
-) {
-  const addressLocality = import.meta.env.PUBLIC_ADDRESS_LOCALITY ?? 'Mendoza';
+function buildLocalBusiness(content: LandingContent, homeUrl: URL) {
+  // PUBLIC_STREET_ADDRESS se configura únicamente para un domicilio confirmado y publicable.
   const streetAddress = import.meta.env.PUBLIC_STREET_ADDRESS?.trim();
-  const addressCountry = import.meta.env.PUBLIC_ADDRESS_COUNTRY ?? 'AR';
-  // Reactivar Instagram en sameAs cuando el perfil tenga contenido publicado nuevamente.
-  const instagramUrl = import.meta.env.PUBLIC_INSTAGRAM_URL ?? '';
-  const whatsappPhone = content.contact.whatsapp.replace(/\D/g, '');
-  const cleanWhatsAppUrl = whatsappPhone ? `https://wa.me/${whatsappPhone}` : whatsappUrl;
-  const sameAs = [pageUrl.origin, instagramUrl, cleanWhatsAppUrl].filter(Boolean);
+  const phone = content.contact.whatsapp.replace(/\D/g, '');
 
   return {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+    '@type': 'Electrician',
+    '@id': new URL('#negocio', homeUrl).href,
     name: content.brand.name,
     description: content.seo.description,
     slogan: content.brand.descriptor,
     areaServed: content.zones,
     telephone: content.contact.phoneLabel,
-    url: pageUrl.toString(),
-    address: {
-      '@type': 'PostalAddress',
-      ...(streetAddress ? { streetAddress } : {}),
-      addressRegion: 'Mendoza',
-      addressLocality,
-      addressCountry,
-    },
+    url: homeUrl.href,
+    ...(streetAddress && {
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress,
+        addressRegion: 'Mendoza',
+        addressLocality: import.meta.env.PUBLIC_ADDRESS_LOCALITY ?? 'Mendoza',
+        addressCountry: import.meta.env.PUBLIC_ADDRESS_COUNTRY ?? 'AR',
+      },
+    }),
     contactPoint: [
       {
         '@type': 'ContactPoint',
         contactType: 'customer service',
         telephone: content.contact.phoneLabel,
-        areaServed: addressLocality,
+        areaServed: content.zones,
+        ...(phone && { url: `https://wa.me/${phone}` }),
       },
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Servicios eléctricos para obras, refacciones y tableros',
-      itemListElement: buildServiceOffers(content, pageUrl),
+      itemListElement: buildServiceOffers(content, homeUrl),
     },
-    sameAs,
   };
 }
 
-export function buildLandingPageSchema(
-  content: LandingContent,
-  pageUrl: URL,
-  whatsappUrl: string,
-) {
-  const localBusiness = buildLocalBusinessSchema(content, pageUrl, whatsappUrl);
+function buildPageGraph(content: LandingContent, pageUrl: URL, name: string, description: string) {
+  const homeUrl = new URL('/', pageUrl);
+  const business = buildLocalBusiness(content, homeUrl);
+  const businessRef = { '@id': business['@id'] };
+  const page = {
+    '@type': 'WebPage',
+    '@id': pageUrl.href,
+    name,
+    description,
+    url: pageUrl.href,
+    about: businessRef,
+  };
+  return { business, businessRef, homeUrl, page };
+}
 
+function buildBreadcrumb(homeUrl: URL, pageUrl: URL, name: string) {
   return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      localBusiness,
-      {
-        '@type': 'WebPage',
-        name: content.seo.title,
-        description: content.seo.description,
-        url: pageUrl.toString(),
-        about: {
-          '@id': pageUrl.toString(),
-        },
-      },
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: homeUrl.href },
+      { '@type': 'ListItem', position: 2, name, item: pageUrl.href },
     ],
   };
+}
+
+export function buildLandingPageSchema(content: LandingContent, pageUrl: URL) {
+  const { business, page } = buildPageGraph(content, pageUrl, content.seo.title, content.seo.description);
+  return { '@context': 'https://schema.org', '@graph': [business, page] };
 }
 
 export function buildLocalZonePageSchema(
@@ -89,56 +88,30 @@ export function buildLocalZonePageSchema(
   pageUrl: URL,
   whatsappUrl: string,
 ) {
-  const homeUrl = new URL('/', pageUrl);
-  const localBusiness = buildLocalBusinessSchema(content, homeUrl, whatsappUrl);
+  const name = `Electricista en ${zone.name}`;
+  const { business, businessRef, homeUrl, page } = buildPageGraph(content, pageUrl, name, zone.description);
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      localBusiness,
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Inicio',
-            item: homeUrl.toString(),
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: `Electricista en ${zone.name}`,
-            item: pageUrl.toString(),
-          },
-        ],
-      },
+      business,
+      page,
+      buildBreadcrumb(homeUrl, pageUrl, name),
       {
         '@type': 'Service',
-        name: `Electricista en ${zone.name}`,
+        name,
         description: zone.description,
         areaServed: zone.name,
-        url: pageUrl.toString(),
+        url: pageUrl.href,
         serviceType: content.servicesDetails.map((service) => service.title).join(', '),
-        provider: {
-          '@type': 'LocalBusiness',
-          name: content.brand.name,
-          telephone: content.contact.phoneLabel,
-          url: homeUrl.toString(),
-        },
+        provider: businessRef,
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: `Servicios eléctricos en ${zone.name}`,
           itemListElement: buildServiceOffers(content, homeUrl),
         },
-        offers: {
-          '@type': 'Offer',
-          url: whatsappUrl,
-        },
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': pageUrl.toString(),
-        },
+        offers: { '@type': 'Offer', url: whatsappUrl },
+        mainEntityOfPage: { '@id': page['@id'] },
       },
     ],
   };
@@ -150,51 +123,24 @@ export function buildServicePageSchema(
   pageUrl: URL,
   whatsappUrl: string,
 ) {
-  const homeUrl = new URL('/', pageUrl);
-  const localBusiness = buildLocalBusinessSchema(content, homeUrl, whatsappUrl);
+  const { business, businessRef, homeUrl, page } = buildPageGraph(content, pageUrl, service.seoTitle, service.seoDescription);
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      localBusiness,
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Inicio',
-            item: homeUrl.toString(),
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: service.title,
-            item: pageUrl.toString(),
-          },
-        ],
-      },
+      business,
+      page,
+      buildBreadcrumb(homeUrl, pageUrl, service.title),
       {
         '@type': 'Service',
         name: service.title,
         description: service.seoDescription,
         areaServed: content.zones,
-        url: pageUrl.toString(),
+        url: pageUrl.href,
         serviceType: service.features.join(', '),
-        provider: {
-          '@type': 'LocalBusiness',
-          name: content.brand.name,
-          telephone: content.contact.phoneLabel,
-          url: homeUrl.toString(),
-        },
-        offers: {
-          '@type': 'Offer',
-          url: whatsappUrl,
-        },
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': pageUrl.toString(),
-        },
+        provider: businessRef,
+        offers: { '@type': 'Offer', url: whatsappUrl },
+        mainEntityOfPage: { '@id': page['@id'] },
       },
     ],
   };

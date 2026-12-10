@@ -87,7 +87,7 @@ for section in servicios orientador trabajos proceso cobertura credenciales faq;
 done
 
 assert_contains "meta_description" "<meta name=\"description\""
-assert_contains "schema_localbusiness" "\"@type\":\"LocalBusiness\""
+assert_contains "schema_negocio" '"@type":"\(Electrician\|LocalBusiness\)"'
 
 echo
 if [[ "$fail" -eq 0 ]]; then
