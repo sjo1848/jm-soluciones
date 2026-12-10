@@ -156,10 +156,10 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 
 ## Pendientes priorizados
 
-1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.
-2. Validar la referencia comercial y la cuenta de WhatsApp con JM.
-3. Ejecutar el preflight con la URL de producción. Integrar y publicar con autorización explícita y validar el resultado según el procedimiento de lanzamiento.
-4. Registrar consultas, presupuestos, trabajos y facturación desde la primera activación.
+1. Completar el recorrido en celular y confirmar recepción real en la cuenta de JM.
+2. Documentar la revisión de Capital con Search Console si hay acceso, o el riesgo SEO residual si el dato sigue desconocido.
+3. Confirmar el SHA y la autorización para publicar. Ejecutar la validación y el rollback según el procedimiento conjunto.
+4. Registrar consultas, presupuestos, trabajos y cobros desde la primera activación.
 
 ### 2026-12-07 — Remediación de dependencias
 

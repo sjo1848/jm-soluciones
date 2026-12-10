@@ -19,13 +19,16 @@ La aprobación tiene que identificar el SHA y el árbol completo registrados en 
 1. Confirmar en un celular físico la portada, galería, formulario, revisión y apertura de WhatsApp. Registrar modelo/navegador, fecha y resultado. JM confirma recepción de la consulta identificada como prueba en su cuenta comercial. Registrar solamente el resultado y la confirmación. La prueba con 3–5 personas es opcional para aprendizaje comercial.
 2. Consultar Search Console si hay acceso. Si muestra Capital como destino preferido o con tráfico significativo, detener la consolidación y revisar el candidato. Si no hay acceso, registrar como desconocida la indexación y preferencia de Google y dejar explícito el riesgo SEO del 301 en la autorización.
 3. Volver a leer GitHub y Cloudflare. Confirmar identidad del proyecto, rama, build, Node, URL pública, contacto y política de previews. Si difieren de los valores verificados, resolver la discrepancia antes de integrar. Guardar el ID y la URL inmutable del despliegue exitoso de Production activo en ese momento. Ese es el destino de rollback, aunque difiera del documentado arriba.
-4. Confirmar que el SHA aprobado tiene CI verde y contiene ambos PR. Verificar que el `main` actual todavía sea ancestro del candidato. Ante divergencia, recomponer, verificar el árbol resultante y renovar la aprobación. Ejecutar el quality gate de repo, el gate SEO sobre `dist` y su modo HTTP con Wrangler Pages local. [Revisión de dependencias](revision-dependencias-21-23.md).
+4. Cargar `EXPECTED_MAIN`, `APPROVED_SHA` y `APPROVED_TREE` con los valores de la revisión autorizada. Confirmar que el SHA aprobado tiene CI verde y contiene ambos PR. Verificar que el `main` actual todavía sea ancestro del candidato. Ante divergencia, recomponer, verificar el árbol resultante y renovar la aprobación. Ejecutar el quality gate de repo, el gate SEO sobre `dist` y su modo HTTP con Wrangler Pages local. [Revisión de dependencias](revision-dependencias-21-23.md).
 
-    git fetch origin main ticket/20-hero-orientador ticket/22-seo-medicion
-    git merge-base --is-ancestor origin/main "$APPROVED_SHA"
-    git merge-base --is-ancestor origin/ticket/20-hero-orientador "$APPROVED_SHA"
-    test "$(git rev-parse origin/ticket/22-seo-medicion)" = "$APPROVED_SHA"
-    test "$(git rev-parse "$APPROVED_SHA^{tree}")" = "$APPROVED_TREE"
+   ```bash
+   git fetch origin main ticket/20-hero-orientador ticket/22-seo-medicion
+   test "$(git rev-parse origin/main)" = "$EXPECTED_MAIN"
+   git merge-base --is-ancestor origin/main "$APPROVED_SHA"
+   git merge-base --is-ancestor origin/ticket/20-hero-orientador "$APPROVED_SHA"
+   test "$(git rev-parse origin/ticket/22-seo-medicion)" = "$APPROVED_SHA"
+   test "$(git rev-parse "$APPROVED_SHA^{tree}")" = "$APPROVED_TREE"
+   ```
 
 ## Una sola actualización de main
 
@@ -34,8 +37,12 @@ La aprobación tiene que identificar el SHA y el árbol completo registrados en 
 3. Registrar el nuevo SHA de `main` y comprobar que su árbol sea exactamente `APPROVED_TREE`. Cloudflare debe emitir un único build automático para Production cuyo commit coincida con ese SHA. Verificar estado, entorno, tiempo, versión efectiva de Node y nuevo ID. Registrar el #21 como incorporado por la publicación conjunta después de verificar el despliegue.
 4. Ejecutar el gate público y smoke siguientes. Confirmar los once HTTP 200, canonical, Open Graph, grafo Electrician, robots, sitemap, 404 con noindex y los 301 de `/zona/capital` y `/zona/capital/` a `/zona/ciudad/`, sin bucles y con `theme` y campaña preservados. Comprobar manualmente hero, pausa, galería, asistente, preselección Ciudad, navegación responsive, foco, WhatsApp directo y consulta generada. Registrar resultado antes de iniciar captación.
 
-    python3 scripts/check_release_seo.py https://jm-soluciones.pages.dev
-    REQUIRE_SITEMAP=1 scripts/smoke_http_check.sh https://jm-soluciones.pages.dev
+   ```bash
+   python3 scripts/check_release_seo.py https://jm-soluciones.pages.dev
+   REQUIRE_SITEMAP=1 scripts/smoke_http_check.sh https://jm-soluciones.pages.dev
+   ```
+
+El [inventario ejecutable](../../scripts/check_release_seo.py) abarca la portada, las fichas de obras, tableros, instalaciones y fallas, más Ciudad, Godoy Cruz, Guaymallén, Las Heras, Luján de Cuyo y Chacras de Coria.
 
 ## Rollback
 
