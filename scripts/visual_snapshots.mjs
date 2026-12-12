@@ -181,7 +181,7 @@ async function checkHome(page) {
   assert.deepEqual(await texts(page.locator('#credenciales li')), ['5 años de experiencia', 'Presupuesto previo', 'Trabajos reales']);
   assert.equal(await page.getByRole('link', { name: 'Trabajos reales', exact: true }).getAttribute('href'), '#trabajos');
   assert.deepEqual(await texts(page.locator('main h2')), [
-    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', '¿Qué trabajo necesitás hacer?',
+    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', 'Contanos qué proyecto tenés en mente',
   ]);
   const catalog = page.locator('#servicios article');
   assert.equal(await catalog.count(), 4);
@@ -203,7 +203,7 @@ async function checkHome(page) {
   await checkMessage(coverage.getByRole('link', { name: 'WhatsApp', exact: true }), general, 'zona');
   const closing = page.locator('#proceso');
   assert.deepEqual(await texts(closing.locator('h2, a, p')), [
-    '¿Qué trabajo necesitás hacer?', 'Pedir presupuesto',
+    'Contanos qué proyecto tenés en mente', 'Pedir presupuesto',
   ]);
   assert.equal(await closing.locator('img').count(), 0);
   await checkMessage(budget(page, 'hero'), general, 'hero');

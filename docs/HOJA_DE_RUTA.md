@@ -154,6 +154,12 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - El [procedimiento conjunto](deploy/publicacion-conjunta-21-23.md) fija una única actualización de `main`, validación de 11 canónicas y rollback al despliegue activo inmediatamente anterior.
 - La [revisión de dependencias](deploy/revision-dependencias-21-23.md) documenta los avisos de la cadena de compilación y el riesgo residual.
 
+### 2026-12-11 — Cierre y portada (issue #24)
+
+- Sobre la publicación conjunta `dff4571`, el candidato cambia el cierre a «Contanos qué proyecto tenés en mente» y conserva «Pedir presupuesto» y su origen `final`.
+- El título y el botón entran una vez al llegar al cierre. Se respeta la preferencia de movimiento reducido y se mantiene el contenido accesible sin JavaScript.
+- Se retiran los controles visibles y la selección manual de fotografías. Continúan la rotación de seis segundos, el fundido de 800 ms y las pausas automáticas por visibilidad y apertura del asistente.
+
 ## Pendientes priorizados
 
 1. Completar el recorrido en celular y confirmar recepción real en la cuenta de JM.

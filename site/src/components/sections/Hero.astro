@@ -10,7 +10,7 @@ interface Props {
   ctaLabel: string;
   servicesLinkLabel: string;
   whatsappLinkLabel: string;
-  photos: { image: ImageMetadata; label: string }[];
+  photos: ImageMetadata[];
 }
 
 const {
@@ -26,7 +26,7 @@ const {
 
 const widths = [640, 960, 1280, 1600];
 const sizes = '(min-width: 1024px) 66vw, 100vw';
-const alternatives = await Promise.all(photos.slice(1).map(async ({ image }) => {
+const alternatives = await Promise.all(photos.slice(1).map(async (image) => {
   const optimized = await getImage({ src: image, width: 1600, widths, sizes });
   return { src: optimized.src, srcset: optimized.srcSet.attribute };
 }));
@@ -34,7 +34,7 @@ const alternatives = await Promise.all(photos.slice(1).map(async ({ image }) => 
 
 <section data-hero-photos data-hero-alternatives={JSON.stringify(alternatives)} class="hero-with-header-offset relative isolate overflow-hidden bg-[#06182a] pb-10 md:pb-16">
   <Image
-    src={photos[0].image}
+    src={photos[0]}
     alt=""
     widths={widths}
     sizes={sizes}
@@ -92,18 +92,6 @@ const alternatives = await Promise.all(photos.slice(1).map(async ({ image }) => 
       </div>
     </div>
   </div>
-  <div class="hero-photo-controls" data-hero-controls hidden>
-    {photos.map(({ label }, index) => <button type="button" data-hero-photo={index} aria-label={label}
-      aria-current={index === 0 ? 'true' : undefined}><span></span></button>)}
-    <button type="button" data-hero-pause aria-label="Pausar fotografías">
-      <svg data-pause-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M9 5v14m6-14v14" stroke-linecap="round" />
-      </svg>
-      <svg data-play-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" data-hidden>
-        <path d="m9 5 11 7-11 7Z" stroke-linejoin="round" />
-      </svg>
-    </button>
-  </div>
 </section>
 
 <style>
@@ -124,66 +112,9 @@ const alternatives = await Promise.all(photos.slice(1).map(async ({ image }) => 
     padding-bottom: max(60px, 2.5rem);
   }
 
-  .hero-photo-controls:not([hidden]) {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    display: flex;
-    isolation: isolate;
-    color: white;
-  }
-
-  .hero-photo-controls::before {
-    content: "";
-    position: absolute;
-    inset: 6px;
-    z-index: -1;
-    border-radius: .75rem;
-    background: rgb(16 23 34 / .72);
-    pointer-events: none;
-  }
-
-  .hero-photo-controls button:not([hidden]) {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    border-radius: .5rem;
-    cursor: pointer;
-  }
-
-  .hero-photo-controls span {
-    width: 8px;
-    height: 8px;
-    border-radius: 1rem;
-    background: currentColor;
-    opacity: .86;
-  }
-
-  .hero-photo-controls [aria-current="true"] span {
-    width: 20px;
-    opacity: 1;
-  }
-
-  .hero-photo-controls svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .hero-photo-controls svg[data-hidden] {
-    display: none;
-  }
-
   @media (min-width: 768px) {
     [data-hero-photos] {
       padding-bottom: 4rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hero-photo-controls:not([hidden]) {
-      right: 24px;
-      bottom: 24px;
     }
   }
 </style>

@@ -333,10 +333,6 @@ async function motionAndVideo(browser, baseUrl, outputDir, viewport) {
       };
     });
     await page.goto(baseUrl);
-    if (record) {
-      await page.locator('[data-hero-photo="1"]').click();
-      await page.locator('[data-hero-photo="1"][aria-current=true]').waitFor();
-    }
     const guide = dialogFor(page);
     await cta(page, 'hero').click();
     await screen(guide, 0);
