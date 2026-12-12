@@ -1,0 +1,163 @@
+<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>JM Soluciones Eléctricas · Tres propuestas</title>
+<style>
+@font-face{font-family:DM;src:url(data:font/ttf;base64,@sans@)}
+@font-face{font-family:News;src:url(data:font/ttf;base64,@serif@)}
+@font-face{font-family:Taller;src:url(data:font/ttf;base64,@bold@)}
+@font-face{font-family:Archivo;src:url(data:font/ttf;base64,@black@)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 DM,Arial,sans-serif;background:var(--bg);color:var(--ink);--ink:#192f30;--bg:#f7f4eb;--accent:#974225;--title:News;--line:#192f3040;--pad:5.4vw}
+.b{--bg:#f7f7f2;--ink:#151817;--accent:#ffca20;--title:Taller}
+.c{--bg:#191916;--ink:#f9f6ef;--accent:#f5cb91;--title:DM;--line:#ffffff45}
+a,button,summary{cursor:pointer;color:inherit;text-decoration:none}button,select,input,textarea{font:inherit}button{border:0;background:none;padding:0;text-align:inherit}a:hover,summary:hover,button:hover{text-decoration:underline;text-underline-offset:5px}
+img{width:100%;display:block;object-fit:cover}p,figure,h1,h2,h3{margin:0}h1,h2,h3{font:normal clamp(42px,5vw,100px)/1 var(--title);letter-spacing:-.045em;text-wrap:balance}
+.b :is(h1,h2,h3){text-transform:uppercase;letter-spacing:-.018em;line-height:.9}
+header,nav,.row,.logo,.btn,footer,.filters,figcaption{display:flex;align-items:center;gap:2.4vw;flex-wrap:wrap}
+header,.row,footer,figcaption{justify-content:space-between}header,footer{margin:0 var(--pad);padding:22px 0;border-bottom:1px solid var(--line);font-size:15px}
+.logo{gap:13px;font:bold 15px/1.03 DM}.logo strong{font:54px/.9 News;letter-spacing:-.11em;padding-right:5px}.b .logo strong{font-family:Archivo;font-size:44px;transform:skew(-9deg)}.c .logo strong{font:normal 44px/1 DM;letter-spacing:-.08em}
+.btn{display:inline-flex;justify-content:center;gap:26px;background:var(--ink);color:var(--bg);padding:15px 22px;font-size:16px;line-height:1.3;min-height:48px}
+.btn:after{content:'↗';font:21px/1 Arial}.btn:hover{background:var(--accent);color:white;text-decoration:none}.b .btn:hover,.c .btn:hover{color:#101010;box-shadow:inset 0 0 0 2px}
+header .btn{padding:11px 18px;font-size:14px;min-height:42px}
+small,.tag{font:12px/1.4 monospace;text-transform:uppercase;letter-spacing:.09em}
+.tag{color:var(--accent);display:block;margin-bottom:24px}.b .tag{color:inherit;font-weight:bold}
+section{margin:0 var(--pad);padding:6vw 0;border-top:1px solid var(--line)}
+.lead{font-size:clamp(17px,1.4vw,25px);max-width:39ch;margin:24px 0 30px}
+.a .intro{display:grid;grid-template-columns:54% 46%;align-items:center;margin:3vw var(--pad) 5vw}
+.a h1{font-size:6.9vw;line-height:.96}.a h1 em{color:var(--accent);font-style:normal}
+.a .cover{position:relative;padding:0 0 3vw 10%}.a .cover img{height:41vw;object-position:65% center}
+.a .cover button+button{position:absolute;width:41%;bottom:0;left:0;border:8px solid var(--bg)}
+.a .cover button+button img{height:16vw}.a .cover button:first-child{width:100%}.a .cover small{position:absolute;right:0;bottom:.5vw;font-size:11px}
+.b header{background:var(--accent);margin:0;padding-inline:var(--pad);border-color:#141414}
+.b .intro{display:grid;grid-template-columns:54% 46%;background:var(--accent);align-items:center}
+.b .words{padding:4vw 2vw 4vw var(--pad)}.b h1{font-size:7.9vw}.b .cover,.b .cover img{height:100%;min-height:43vw;position:relative}.b .cover img{position:absolute;inset:0;object-position:50% 40%}
+.b .cover small{position:absolute;bottom:0;left:0;background:var(--ink);color:white;padding:12px 18px}
+.c header{position:absolute;z-index:1;width:calc(100% - 2 * var(--pad))}
+.c .intro{min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end;position:relative;padding:170px var(--pad) 32px;background:#000}
+.c .cover,.c .cover img,.c .cover:after{position:absolute;inset:0;height:100%;width:100%}
+.c .cover:after{content:'';background:linear-gradient(#0009,transparent 35%,#0002 48%,#000d),linear-gradient(90deg,#0006,transparent 88%)}
+.c h1{font-size:clamp(54px,6vw,115px);line-height:1.01;letter-spacing:-.065em}
+.c .words,.c .intro .row{position:relative}.c .words{margin-bottom:4vw}.c .intro .row{padding-top:16px;border-top:1px solid #fff7}
+.arrows button{font:26px Arial;width:52px;height:48px;text-align:center;border:1px solid currentColor}
+.filters{margin:32px 0 24px;gap:10px 26px}.filters button{padding:7px 0;border-bottom:2px solid transparent}.filters [aria-pressed=true]{border-color:currentColor;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px 1.6vw}.grid button{display:block;width:100%}.grid img{height:22vw}.grid span{display:block;padding-top:10px}
+.a .grid,.c .grid{grid-template-columns:repeat(5,1fr)}:is(.a,.c) .grid button{grid-column:span 2}:is(.a,.c) .grid button:nth-child(4n+1),:is(.a,.c) .grid button:nth-child(4n){grid-column:span 3}:is(.a,.c) .grid img{height:30vw}
+.c .grid button:nth-child(even){margin-top:5vw}.c .grid img{height:35vw}
+.more{margin:28px auto 0;display:block;text-decoration:underline;text-underline-offset:6px;padding:12px}
+.split{display:grid;grid-template-columns:35% 60%;justify-content:space-between}.split h2{font-size:4.6vw}
+details{border-bottom:1px solid var(--line)}summary{list-style:none;display:flex;align-items:center;gap:20px;padding:20px 0;font:normal clamp(25px,2.6vw,60px)/1.1 var(--title);letter-spacing:-.025em}summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-left:auto;font:26px Arial}details[open] summary:after{content:'−'}
+details p{max-width:54ch}details .btn{margin:18px 0 26px}.b summary{text-transform:uppercase;letter-spacing:0}.b #servicios{padding-top:4vw}
+#zonas summary{font:21px DM}.end{background:var(--ink);color:var(--bg);padding:6vw var(--pad);margin:0}.end .btn{background:var(--bg);color:var(--ink)}.b .end .btn{background:var(--accent)}
+footer{padding-bottom:88px;border:none}dialog{background:var(--bg);color:var(--ink);border:0;width:min(540px,95%);padding:26px;max-height:92svh}dialog::backdrop{background:#070909ca}dialog h3{font-size:38px;margin:18px 0}dialog label{display:block;margin:16px 0}select,textarea{display:block;width:100%;background:transparent;color:inherit;border:1px solid currentColor;padding:10px;margin-top:4px}option{background:var(--bg)}dialog .btn{margin-top:18px}dialog.photo{width:min(1050px,96%);padding:15px}dialog img{height:65svh;object-fit:contain;margin:12px 0;background:#111}body:has(dialog[open]){overflow:hidden}
+#switch{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#fff;color:#101010;padding:4px;border:1px solid #aaa;box-shadow:0 2px 10px #0002;font:14px DM;white-space:nowrap;z-index:3}
+#switch a,#switch button{padding:10px 15px}#switch [aria-current=true]{background:#161616;color:white}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}dialog[open],.grid img{animation:show .25s ease-out}@keyframes show{from{opacity:.35}}}
+@media(max-width:850px){
+header{padding:15px 0;gap:15px}nav{order:3;width:100%;justify-content:space-between;font-size:14px;gap:8px}.logo{font-size:12px;gap:8px}.logo strong,.b .logo strong,.c .logo strong{font-size:34px}header .btn{font-size:13px;gap:8px;padding:10px}
+.a .intro,.b .intro,.split{display:block}.a .intro{margin-block:38px}.a h1{font-size:12.1vw}.lead{margin:18px 0 22px}.a .cover{margin-top:32px;padding-bottom:30px}.a .cover img{height:77vw}.a .cover button+button img{height:38vw}.a .cover small{font-size:9px}
+.b .words{padding:36px var(--pad)}.b h1{font-size:14vw}.b .cover{display:block;width:100%;height:79vw}.b .cover img{object-position:50% 33%}.b #servicios{padding-top:42px}
+.c .intro{min-height:96svh;padding-bottom:70px}.c .words{margin-bottom:38px}.c .intro .row small{max-width:55%}.c h1{font-size:12vw}
+section,.end{padding-block:48px}.split h2,h2{font-size:44px;margin-bottom:22px}.filters{font-size:14px;gap:5px 16px;margin:10px 0 20px}
+body .grid,.a .grid,.c .grid{display:block}body .grid img,.a .grid img,.c .grid img{height:65vw}.grid button{margin-bottom:25px}.b .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.b .grid img{height:46vw}.b .grid span{font-size:14px}
+footer{gap:22px}#switch a,#switch button{padding:11px 9px;font-size:13px}.tag{margin-bottom:18px}dialog{padding:18px}}
+#switch{position:sticky;top:0;bottom:auto;left:auto;transform:none;justify-content:center;border:none;background:#e8e8e6;box-shadow:none;padding:3px}
+#switch a,#switch button{padding-block:7px}
+section{scroll-margin-top:40px}
+.c .intro{min-height:calc(100svh - 39px)}
+.c .cover:after{background:linear-gradient(#000b,transparent 35%,#0002 48%,#000e),linear-gradient(90deg,#0009,transparent 88%)}
+.c .tag{color:#fff}
+.grid img[alt*="losa"],.grid img[alt*="Losa"]{object-position:left center}
+.grid img[alt*="fachada"]{object-position:50% 24%}
+@media(max-width:850px){.c .intro{padding-bottom:26px}.b .grid button{align-self:start}}
+</style>
+<body><aside id="switch" aria-label="Comparar propuestas"></aside><div id="app"></div><dialog></dialog>
+<script>
+const d=@datos@,photos=@fotos@, sourceLabelMap={hero:'hero',encabezado:'encabezado',final:'final',zona:'zona',servicios:'servicios',orientador:'orientador'}
+@wa@
+const $=s=>document.querySelector(s),modal=$('dialog'),names={a:'Oficio',b:'Taller',c:'Luz'},pics=Object.values(photos)
+const [local,spots,curve,detail,home,work,w2,worker,wall,bath,frame]=pics,board=photos['tablero-sectorizado-con-protecciones'],outdoor=photos['luminaria-exterior-en-fachada']
+const img=p=>`<img alt="${p.alt}" src="${p.src}">`
+const photo=(p,copy='')=>`<button onclick="view(${pics.indexOf(p)})">${img(p)}${copy}</button>`
+const budget=(source='hero',label='Pedir presupuesto',service=-1,zone=-1)=>`<button class="btn" onclick="quote('${source}',${service},${zone})">${label}</button>`
+const links='<a href="#servicios">Servicios</a><a href="#trabajos">Trabajos</a><a href="#zonas">Cobertura</a>'
+const arrows=fn=>`<div class="arrows"><button aria-label="Foto anterior" onclick="${fn}(-1)">←</button><button aria-label="Foto siguiente" onclick="${fn}(1)">→</button></div>`
+let mode,order,slideIndex,album,position
+function render(){
+ mode=location.hash.slice(1)
+ if(!names[mode])mode='a'
+ document.body.className=mode
+ const a=mode==='a',b=mode==='b'
+ order=[...new Set([...(a?[frame,board,work,curve]:b?[work,board,outdoor,frame,local,wall]:[curve,detail,local,spots]),...pics])]
+ slideIndex=0
+ const intro=a?`<div class="words"><small class="tag">Electricista en Gran Mendoza</small><h1>De la obra a<br>la última<br><em>conexión.</em></h1><p class="lead">Hacemos instalaciones eléctricas en viviendas y comercios, desde el cableado y el tablero hasta la iluminación.</p>${budget()}</div><div class="cover">${photo(local)}${photo(worker)}<small>Iluminación comercial</small></div>`:
+ b?`<div class="words"><small class="tag">Gran Mendoza &nbsp; / &nbsp; 5 años de experiencia</small><h1>Electricidad<br>para tu casa<br>o tu obra.</h1><p class="lead">Instalamos, ampliamos y reparamos circuitos en viviendas y comercios.</p>${budget('hero','Preparar consulta')}</div>${photo(worker,'<small>Instalación en cielorraso ↗</small>').replace('<button','<button class="cover"')}`:
+ `<div class="cover">${img(local)}</div><div class="words"><small class="tag">JM &nbsp; / &nbsp; Gran Mendoza</small><h1>Instalaciones<br>eléctricas e<br>iluminación.</h1><p class="lead">Obras y refacciones en viviendas y comercios.</p>${budget()}</div><div class="row"><small aria-live="polite" id="caption"></small>${arrows('slide')}</div>`
+ const gallery=`<section id="trabajos"><h2>${a?'Trabajos de JM':b?'En obra':'Archivo de trabajos'}</h2><div class="filters">${['Todos',...d.galleryCategories.map(x=>x.title)].map((x,i)=>`<button onclick="filterBy(${i})">${x}</button>`).join('')}</div><div class="grid"></div><button class="more" onclick="expand()">Ver más fotos</button></section>`
+ const services=`<section id="servicios" class="split"><div><h2>${b?'¿Qué necesitás?':'Servicios eléctricos'}</h2>${!b?'<p class="lead">5 años de experiencia en Gran Mendoza.</p>':''}</div><div>${(b?[3,1,2,0]:[0,2,1,3]).map(i=>{const s=d.servicesDetails[i];return `<details><summary>${b?['Estoy en obra','Revisar el tablero','Instalar luces o tomas','Tengo una falla'][i]:s.title}</summary><p>${s.detailDescription||s.description}</p><ul>${s.features.map(x=>'<li>'+x+'</li>').join('')}</ul>${budget('servicios','Consultar por este trabajo',i)}</details>`}).join('')}<button class="more" onclick="quote('orientador')">No sé qué servicio necesito</button></div></section>`
+ $('#app').innerHTML=`<header><a class="logo" href="#inicio"><strong>JM</strong>Soluciones<br>Eléctricas</a><nav>${links}</nav><a class="btn" href="${buildWhatsAppUrl(d.contact.whatsapp,d.cta.whatsappMessage,'encabezado')}" target="_blank" rel="noopener">WhatsApp</a></header>
+ <main><div class="intro">${intro}</div>${b?services+gallery:gallery+services}
+ <section class="split" id="zonas"><h2>Gran Mendoza</h2><div>${d.coverageZones.map((z,i)=>`<details><summary>${z.name}</summary><p>${z.description}</p>${budget('zona','Consultar en esta zona',-1,i)}</details>`).join('')}</div></section>
+ <section class="end split"><h2>${b?'Contanos qué necesitás':'¿Qué trabajo tenés en mente?'}</h2><div><p class="lead">${d.serviceConditions.join(' ')}</p>${budget('final')}</div></section></main>
+ <footer><a href="#inicio">JM Soluciones Eléctricas ↑</a><a href="tel:+${d.contact.whatsapp}">${d.contact.phoneLabel}</a><a href="#zonas">Gran Mendoza</a></footer>`
+ $('#switch').innerHTML=Object.keys(names).map(x=>`<a href="#${x}" aria-current="${mode===x}">${x.toUpperCase()} · ${names[x]}</a>`).join('')+'<button onclick="info()">Criterio</button>'
+ filterBy(0)
+ if(mode==='c')slide(0)
+ window.scrollTo({top:0,behavior:'instant'})
+}
+function slide(by){
+ const slides=[local,frame,board,work]
+ slideIndex=(slideIndex+by+slides.length)%slides.length
+ const p=slides[slideIndex]
+ $('.cover img').src=p.src;$('.cover img').alt=p.alt
+ $('#caption').textContent='0'+(slideIndex+1)+' / 04   ·   '+p.caption
+}
+let shown
+function filterBy(i){
+ document.querySelectorAll('.filters button').forEach((e,j)=>e.setAttribute('aria-pressed',i===j))
+ album=order.filter(x=>!i||x.cat===d.galleryCategories[i-1].title)
+ shown=mode==='b'?6:4;draw()
+}
+function draw(){
+ $('.grid').innerHTML=album.slice(0,shown).map(p=>photo(p,'<span>'+p.caption+' ↗</span>')).join('')
+ $('.grid + button').hidden=album.length<=shown
+ $('.grid + button').style.display=album.length<=shown?'none':'block'
+}
+function expand(){const prev=shown;shown+=6;draw();$('.grid').children[prev].focus({preventScroll:true})}
+function openBox(content,kind=''){
+ modal.className=kind
+ modal.innerHTML='<div class="row"><small>JM Soluciones Eléctricas</small><button onclick="modal.close()">Cerrar ×</button></div>'+content
+ modal.showModal()
+}
+let sequence
+function view(i){
+ sequence=album.includes(pics[i])?album:order
+ position=sequence.indexOf(pics[i])
+ openBox('<figure><div id="image"></div><figcaption><span aria-live="polite"></span>'+arrows('move')+'</figcaption></figure>','photo')
+ move(0)
+}
+function move(by){
+ position=(position+by+sequence.length)%sequence.length
+ $('#image').innerHTML=img(sequence[position])
+ $('figcaption span').textContent=(position+1)+' / '+sequence.length+' · '+sequence[position].caption
+}
+modal.onkeydown=e=>{if(modal.className==='photo'&&['ArrowLeft','ArrowRight'].includes(e.key))move(e.key==='ArrowLeft'?-1:1)}
+function quote(source,i=-1,j=-1){
+ const opts=(arr,val)=>arr.map((x,k)=>`<option value="${k}" ${val===k?'selected':''}>${x.title||x.name}</option>`).join('')
+ openBox(`<h3>Prepará tu consulta</h3><label>Trabajo<select id="job"><option value="-1">Necesito orientación</option>${opts(d.servicesDetails,i)}</select></label><label>Zona<select id="area"><option value="-1">Otra o por confirmar</option>${opts(d.coverageZones,j)}</select></label><label>¿Qué necesitás? (opcional)<textarea maxlength="500" rows="3" placeholder="Por ejemplo, quiero agregar tomas en la cocina"></textarea></label><p id="warning"></p><a target="_blank" rel="noopener" class="btn" id="send">Continuar a WhatsApp</a><p style="margin-top:12px">Podés revisar el mensaje y adjuntar fotos antes de enviarlo.</p>`)
+ function update(){
+ const s=d.servicesDetails[$('#job').value],z=d.coverageZones[$('#area').value]
+ $('#warning').textContent=['1','3'].includes($('#job').value)?'Si hay humo, fuego o peligro inmediato, alejate y contactá a emergencias. No esperes una respuesta por WhatsApp.':''
+ $('#send').href=buildWhatsAppUrl(d.contact.whatsapp,[s?.whatsappMessage||d.cta.whatsappMessage,z?.name,$('textarea').value.trim()].filter(Boolean).join('\n'),source)
+ }
+ modal.querySelectorAll('textarea,select').forEach(el=>el.oninput=update);update()
+}
+function info(){
+ const text={a:'La foto del local terminado y la del trabajo en cielorraso muestran dos caras del oficio. Marfil, cobre y Newsreader acercan la página a una publicación de arquitectura. Es mi elección para JM. La prueba pendiente es si alguien con una falla encuentra el servicio con suficiente rapidez.',b:'El amarillo de señalización, la letra condensada y la foto del instalador en plena tarea funcionan como un cartel de obra. La lista empieza por problemas concretos. Sirve para resolver una consulta rápida, aunque puede pesar demasiado para quien busca terminaciones delicadas.',c:'La portada funciona como un catálogo de iluminación. Las flechas permiten pasar del resultado a la estructura y el tablero. La tipografía discreta y el fondo oscuro dejan que cambie la luz. Puede atraer obras comerciales y dar menos visibilidad a reparaciones domésticas.'}
+ openBox('<small>Propuesta '+mode.toUpperCase()+'</small><h3>'+names[mode]+'</h3><p>'+text[mode]+'</p><p style="margin-top:20px">La barra inferior es solo para comparar. WhatsApp y teléfono llevan al contacto real de JM.</p>')
+}
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#"]');if(!link)return
+ e.preventDefault();const key=link.hash.slice(1)
+ if(names[key]&&key!==mode) location.hash=key
+ else if(key==='inicio'||names[key])window.scrollTo(0,0)
+ else document.getElementById(key)?.scrollIntoView()
+})
+window.onhashchange=render;render()
+</script><!-- @licencias@ --></body></html>

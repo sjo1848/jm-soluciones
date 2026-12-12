@@ -1,5 +1,9 @@
 # Hoja de Ruta y Decisiones - jm-soluciones
 
+## Dirección vigente al 2026-12-12
+
+- [Seguimiento central #27](https://github.com/sjo1848/jm-soluciones/issues/27) y [auditoría de producto](ui-ux/identidad/DIRECCION.md). La publicación comprobada es dff4571. #25 queda como referencia funcional y #26 como estudio de identidad. Una sola evolución en Astro, con publicación pendiente de autorización expresa. Los estados anteriores se conservan como historial.
+
 ## Objetivo
 
 Mantener una referencia unica de contexto para producto, contenido y despliegue.
@@ -199,3 +203,8 @@ Pendientes activos:
 2. Confirmar datos finales de contacto/redes.
 3. Definir dominio y `PUBLIC_SITE_URL` final.
 4. Ejecutar preflight final y evidencia de release.
+
+### 2026-12-11 — Alternativas de identidad para evaluación (#19)
+
+- Se comparó producción con el PR #25 hasta 527c677 y se documentaron [tres propuestas navegables, referencias, capturas y pruebas](ui-ux/identidad/README.md).
+- Oficio, Taller y Luz quedan aisladas del sitio. La elección de identidad y cualquier publicación siguen pendientes de evaluación.
