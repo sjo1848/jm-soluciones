@@ -34,6 +34,15 @@ export function getServiceGuideZone(slug: string) {
   return content.zones.find((option) => option.value === value)?.value;
 }
 
+// A same-site zone page can suggest a location, never bypass its confirmation.
+export function zoneFromReferral(referrer: string, origin: string) {
+  if (!referrer.startsWith(origin + '/zona/')) return undefined;
+  const url = new URL(referrer);
+  if (url.origin !== origin) return undefined;
+  const slug = /^\/zona\/([a-z-]+)\/?$/.exec(url.pathname)?.[1];
+  return slug && slug !== 'otra' ? getServiceGuideZone(slug) : undefined;
+}
+
 export function budgetLinkAttributes(url: string, source: WhatsAppSource, need?: ServiceGuideNeed) {
   return { href: url, 'data-budget-source': source, 'data-budget-need': need };
 }

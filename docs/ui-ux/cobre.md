@@ -40,3 +40,13 @@ Desde site, instalar con npm ci y ejecutar npm run dev. Probar también con la c
 4. Comprobar en un teléfono físico y con lector de pantalla. Antes de publicar confirmar uso destacado de imágenes con personas, datos comerciales y recepción real de WhatsApp con autorización de envío.
 
 No hay resultados de contratación atribuibles al candidato. El seguimiento de consultas calificadas, presupuestos aceptados y cobros se mantiene en [la guía comercial](../operacion/metricas/README.md). El lanzamiento requiere autorización expresa.
+
+## Extensión al recorrido completo · 2026-12-12
+
+Se conservan la firma de inicio, la secuencia de cinco pasos del presupuesto, los temas y el cierre. Repetir el encendido en cada ficha habría demorado la consulta visual de los detalles.
+
+- Las cuatro fichas priorizan la foto propia del servicio y el presupuesto. El alcance se lee por tareas. En la ficha de obras a 390 × 844, la imagen empieza a 528 px frente a unos 922 px en la captura anterior. El archivo solicitado se adapta al ancho.
+- Las seis localidades comparten el relieve de cobre del cierre. No se asignan fotos a ubicaciones sin evidencia. El enlace superior vuelve a la sección pertinente. La página 404 ofrece volver al inicio o consultar directamente.
+- Al pasar desde una zona a un servicio del mismo origen, la guía sugiere la ubicación a partir de la ruta de procedencia que comparte el navegador. No se guarda ni se salta el paso de confirmación. Si la ruta no está disponible, se mantiene la selección manual. La prueba recorre Godoy Cruz, Tableros, cambia la zona a Guaymallén y verifica el mensaje sin enviarlo.
+- Un visor reemplaza los 24 diálogos. Permite recorrer la categoría completa, incluso con la grilla contraída. Admite flechas, deslizamiento táctil, apertura del original y Escape. Con teclado, Ver más fotos enfoca la primera obra revelada. Sin JavaScript se conservan las 24 imágenes y enlaces directos. La portada pasa de 134599 a 106982 bytes de HTML sin comprimir en el build local. Esta cifra no incluye CSS, JavaScript ni imágenes.
+- El menú móvil, las zonas y el pie amplían las áreas de interacción. Se reserva espacio al enfocar sobre la barra inferior. Se controlaron 12 páginas a 320, 390, 768, 910 y 1440 px en Chromium, comprobando ancho del documento y posición del título respecto del encabezado fijo. Sigue pendiente la revisión en dispositivo físico y con lector de pantalla.

@@ -1,7 +1,7 @@
 ---
 import { editorialCopy } from '../../content/landing';
 import SectionTitle from '../ui/SectionTitle.astro';
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import type { WorkGalleryCategory } from '../../content/types';
 
 interface Props {
@@ -32,6 +32,9 @@ const galleryEntries = categories.flatMap((category) =>
     };
   }),
 ).sort((left, right) => left.order - right.order);
+const full = await Promise.all(galleryEntries.map(({ metadata }) =>
+  getImage({ src: metadata, width: 1200 })
+));
 ---
 
 <section class="py-16 md:py-18" id="trabajos">
@@ -72,7 +75,7 @@ const galleryEntries = categories.flatMap((category) =>
           <a
             href={image.metadata.src}
             class="group block aspect-[4/3] overflow-hidden"
-            data-lightbox-open={`lightbox-${index}`}
+            data-lightbox-open="work-viewer" data-zoom={full[index].src}
             aria-label={`Abrir imagen: ${image.caption}`}
           >
             <Image
@@ -110,35 +113,30 @@ const galleryEntries = categories.flatMap((category) =>
   </div>
 </section>
 
-{galleryEntries.map((image, index) => {
-  return (
-    <dialog
-      id={`lightbox-${index}`}
-      aria-label={image.caption}
-      class="js-lightbox-dialog m-auto max-h-[95vh] max-w-[95vw] border-0 bg-transparent p-0 outline-none"
-    >
-      <div class="relative flex h-full w-full flex-col items-center justify-center p-4">
-        <button
-          type="button"
-          data-lightbox-close={`lightbox-${index}`}
-          class="absolute right-2 top-2 cursor-pointer rounded-full bg-black/65 p-2 text-white/90 transition-colors hover:text-white"
-          aria-label="Cerrar imagen ampliada"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="size-6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-          </svg>
-        </button>
+<dialog id="work-viewer" class="js-lightbox-dialog" aria-label={editorialCopy.photoCollection}>
+  <div class="viewer-tools">
+    <a href="#" target="_blank" rel="noopener noreferrer" data-original>{editorialCopy.originalPhoto}</a>
+    <button type="button" data-close autofocus aria-label={editorialCopy.closePhoto}>×</button>
+  </div>
+  <div class="viewer-frame">
+    <img alt="" width="1200" decoding="async" />
+    <p hidden role="alert">{editorialCopy.photoError}</p>
+  </div>
+  <div class="viewer-tools">
+    <button type="button" data-prev aria-label={editorialCopy.previousPhoto}>←</button>
+    <p aria-live="polite" aria-atomic="true"><span data-count></span><span data-caption></span></p>
+    <button type="button" data-next aria-label={editorialCopy.nextPhoto}>→</button>
+  </div>
+</dialog>
 
-        <Image src={image.metadata} alt={image.alt} width={1200} class="max-h-[85vh] w-auto max-w-full rounded-[1.25rem] border border-white/15 object-contain" />
-        <p class="mt-4 max-w-2xl px-4 text-center text-sm font-medium text-white md:text-base">{image.caption}</p>
-      </div>
-    </dialog>
-  );
-})}
+<script>
+  import { initWorkViewer } from '../../utils/work-viewer';
+  const viewer = document.querySelector<HTMLDialogElement>('#work-viewer');
+  if (viewer) initWorkViewer(viewer);
+</script>
 
 <script is:inline>
   (() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const filterButtons = Array.from(document.querySelectorAll('.js-gallery-filter'));
     const cards = Array.from(document.querySelectorAll('.js-gallery-card'));
     const toggleButton = document.getElementById('gallery-toggle');
@@ -176,47 +174,6 @@ const galleryEntries = categories.flatMap((category) =>
       toggleIcon?.classList.toggle('rotate-180', expanded);
     };
 
-    const closeDialog = (dialog) => {
-      if (!(dialog instanceof HTMLDialogElement)) return;
-      dialog.classList.remove('is-visible');
-      if (prefersReducedMotion) {
-        dialog.close();
-      } else {
-        window.setTimeout(() => dialog.open && dialog.close(), 180);
-      }
-    };
-
-    document.querySelectorAll('.js-lightbox-dialog').forEach((dialog) => {
-      dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) closeDialog(dialog);
-      });
-      dialog.addEventListener('cancel', (event) => {
-        event.preventDefault();
-        closeDialog(dialog);
-      });
-      dialog.addEventListener('close', () => dialog.classList.remove('is-visible'));
-    });
-
-    document.querySelectorAll('[data-lightbox-open]').forEach((button) => {
-      button.addEventListener('click', (event) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const dialogId = button.dataset.lightboxOpen;
-        const dialog = dialogId ? document.getElementById(dialogId) : null;
-        if (!(dialog instanceof HTMLDialogElement) || typeof dialog.showModal !== 'function') return;
-        event.preventDefault();
-        dialog.showModal();
-        if (prefersReducedMotion) dialog.classList.add('is-visible');
-        else requestAnimationFrame(() => dialog.classList.add('is-visible'));
-      });
-    });
-
-    document.querySelectorAll('[data-lightbox-close]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const dialogId = button instanceof HTMLElement ? button.dataset.lightboxClose : null;
-        closeDialog(dialogId ? document.getElementById(dialogId) : null);
-      });
-    });
-
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
         if (!(button instanceof HTMLElement)) return;
@@ -226,9 +183,13 @@ const galleryEntries = categories.flatMap((category) =>
       });
     });
 
-    toggleButton?.addEventListener('click', () => {
+    toggleButton?.addEventListener('click', (event) => {
+      const firstNew = cards.find(card => card.hidden &&
+        (activeFilter === 'all' || card.dataset.galleryItem === activeFilter));
       expanded = !expanded;
       applyGalleryState();
+      if (expanded && event.detail === 0) firstNew?.querySelector('a')?.focus();
+      if (!expanded) toggleButton.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     });
 
     const requestedFilter = new URLSearchParams(window.location.search).get('gallery');

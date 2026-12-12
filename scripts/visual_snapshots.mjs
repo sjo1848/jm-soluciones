@@ -161,8 +161,8 @@ async function checkHeroLinks(page, { touch = false, javaScript = true } = {}) {
 }
 
 async function galleryImageUrls(page) {
-  return page.locator('.js-lightbox-dialog img').evaluateAll((images) => {
-    const lightbox = images.map((image) => image.src);
+  return page.locator('#gallery-grid [data-zoom]').evaluateAll((links) => {
+    const lightbox = links.map(link => new URL(link.dataset.zoom, document.baseURI).href);
     const otherImages = [...document.images].filter((image) => !image.closest('.js-lightbox-dialog'));
     const ordinary = new Set(otherImages.flatMap((image) => [
       image.src,
@@ -293,8 +293,9 @@ async function checkGallery(page, width, requestedImages) {
 
   await page.getByRole('button', { name: 'Ver todos', exact: true }).click();
   assert.equal(await cards.count(), limit);
-  await page.getByRole('button', { name: 'Ver más fotos' }).click();
+  await page.getByRole('button', { name: 'Ver más fotos' }).press('Enter');
   assert.equal(await cards.count(), 24);
+  assert.ok(await cards.nth(limit).locator('a').evaluate(a => a === document.activeElement));
   await page.getByRole('button', { name: 'Tableros y cajas' }).click();
   assert.equal(await cards.count(), Math.min(await page.locator('[data-gallery-item="tableros-sectorizacion"]').count(), limit));
   await page.getByRole('button', { name: 'Ver todos', exact: true }).click();
@@ -304,7 +305,7 @@ async function checkGallery(page, width, requestedImages) {
   const first = cards.first().locator('a');
   const dialogId = await first.getAttribute('data-lightbox-open');
   const zoom = page.locator(`#${dialogId} img`);
-  const expectedImage = await zoom.evaluate((image) => image.src);
+  const expectedImage = new URL(await first.getAttribute('data-zoom'), page.url()).href;
   assert.ok(exclusive.includes(expectedImage));
   const [imageResponse] = await Promise.all([
     page.waitForResponse((response) => response.url() === expectedImage),
@@ -316,9 +317,22 @@ async function checkGallery(page, width, requestedImages) {
   assert.deepEqual(exclusive.filter((url) => requestedImages.has(url)), [expectedImage]);
   const lightbox = page.locator('dialog.js-lightbox-dialog[open]');
   await lightbox.getByRole('button', { name: 'Cerrar imagen ampliada' }).waitFor();
+  assert.equal(await lightbox.locator('[data-count]').innerText(), '1 / 24');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await lightbox.locator('[data-count]').innerText(), '24 / 24');
+  await lightbox.locator('[data-next]').click();
+  assert.equal(await lightbox.locator('[data-original]').getAttribute('href'), await first.evaluate(a => a.href));
   await page.keyboard.press('Escape');
   await lightbox.waitFor({ state: 'hidden' });
   if (width !== 390) assert.ok(await first.evaluate((el) => el === document.activeElement));
+  await page.getByRole('button', { name: 'Tableros y cajas', exact: true }).click();
+  await first.click();
+  await page.keyboard.press('ArrowRight');
+  const filtered = page.locator('[data-gallery-item="tableros-sectorizacion"]');
+  assert.equal(await lightbox.locator('[data-count]').innerText(), `2 / ${await filtered.count()}`);
+  assert.equal(await lightbox.locator('[data-caption]').innerText(), await filtered.nth(1).locator('figcaption').innerText());
+  await lightbox.locator('[data-close]').click();
+  await page.getByRole('button', { name: 'Ver todos', exact: true }).click();
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
@@ -376,7 +390,7 @@ async function checkPages(page) {
   }
   for (const [slug, name] of zones) {
     await open(page, `/zona/${slug}/`);
-    assert.equal(await page.locator('main h1').innerText(), `Electricista en ${name}`);
+    assert.equal((await page.locator('main h1').innerText()).replace(/\s+/g, ' '), `Electricista en ${name}`);
     assert.equal(await page.title(), `Electricista en ${name} | JM Soluciones Eléctricas`);
     assert.equal(await page.locator('main h2').innerText(), 'Servicios eléctricos');
     assert.deepEqual(await texts(page.locator('main ul').first().locator('li')), services.map(([, title]) => title));
@@ -387,6 +401,27 @@ async function checkPages(page) {
     await checkMessage(page.locator('[data-main-budget]'), message, 'zona');
     await checkCommon(page, message, 'zona');
   }
+
+  await open(page, '/zona/godoy-cruz/');
+  await page.locator('.zone-services a').nth(1).click();
+  await page.locator('[data-main-budget]').click();
+  const guide = page.locator('dialog[data-service-guide][open]');
+  for (const name of ['Casa', 'Cambiar térmicas o disyuntores', 'Continuar']) {
+    await guide.getByRole('button', { name, exact: true }).click();
+  }
+  const location = name => guide.getByRole('button', { name, exact: true });
+  assert.equal(await location('Godoy Cruz').getAttribute('aria-pressed'), 'true');
+  await location('Guaymallén').click();
+  assert.equal(await location('Godoy Cruz').getAttribute('aria-pressed'), 'false');
+  await location('Continuar').click();
+  await location('Fecha a coordinar').click();
+  const link = guide.getByRole('link', { name: 'Enviar consulta por WhatsApp' });
+  await link.waitFor();
+  const message = new URL(await link.getAttribute('href')).searchParams.get('text');
+  assert.match(message, /Trabajo: Tablero eléctrico/);
+  assert.match(message, /Ubicación: Guaymallén/);
+  assert.match(message, /Origen web: servicio-detalle/);
+  await page.keyboard.press('Escape');
 
   await open(page, '/404.html');
   assert.equal(await page.title(), 'Página no encontrada | JM Soluciones Eléctricas');

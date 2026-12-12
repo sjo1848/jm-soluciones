@@ -1,7 +1,7 @@
 import { serviceGuideContent as content } from '../content/service-guide';
 import {
   buildServiceGuideWhatsAppUrl, changeGuideNeed, changeGuideZone, getGuideScopeLabels,
-  isServiceGuideNeed, limitGuideText, optionLabel, summarizeGuide, toggleGuideScope, type ServiceGuideSelection,
+  zoneFromReferral, isServiceGuideNeed, limitGuideText, optionLabel, summarizeGuide, toggleGuideScope, type ServiceGuideSelection,
 } from './service-guide';
 import { isWhatsAppSource, type WhatsAppSource } from './whatsapp';
 
@@ -219,7 +219,8 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     moving = closing = editing = false;
     source = origin;
     const initialNeed = link.dataset.budgetNeed ?? dialog.dataset.need;
-    const initialZone = dialog.dataset.zone;
+    const initialZone = dialog.dataset.zone ??
+      (dialog.dataset.need ? zoneFromReferral(document.referrer, location.origin) : undefined);
     selection = {
       scope: [],
       need: isServiceGuideNeed(initialNeed) ? initialNeed : undefined,

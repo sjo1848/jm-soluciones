@@ -8,6 +8,8 @@
 
 - Medición del 2026-12-12 en #27. El cambio de altura adelantaba la descarga del retrato de Servicios en 390 × 844. Se redujo la anticipación del observador de 360 a 120 px y se agregó cobertura de regresión.
 
+- 2026-12-12 · [Cobre en el recorrido completo](ui-ux/cobre.md). PR #28 e issue #27. Cuatro fichas de servicio, seis zonas, 404, navegación móvil, visor de obras y sugerencia editable de zona en el presupuesto.
+
 ## Objetivo
 
 Mantener una referencia unica de contexto para producto, contenido y despliegue.

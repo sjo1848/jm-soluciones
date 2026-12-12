@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { serviceGuideContent as content, type ServiceGuideNeed } from '../content/service-guide';
 import {
   budgetLinkAttributes, buildServiceGuideMessage, buildServiceGuideWhatsAppUrl, changeGuideNeed,
-  changeGuideZone, getServiceGuideNeed, getServiceGuideZone, summarizeGuide, toggleGuideScope,
+  changeGuideZone, getServiceGuideNeed, getServiceGuideZone, zoneFromReferral, summarizeGuide, toggleGuideScope,
   type ServiceGuideSelection,
 } from './service-guide';
 import { buildWhatsAppUrl } from './whatsapp';
@@ -107,4 +107,16 @@ describe('asistente de presupuesto', () => {
     expect(getServiceGuideZone('chacras-de-coria')).toBe('chacras-de-coria');
     expect(getServiceGuideZone('zona-desconocida')).toBeUndefined();
   });
+});
+
+it('sugiere solo zonas del sitio de origen y conserva sus equivalencias', () => {
+  const origin = 'https://jm.example';
+  const from = (path: string) => zoneFromReferral(origin + path, origin);
+  expect(from('/zona/godoy-cruz/')).toBe('godoy-cruz');
+  expect(from('/zona/ciudad/?theme=light')).toBe('capital');
+  expect(from('/zona/lujan-de-cuyo/')).toBe('lujan');
+  for (const path of ['', '.invalid/zona/ciudad/', '/zona/otra/', '/zona/ciudad/extra/', '/zona/desconocida/']) {
+    expect(from(path)).toBeUndefined();
+  }
+  expect(zoneFromReferral('', origin)).toBeUndefined();
 });

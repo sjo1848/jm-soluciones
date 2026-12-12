@@ -70,9 +70,6 @@ a:focus-visible, summary:focus-visible, button:focus-visible, video:focus-visibl
 }
 .skip-link:focus { transform: none; }
 .container-shell { margin-inline: auto; width: calc(100% - 2 * var(--gutter)); }
-.main-with-header-offset { padding-top: calc(var(--site-header-offset) + 4vw + 24px); }
-.main-with-header-offset :is(h1,h2) { font-weight: 500; }
-.main-with-header-offset :is(figure,.rounded-3xl,.rounded-2xl) { border-radius: 2px; }
 .electric-cta,.electric-cta-secondary {
   border-radius: 3px;
   font-weight: 600;
@@ -91,9 +88,6 @@ a:focus-visible, summary:focus-visible, button:focus-visible, video:focus-visibl
   color: #fff;
   box-shadow: 0 0 0 1px #fff6;
 }
-.js-lightbox-dialog { overflow: hidden; }
-.js-lightbox-dialog::backdrop { background: #090906ed; }
-.js-lightbox-dialog img { border-radius: 0; }
 @media (width < 768px) {
   :root { --site-header-offset: 68px; }
   .mobile-action-space { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }

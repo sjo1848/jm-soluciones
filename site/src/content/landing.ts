@@ -324,6 +324,12 @@ export const landingContent: LandingContent = {
 export const editorialCopy = {
   services: 'Servicios eléctricos',
   serviceDetails: 'Ver detalles',
+  coverage: 'Cobertura',
+  serviceRegion: 'en Mendoza',
+  zoneHeading: 'Electricista en',
+  closePhoto: 'Cerrar imagen ampliada',
+  photoCollection: 'Trabajos de JM',
+  originalPhoto: 'Abrir original',
   serviceScope: 'Qué incluye',
   gallery: 'Nuestros trabajos',
   galleryAll: 'Ver todos',
