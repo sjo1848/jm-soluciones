@@ -1,4 +1,5 @@
 ---
+import { wirePath } from '../../utils/conductor';
 import { budgetLinkAttributes } from '../../utils/service-guide';
 import '../../styles/professional.css';
 import { landingContent } from '../../content/landing';
@@ -30,9 +31,8 @@ const navLinks = [
 
   <div class="site-header-inner container-shell flex items-center justify-between gap-4 py-2.5">
     <a href="/" class="signature" aria-label={`${brandName}, inicio`}>
-      <svg viewBox="0 0 81 44" fill="none" aria-hidden="true">
-        <path d="M4 26v1a12 12 0 0 0 24 0V4h8l18 33L72 4h5v35" stroke="currentColor" stroke-width="5" />
-        <path d="M37 39V20l9 17" stroke="currentColor" stroke-width="4" />
+      <svg viewBox="30 42 720 396" fill="none" aria-hidden="true">
+        <path d={wirePath} stroke="currentColor" stroke-width="46" />
       </svg>
       <span>{brandName.replace(/^JM /, '')}</span>
     </a>

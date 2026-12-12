@@ -4,6 +4,8 @@
 
 - [Cobre](ui-ux/cobre.md) continúa el PR #25 bajo [#27](https://github.com/sjo1848/jm-soluciones/issues/27). Firma gráfica interactiva, portada manual, galería editorial, catálogo con fotos y cierre «Contanos qué proyecto tenés en mente». Se conservan las rutas, el asistente y la atribución de WhatsApp. La compilación candidata se evalúa separada de producción.
 
+- Revisión del 2026-12-12 en el PR #28. Firma compartida, pulso alineado, jerarquía móvil y encuadre de la obra. Pruebas de navegación táctil y proporciones en [Cobre](ui-ux/cobre.md). La evaluación externa se limita a una vista previa independiente de main.
+
 ## Objetivo
 
 Mantener una referencia unica de contexto para producto, contenido y despliegue.

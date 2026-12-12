@@ -39,6 +39,7 @@ async function current(page, value) {
       visible: node.getBoundingClientRect().height > 0 && getComputedStyle(node).opacity === '1',
     }));
     assert.match(state.path, names[value]);
+    assert.equal(await image.getAttribute('data-work'), String(value), 'Encuadre de la foto activa');
     assert.ok(state.loaded && state.visible && state.described, JSON.stringify(state));
     assert.ok(await next(page).isEnabled() && await previous(page).isEnabled());
   });
@@ -64,6 +65,11 @@ async function shot(browser, baseUrl, outputDir, width, height) {
   await mark.locator('canvas[data-pulse]').waitFor();
   assert.equal(await mark.locator('button').isVisible(), false, 'Sin efecto animado al reducir movimiento');
   assert.equal(await mark.locator('canvas').first().evaluate(el => el.width > 0), true);
+  assert.ok(await mark.evaluate(el => {
+    const { width, height } = el.querySelector('svg').viewBox.baseVal;
+    return [...el.querySelectorAll('canvas')].every(canvas =>
+      Math.abs(canvas.height - canvas.width * height / width) < 1);
+  }), 'El cobre y la luz comparten las proporciones del dibujo');
   const alternatives = await assets(page);
   assert.equal(requests.some((path) => alternatives.some((item) => item.has(path))), false);
   assert.equal(await hero(page).locator('img[data-hero-layer]').count(), 2);
@@ -101,6 +107,14 @@ async function shot(browser, baseUrl, outputDir, width, height) {
       await current(page, 0);
       await page.evaluate(() => document.fonts.ready);
       await image.evaluate((img) => img.decode());
+      const replay = await mark.locator('button').boundingBox();
+      const picture = await hero(page).locator('.showcase').boundingBox();
+      assert.ok(replay && replay.width >= 44 && replay.height >= 44);
+      assert.ok(replay.x >= 0 && replay.x + replay.width <= width);
+      assert.ok(replay.y + replay.height <= picture.y, 'La firma no invade la fotografía');
+      assert.ok(picture.y <= height * .86, 'La obra ya se ve en la primera pantalla');
+      assert.equal(await mark.locator('path').first().getAttribute('d'),
+        await page.locator('.signature path').first().getAttribute('d'), 'La cabecera y la firma comparten trazo');
       await page.screenshot({ path: `${outputDir}/portada-${width}.png` });
     }
     await scroll('#proceso');
@@ -222,6 +236,35 @@ async function verifyManual(browser, baseUrl) {
   await context.close();
 }
 
+async function verifySwipe(browser, baseUrl) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(baseUrl);
+    await current(page, 0);
+    const client = await context.newCDPSession(page);
+    const swipe = async (x, y, dx, dy) => {
+      const send = (type, touchPoints) => client.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await send('touchStart', [{ x, y }]);
+      for (let i = 1; i <= 5; i++) {
+        await send('touchMove', [{ x: x + dx * i / 5, y: y + dy * i / 5 }]);
+      }
+      await send('touchEnd', []);
+    };
+    await swipe(285, 660, -175, 5);
+    await current(page, 1);
+    await swipe(95, 660, 175, -5);
+    await current(page, 0);
+    await swipe(195, 660, 10, -145);
+    await page.waitForFunction(() => scrollY > 40);
+    await current(page, 0);
+  } finally {
+    await context.close();
+  }
+}
+
 async function verifyImageFailure(browser, baseUrl) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
@@ -291,6 +334,7 @@ export async function verifyHeroPhotos(browser, baseUrl, outputDir) {
     await shot(browser, baseUrl, outputDir, width, height);
   }
   await verifyManual(browser, baseUrl);
+  await verifySwipe(browser, baseUrl);
   await verifyImageFailure(browser, baseUrl);
   for (const [width, height] of [[390, 844], [1440, 900]]) {
     await recordTransitions(browser, baseUrl, outputDir, width, height);

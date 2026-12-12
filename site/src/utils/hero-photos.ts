@@ -32,6 +32,7 @@ export function initHeroPhotos(hero: HTMLElement) {
       return;
     }
     const photo = photos[requested];
+    pending.dataset.work = String(requested);
     pending.sizes = first.sizes;
     pending.srcset = photo.srcset;
     pending.src = photo.src;
@@ -60,6 +61,25 @@ export function initHeroPhotos(hero: HTMLElement) {
       fade = active.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
     }
   }
+
+  // Keep native vertical scroll, edge navigation and pinch zoom available.
+  const scene = hero.querySelector<HTMLElement>('.scene')!;
+  let origin: Touch | undefined;
+  scene.addEventListener('touchstart', ({ touches }) => {
+    const touch = touches[0];
+    origin = touches.length === 1 && touch.clientX > 24 && touch.clientX < innerWidth - 24
+      ? touch : undefined;
+  }, { passive: true });
+  scene.addEventListener('touchcancel', () => { origin = undefined; });
+  scene.addEventListener('touchend', ({ changedTouches }) => {
+    const from = origin;
+    origin = undefined;
+    const to = changedTouches[0];
+    if (!from || from.identifier !== to.identifier) return;
+    const dx = to.clientX - from.clientX;
+    const dy = to.clientY - from.clientY;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 2 * Math.abs(dy)) void select(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   hero.querySelector('[data-hero-prev]')!.addEventListener('click', () => void select(-1));
   hero.querySelector('[data-hero-next]')!.addEventListener('click', () => void select(1));

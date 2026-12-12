@@ -4,15 +4,23 @@
 
 ## Idea y recorrido
 
-JM aparece como una firma de cobre. Una línea continua se abre en hebras y un pulso de luz recorre las iniciales. La línea regresa al cierre como un relieve inspirado en la cordillera. Es una interpretación gráfica de la marca. Las fotos muestran trabajos de JM y llevan pies tomados del catálogo. No se atribuye a las imágenes una relación de antes y después.
+JM aparece como una firma de cobre. Dos trazos de cobre se abren en hebras y un pulso de luz recorre las iniciales. La línea regresa al cierre como un relieve inspirado en la cordillera. Es una interpretación gráfica de la marca. Las fotos muestran trabajos de JM y llevan pies tomados del catálogo. No se atribuye a las imágenes una relación de antes y después.
 
 La primera composición superponía la propuesta comercial a un local terminado. La línea LED competía con las letras y se perdía el detalle de los colgantes al oscurecer la foto. En la versión elegida cada parte ocupa su espacio. Desde la primera pantalla se puede pedir presupuesto, ver servicios o ir directamente a WhatsApp, sin esperar el dibujo.
 
-- **Firma.** Dos capas de Canvas. La primera proyecta 46 hebras sobre una curva compartida con el SVG inicial. La segunda desplaza un punto de luz durante 3,1 segundos. La firma admite repetición con el botón Encender, teclado o toque sobre el dibujo. La perspectiva responde al puntero. No hay sonido, reproductor de video, temporizador permanente ni dependencia gráfica.
-- **Portada fotográfica.** La foto del local aparece a continuación, con un acercamiento que se deshace al recorrer la página. Las flechas permiten consultar trabajo en seco, tablero y canalización. Solo se solicita la siguiente versión de portada al elegirla. Una miniatura del mismo trabajo puede estar presente en la galería. Si falla la descarga se conserva la foto anterior. El texto y las acciones no se mueven.
+- **Firma.** Dos capas de Canvas. La primera proyecta 46 hebras sobre el mismo dibujo que usan la cabecera y el SVG inicial. La segunda desplaza un punto de luz durante 2,45 segundos. La firma admite repetición con el botón Encender, teclado o toque sobre el dibujo. La perspectiva responde al puntero. No hay sonido, reproductor de video, temporizador permanente ni dependencia gráfica.
+- **Portada fotográfica.** La foto del local aparece a continuación, con un acercamiento que se deshace al recorrer la página. Las flechas y el gesto horizontal sobre la foto permiten consultar trabajo en seco, tablero y canalización. Solo se solicita la siguiente versión de portada al elegirla. Una miniatura del mismo trabajo puede estar presente en la galería. Si falla la descarga se conserva la foto anterior. El texto y las acciones no se mueven.
 - **Servicios.** En escritorio el catálogo cambia la foto según el servicio bajo el puntero o con foco. En móvil se priorizan los enlaces y se muestra al instalador en obra. Se conservan la guía adaptativa, las cuatro fichas y la vía de orientación.
 - **Trabajos y cobertura.** Galería de 24 imágenes con ritmo asimétrico, filtros y ampliación. Las seis zonas siguen siendo enlaces a páginas independientes. El cierre mantiene literalmente «Contanos qué proyecto tenés en mente» y el origen final.
 - **Accesibilidad.** Con movimiento reducido se mantiene la firma estática, se omiten reproducción y transformaciones y las fotos cambian sin transición. Sin JS se conserva el trazo SVG, la primera foto, el contenido, los enlaces directos de contacto, las fichas y todas las imágenes de la galería. La guía interactiva requiere JS. Los efectos vinculados al recorrido son mejoras progresivas en navegadores compatibles.
+
+## Revisión de la portada · 12 de diciembre de 2026
+
+La onda cursiva de e55043e permitía leer una sola letra. Se separaron el gancho de la J y los apoyos de la M. La cabecera usa la misma geometría sin textura. El pulso y el cobre toman las dimensiones del SVG para que coincidan incluso al redimensionar. Se redujeron la inclinación y el acercamiento de la primera foto. El encuadre de las luminarias pertenece a esa foto, incluso al regresar por la flecha anterior.
+
+En Chromium a 390 × 844, el botón de presupuesto subió de 580 a 434 px y la foto de 712 a 554 px desde el borde superior. Un primer ensayo la situaba a 593 px y dejaba un colgante fuera. A 1440 × 900 la foto pasó de 747 a 576 px. Son mediciones de composición, sin inferencia sobre ventas o reconocimiento de marca.
+
+El gesto táctil exige 48 px y una distancia horizontal mayor al doble de la vertical. Se excluyen los bordes y el gesto con varios dedos. Los eventos pasivos dejan disponible el desplazamiento nativo. El control automatizado usa eventos táctiles de Chromium, recorre dos sentidos y verifica que un movimiento vertical desplaza la página conservando la foto.
 
 ## Investigación y decisiones
 
