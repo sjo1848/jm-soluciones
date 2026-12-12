@@ -66,7 +66,7 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
           {service.heading}
         </h1>
         <p class="text-pretty text-lg leading-relaxed text-[var(--color-text-muted)] md:text-xl">
-          {service.description}
+          {service.detailDescription ?? service.description}
         </p>
         <div class="mt-5">
         <a

@@ -1,5 +1,7 @@
 # Publicación y rollback del candidato de JM Soluciones
 
+Documento histórico de la publicación de #17. El [procedimiento vigente de publicación conjunta](publicacion-conjunta-21-23.md) identifica la pila #21 y #23 y las once canónicas del nuevo candidato.
+
 La revisión del issue #17 parte del PR #16 en `609317a6bfb6eb61c60d29ee24a38a4ea62acd76`. La base observada de `main` y de producción es `0a00f7f4473582f72d5d3b51142fb18b7e2585d4`. El PR de implementación registra los heads completos, el árbol del candidato, el CI conjunto y la evidencia local.
 
 La combinación usa primero la pila #9 → #14 → #16 → issue #17 y luego incorpora #11 para SEO y #12 para dependencias. La rama de validación se usa para ejecutar CI. La promoción del árbol requiere revisión final y autorización explícita del usuario.

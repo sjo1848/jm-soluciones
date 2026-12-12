@@ -10,7 +10,7 @@ import FinalCta from '../components/sections/FinalCta.astro';
 import Footer from '../components/sections/Footer.astro';
 import FloatingWhatsapp from '../components/sections/FloatingWhatsapp.astro';
 import MobileActionBar from '../components/sections/MobileActionBar.astro';
-import { landingContent } from '../content/landing';
+import { heroPhotos, landingContent } from '../content/landing';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { buildLandingPageSchema } from '../utils/seo';
 
@@ -19,29 +19,12 @@ const galleryImages = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true },
 );
 
-const resolveGalleryImage = (preferredFilenames: string[]) => {
-  for (const filename of preferredFilenames) {
-    const match = Object.keys(galleryImages).find((path) => path.endsWith(`/${filename}`));
-    if (match) return galleryImages[match].default;
-  }
+const heroImages = heroPhotos.map(({ file, label }) => {
+  const path = Object.keys(galleryImages).find((item) => item.endsWith(`/${file}`));
+  if (!path) throw new Error(`Falta la foto de portada: ${file}`);
+  return { image: galleryImages[path].default, label };
+});
 
-  const fallback = Object.keys(galleryImages)[0];
-  if (!fallback) {
-    throw new Error('No hay imágenes disponibles en src/assets/gallery.');
-  }
-  return galleryImages[fallback].default;
-};
-
-const heroBg = resolveGalleryImage([
-  'construccion-seco-vista-general.jpeg',
-  'obra-tradicional-cableado-de-losa.jpeg',
-  'local-comercial-colgantes-y-rieles.jpg',
-]);
-
-const whatsappBaseUrl = buildWhatsAppUrl(
-  landingContent.contact.whatsapp,
-  landingContent.cta.whatsappMessage,
-);
 const whatsappHeroUrl = buildWhatsAppUrl(
   landingContent.contact.whatsapp,
   landingContent.cta.whatsappMessage,
@@ -61,7 +44,7 @@ const whatsappFloatingUrl = buildWhatsAppUrl(
 // const instagramUrl = import.meta.env.PUBLIC_INSTAGRAM_URL ?? '';
 const siteUrl = import.meta.env.PUBLIC_SITE_URL;
 const canonical = siteUrl ? new URL('/', siteUrl).toString() : Astro.url.toString();
-const schema = buildLandingPageSchema(landingContent, new URL(canonical), whatsappBaseUrl);
+const schema = buildLandingPageSchema(landingContent, new URL(canonical));
 ---
 
 <BaseLayout
@@ -80,7 +63,7 @@ const schema = buildLandingPageSchema(landingContent, new URL(canonical), whatsa
     ctaLabel={landingContent.cta.primaryLabel}
     servicesLinkLabel={landingContent.hero.servicesLinkLabel}
     whatsappLinkLabel={landingContent.hero.whatsappLinkLabel}
-    backgroundImage={heroBg}
+    photos={heroImages}
   />
   <TrustBar />
   <Services />

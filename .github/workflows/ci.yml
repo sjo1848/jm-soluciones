@@ -21,6 +21,7 @@ jobs:
       - name: Install, check, test and build (containerized)
         run: >
           docker run --rm
+          -e PUBLIC_SITE_URL=https://jm-soluciones.pages.dev
           -v "$GITHUB_WORKSPACE/site":/app
           -w /app
           node:24-alpine
@@ -28,6 +29,11 @@ jobs:
 
       - name: Dist integrity checks
         run: ./scripts/check_dist_integrity.sh
+
+      - name: SEO and operational checks
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts
+          python3 scripts/check_release_seo.py https://jm-soluciones.pages.dev --dist site/dist
 
       - name: Gallery readiness (allow missing in CI)
         run: ./scripts/check_gallery_assets.sh --allow-missing

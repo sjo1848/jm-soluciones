@@ -24,6 +24,8 @@ const seoKeywords =
   import.meta.env.PUBLIC_SEO_KEYWORDS ??
   'electricidad para obras y refacciones mendoza, instalaciones eléctricas mendoza, reparacion tableros electricos mendoza, cableado electrico mendoza, electricista en mendoza';
 
+const safetyNotice = 'Si hay humo, fuego o peligro inmediato, alejate y contactá a emergencias. No esperes una respuesta por WhatsApp.';
+
 export const landingContent: LandingContent = {
   brand: {
     name: businessName,
@@ -60,8 +62,10 @@ export const landingContent: LandingContent = {
       title: 'Obras y refacciones',
       heading: 'Instalaciones eléctricas para obras y refacciones en Mendoza',
       seoTitle: 'Instalaciones eléctricas para obras y refacciones en Mendoza | JM Soluciones Eléctricas',
-      seoDescription: 'Instalaciones eléctricas para obras nuevas, ampliaciones y reformas.',
+      seoDescription: 'Instalaciones eléctricas para obras nuevas, ampliaciones y refacciones en Mendoza. Tableros, cableado y circuitos. Pedí presupuesto por WhatsApp.',
+      cardDescription: 'Instalaciones eléctricas para obras nuevas, ampliaciones y reformas.',
       description: 'Hacemos tableros, cableado y circuitos para obras nuevas, ampliaciones y reformas. Si el trabajo lo permite, coordinamos por etapas.',
+      detailDescription: 'Hacemos tableros, cableado y circuitos para obras nuevas, ampliaciones y reformas. Si el trabajo lo permite, coordinamos por etapas. Si tenés planos o fotos de la obra, podés adjuntarlos por WhatsApp.',
       whatsappMessage: 'Hola, quisiera consultar por una obra o refacción.',
       features: [
         'Armado y ampliación de tableros',
@@ -76,8 +80,10 @@ export const landingContent: LandingContent = {
       title: 'Tableros eléctricos',
       heading: 'Reparación de tableros eléctricos en Mendoza',
       seoTitle: 'Reparación de tableros eléctricos en Mendoza | JM Soluciones Eléctricas',
-      seoDescription: 'Revisión y reparación de tableros, térmicas y disyuntores.',
+      seoDescription: 'Revisión y reparación de tableros eléctricos, térmicas, disyuntores y circuitos en Mendoza. Consultá por WhatsApp.',
+      cardDescription: 'Revisión y reparación de tableros, térmicas y disyuntores.',
       description: 'Si salta una térmica, el tablero se recalienta o falta identificar circuitos, revisamos qué pasa y te explicamos qué conviene reparar.',
+      detailDescription: `Si salta una térmica, el tablero se recalienta o falta identificar circuitos, revisamos qué pasa y te explicamos qué conviene reparar. ${safetyNotice}`,
       whatsappMessage: 'Hola, quisiera consultar por un tablero eléctrico.',
       features: [
         'Reemplazo de térmicas y disyuntores',
@@ -92,7 +98,8 @@ export const landingContent: LandingContent = {
       title: 'Instalaciones eléctricas',
       heading: 'Instalaciones eléctricas para viviendas y comercios en Mendoza',
       seoTitle: 'Instalaciones eléctricas para viviendas y comercios en Mendoza | JM Soluciones Eléctricas',
-      seoDescription: 'Cableado, iluminación, tomas y circuitos para viviendas y comercios.',
+      seoDescription: 'Instalación de iluminación, tomacorrientes, cableado y circuitos para viviendas y comercios en Mendoza. Pedí presupuesto por WhatsApp.',
+      cardDescription: 'Cableado, iluminación, tomas y circuitos para viviendas y comercios.',
       description: 'Instalamos tomas, llaves e iluminación, y ampliamos circuitos para equipos como hornos o aires acondicionados.',
       whatsappMessage: 'Hola, quisiera consultar por una instalación eléctrica.',
       features: [
@@ -108,8 +115,10 @@ export const landingContent: LandingContent = {
       title: 'Fallas eléctricas',
       heading: 'Fallas eléctricas y cortocircuitos en Mendoza',
       seoTitle: 'Fallas eléctricas y cortocircuitos en Mendoza | JM Soluciones Eléctricas',
-      seoDescription: 'Revisamos cortes internos, cortocircuitos y otras fallas. Consultá disponibilidad.',
+      seoDescription: 'Diagnóstico y reparación de fallas eléctricas, cortes internos y cortocircuitos en Mendoza. Consultá disponibilidad por WhatsApp.',
+      cardDescription: 'Revisamos cortes internos, cortocircuitos y otras fallas. Consultá disponibilidad.',
       description: 'Revisamos qué parte de la instalación está fallando y qué hace falta reparar. Consultá disponibilidad.',
+      detailDescription: `Revisamos qué parte de la instalación está fallando y qué hace falta reparar. Consultá disponibilidad. ${safetyNotice}`,
       whatsappMessage: 'Hola, quisiera consultar por una falla eléctrica.',
       features: [
         'Detección y aislamiento de fallas por sector',
@@ -122,11 +131,6 @@ export const landingContent: LandingContent = {
   ],
   zones: ['Ciudad de Mendoza', 'Godoy Cruz', 'Guaymallén', 'Las Heras', 'Luján de Cuyo', 'Chacras de Coria'],
   localZones: [
-    {
-      slug: 'capital',
-      name: 'Capital',
-      description: 'Instalaciones, tableros y reparaciones eléctricas en el microcentro y barrios de Capital. Consultanos por tu obra o refacción.',
-    },
     {
       slug: 'godoy-cruz',
       name: 'Godoy Cruz',
@@ -327,13 +331,11 @@ export const editorialCopy = {
   galleryShowLess: 'Ver menos fotos',
   zones: 'Trabajamos en Gran Mendoza',
   relatedZones: 'Otras zonas',
-  guideResultNote: 'Podés agregar detalles y fotos en WhatsApp.',
   guideHelp: 'No sé qué servicio necesito',
   coverageContactPrefix: 'Si estás en otra zona, consultanos por',
   whatsapp: 'WhatsApp',
-  closingNote: 'Si el trabajo lo permite, coordinamos por etapas.',
   footerLocation: 'Gran Mendoza, Mendoza.',
-  closingTitle: '¿Necesitás un electricista?',
+  closingTitle: '¿Qué trabajo necesitás hacer?',
   conditions: 'Condiciones del servicio',
   phone: 'Teléfono',
   notFoundPageTitle: 'Página no encontrada | JM Soluciones Eléctricas',
@@ -350,3 +352,10 @@ export const coverageZones = landingContent.zones.map((name) =>
 
 export const zoneWhatsAppMessage = (name: string) =>
   `Hola, quisiera consultar por un trabajo eléctrico en ${name}.`;
+
+export const heroPhotos = [
+  { file: 'construccion-seco-vista-general.jpeg', label: 'Mostrar foto 1: Obra en seco' },
+  { file: 'local-comercial-colgantes-y-rieles.jpg', label: 'Mostrar foto 2: Iluminación comercial' },
+  { file: 'tablero-sectorizado-con-protecciones.jpeg', label: 'Mostrar foto 3: Tablero eléctrico' },
+  { file: 'obra-tradicional-canalizacion-en-muro.jpeg', label: 'Mostrar foto 4: Obra tradicional' },
+] as const;

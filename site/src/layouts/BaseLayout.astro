@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { landingContent } from '../content/landing';
 import ServiceGuide from '../components/sections/ServiceGuide.astro';
 import type { ServiceGuideNeed, ServiceGuideZone } from '../content/service-guide';
 
@@ -29,13 +30,13 @@ const {
   budgetZone,
 } = Astro.props;
 
-const siteName = import.meta.env.PUBLIC_BUSINESS_NAME ?? 'JM Soluciones Electricas';
+const siteName = landingContent.brand.name;
 const resolvedOgImage = canonical ? new URL(ogImage, canonical).toString() : ogImage;
 const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
 ---
 
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="es-AR" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <script is:inline>

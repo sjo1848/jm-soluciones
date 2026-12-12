@@ -127,12 +127,39 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - Se midió la carga inicial de la galería y se probó la descarga de la imagen ampliada al abrirla. El PR registra las métricas y las trazas.
 - El [procedimiento de publicación y rollback](deploy/publicacion-candidato-17.md) documenta la promoción del árbol conjunto y los bloqueantes de Production.
 
+### 2026-12-08 — Hero fotográfico y presupuesto adaptativo (issue #20)
+
+- El candidato desde producción incorpora cuatro fotos en la portada, cinco pasos de presupuesto con revisión editable y el título de cierre «¿Qué trabajo necesitás hacer?».
+- El acceso directo y la atribución conservan el contrato vigente. Las respuestas del asistente se mantienen en memoria hasta cerrar la sesión.
+
+### 2026-12-09 — Última iteración UX del PR #21
+
+- El candidato concentra la protección del fondo sobre el texto del hero y agrupa los datos opcionales del alcance en un desplegable. El mensaje y los controles de navegación conservan el comportamiento aprobado.
+
+### 2026-12-10 — SEO de fichas y consolidación de Capital (issue #22)
+
+- El candidato separado parte del PR #21 y conserva su interfaz. Actualiza metadatos y los párrafos aprobados de las fichas, retira el enlace al alias y propone HTTP 301 de Capital a Ciudad.
+- El grafo usa una identidad Electrician común, mantiene las seis zonas y verifica referencias en las once canónicas. La validación HTTP requiere soporte para `_redirects`.
+- Producción seguía sirviendo las doce rutas del inventario previo. La preferencia de Google y los datos de tráfico de Capital requieren Search Console antes de una publicación autorizada.
+
+### 2026-12-10 — Medición y preparación orgánica ARS 0 (issue #7)
+
+- Registro privado con consultas, presupuestos, aceptaciones y cobros por separado. El informe distingue canal de adquisición, CTA y recorrido.
+- Las plantillas públicas están vacías. Los ejemplos son sintéticos y el generador los rechaza. La migración conserva únicamente hechos verificables.
+- Piloto de 30 días con oferta publicada y metas comerciales. La activación efectiva depende de los canales autorizados y de la verificación del Perfil de Empresa.
+
+### 2026-12-10 — Revisión previa a la publicación conjunta
+
+- Se verificaron en lectura GitHub, el despliegue de Production, la URL canónica configurada y Node 24.23.0.
+- El [procedimiento conjunto](deploy/publicacion-conjunta-21-23.md) fija una única actualización de `main`, validación de 11 canónicas y rollback al despliegue activo inmediatamente anterior.
+- La [revisión de dependencias](deploy/revision-dependencias-21-23.md) documenta los avisos de la cadena de compilación y el riesgo residual.
+
 ## Pendientes priorizados
 
-1. Aplicar `PUBLIC_SITE_URL=https://jm-soluciones.pages.dev` al próximo build autorizado en el proyecto existente.
-2. Validar la referencia comercial y la cuenta de WhatsApp con JM.
-3. Ejecutar el preflight con la URL de producción. Integrar y publicar con autorización explícita y validar el resultado según el procedimiento de lanzamiento.
-4. Registrar consultas, presupuestos, trabajos y facturación desde la primera activación.
+1. Completar el recorrido en celular y confirmar recepción real en la cuenta de JM.
+2. Documentar la revisión de Capital con Search Console si hay acceso, o el riesgo SEO residual si el dato sigue desconocido.
+3. Confirmar el SHA y la autorización para publicar. Ejecutar la validación y el rollback según el procedimiento conjunto.
+4. Registrar consultas, presupuestos, trabajos y cobros desde la primera activación.
 
 ### 2026-12-07 — Remediación de dependencias
 

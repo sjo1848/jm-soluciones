@@ -1,6 +1,6 @@
 # Activación comercial con ARS 0
 
-Material para [issue #7](https://github.com/sjo1848/jm-soluciones/issues/7). Antes de usarlo, confirmar servicios prioritarios, zonas, disponibilidad y responsable del WhatsApp. Reemplazar los campos entre corchetes con datos reales. Compartir la landing una vez validado el lanzamiento. Para las primeras consultas se puede usar el WhatsApp comercial directamente.
+Material del [issue #7](https://github.com/sjo1848/jm-soluciones/issues/7). La preparación usa la oferta publicada de cuatro servicios y seis zonas. El interés de cada segmento, la disponibilidad y la capacidad son hipótesis por verificar. Reemplazá los campos entre corchetes con datos reales antes de usar las piezas.
 
 ## Mensajes comerciales
 
@@ -36,8 +36,28 @@ Material para [issue #7](https://github.com/sjo1848/jm-soluciones/issues/7). Ant
 
 Usar una foto propia autorizada, recortada para evitar domicilios, rostros y datos de terceros. Para el Perfil de Empresa de Google, publicar cuando JM tenga acceso confirmado.
 
+## Activación de 30 días
+
+| Semana | Trabajo |
+| --- | --- |
+| 1 | Identificar 50 empresas públicas entre estudios, constructoras, oficios aliados, administradores y comercios. Verificar sitio, ubicación, pertinencia y canal institucional. Eliminar duplicados y registrar el estado en un archivo privado. |
+| 2 | Con un remitente autorizado, iniciar hasta cinco contactos individuales por día hábil. Personalizar la primera frase por prospecto. Hacer un único seguimiento a los 5–7 días hábiles si no hubo negativa. Cerrar después del seguimiento. |
+| 3–4 | Revisar respuestas, consultas calificadas, presupuestos aceptados y cobros. Ajustar los segmentos según los resultados. |
+
+**Mensaje para obras**
+
+> Hola, soy [nombre], de JM Soluciones Eléctricas. Trabajamos en instalaciones eléctricas para obras y refacciones en Gran Mendoza. Les comparto nuestra web por si necesitan cotizar un trabajo: https://jm-soluciones.pages.dev/servicios/electricidad-para-obras-y-refacciones-mendoza/ . Saludos.
+
+**Mensaje para comercio**
+
+> Hola, soy [nombre], de JM Soluciones Eléctricas. Realizamos instalaciones, iluminación y reparaciones eléctricas para comercios en Gran Mendoza. Les dejo nuestra web por si necesitan consultar un trabajo: https://jm-soluciones.pages.dev/servicios/instalaciones-electricas-domiciliarias-mendoza/ . Saludos.
+
+Metas del piloto de ARS 0 en anuncios. Identificar 50 prospectos, conseguir 20 consultas calificadas, enviar 10 presupuestos y lograr 3 aceptaciones. Son objetivos de medición. La decisión sobre publicidad espera evidencia orgánica.
+
+## Preparación del Perfil de Empresa de Google
+
+Preparar nombre comercial y teléfono de la web, enlace de la portada, cuatro servicios publicados, seis zonas y fotografías reales autorizadas. Usar modalidad de área de servicio si corresponde. Comprobar si ya existe un perfil inequívoco y su acceso antes de iniciar cualquier alta o reclamo. Los horarios, la dirección pública y las reseñas requieren evidencia real. El acceso y la verificación de propietario quedan pendientes.
+
 ## Registro y seguimiento
 
-Usar una copia privada del [registro de lanzamiento](metricas/registro_lanzamiento.csv). Cargar desde la primera consulta. Conservar las primeras diez columnas para el resumen existente y usar `canal` para el origen externo conocido, por ejemplo `referido`, `cliente-anterior`, `aliado-oficio`, `whatsapp-status` o `google-business`. Copiar `origen_cta` del mensaje cuando exista. Anotar cada presupuesto enviado, cierre y monto real facturado. Usar una fila por consulta y datos mínimos para el seguimiento.
-
-Al cierre de la primera semana, comparar consultas calificadas, presupuestos, trabajos cerrados y facturación por canal. Repetir el canal que generó oportunidades verificables. Mantener el presupuesto de marketing en ARS 0 durante la validación inicial.
+Usar las [plantillas y el procedimiento de medición](metricas/README.md) en una carpeta privada. Separar canal, CTA y recorrido desde la primera consulta y registrar envío de presupuesto, aceptación y cobros por fecha. El primer informe real requiere consultas recolectadas. La activación requiere autorización y un canal institucional verificado antes del primer contacto.

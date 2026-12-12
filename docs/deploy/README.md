@@ -94,3 +94,18 @@ Registrar:
 - HTTP 200.
 - Captura de homepage.
 - Confirmacion de WhatsApp y datos de contacto.
+
+## Validación SEO del candidato dependiente del PR #21
+
+El issue #22 conserva la URL pública `https://jm-soluciones.pages.dev`. Construir con `PUBLIC_SITE_URL` apuntando a ese origen y ejecutar el gate sobre `dist` y, para los estados HTTP, sobre Cloudflare Pages. Un servidor de archivos sin soporte para `_redirects` sirve para comprobar HTML, galerías y navegación, pero la redirección requiere un servidor compatible.
+
+```bash
+python3 scripts/check_release_seo.py https://jm-soluciones.pages.dev --dist site/dist
+npx wrangler pages dev site/dist --ip 127.0.0.1 --port 18125
+# En otra terminal, con Pages local iniciado
+python3 scripts/check_release_seo.py https://jm-soluciones.pages.dev --base-url http://127.0.0.1:18125
+```
+
+Cuando se autorice publicar, seguir el [procedimiento vigente](publicacion-conjunta-21-23.md) con el SHA y árbol autorizados. El inventario esperado para este candidato es de 11 canónicas y el alias permanente de Capital a Ciudad con parámetros conservados. Validar en público ambos sufijos del alias, un 404 real, robots, sitemap y WhatsApp. Si Search Console aporta antes de publicar evidencia de preferencia por Capital o tráfico significativo en esa URL, detener la consolidación y comparar ambas rutas. La comprobación técnica del build no acredita indexación ni aparición de resultados enriquecidos.
+
+Ante un fallo crítico después de una publicación autorizada, restaurar el despliegue anterior verificado de Pages y reconciliar `main` según el procedimiento. El árbol anterior conserva ambas páginas y 12 destinos. Validar también el alias después de revertir porque una redirección HTTP 301 puede quedar en caché en clientes.

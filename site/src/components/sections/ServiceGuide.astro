@@ -1,21 +1,21 @@
 ---
 import '../../styles/service-guide.css';
-import { editorialCopy, landingContent } from '../../content/landing';
-import { serviceGuideContent, type ServiceGuideNeed, type ServiceGuideZone } from '../../content/service-guide';
+import BudgetOption from './BudgetOption.astro';
+import { landingContent } from '../../content/landing';
+import { serviceGuideContent as content, type ServiceGuideNeed, type ServiceGuideZone } from '../../content/service-guide';
 
 interface Props {
   need?: ServiceGuideNeed;
   zone?: ServiceGuideZone;
 }
-
 const { need, zone } = Astro.props;
 const { whatsapp } = landingContent.contact;
-const steps = [
-  { key: 'need', title: '¿Qué necesitás resolver?', options: serviceGuideContent.needs },
-  { key: 'zone', title: '¿En qué zona es el trabajo?', options: serviceGuideContent.zones },
-  { key: 'stage', title: '¿En qué etapa está el trabajo?', options: serviceGuideContent.stages },
-] as const;
-
+const simple = [
+  { step: 0, key: 'need', options: content.needs },
+  { step: 1, key: 'property', options: content.properties },
+  { step: 3, key: 'zone', options: content.zones },
+  { step: 4, key: 'term', options: content.terms },
+];
 const needIcons: Record<ServiceGuideNeed, string> = {
   obras: 'M2 18h20M4 18v-4a8 8 0 0 1 5-7.4M20 18v-4a8 8 0 0 0-5-7.4M9 11V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v5',
   tablero: 'M5 4h14v16H5zM9 8h6M9 12h6M9 16h6',
@@ -32,231 +32,118 @@ const needIcons: Record<ServiceGuideNeed, string> = {
       <div class="budget-header-row">
         <div>
           <h2 id="budget-title" class="budget-title">Pedí tu presupuesto</h2>
-          <p id="budget-progress-count" class="budget-counter" data-budget-counter>Paso 1 de 3</p>
+          <p id="budget-progress-count" class="budget-counter" data-budget-counter>Paso 1 de 5</p>
         </div>
         <button type="button" class="budget-close" data-budget-close aria-label="Cerrar solicitud de presupuesto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
       </div>
       <div class="budget-progress" aria-hidden="true">
-        {steps.map(() => <span data-budget-segment />)}
+        {content.review.map(() => <span data-budget-segment />)}
       </div>
     </header>
 
-    <div class="budget-scroll" data-budget-scroll>
-      {steps.map(({ key, title, options }, index) => (
-        <section class="budget-screen" data-budget-screen={index} hidden>
-          <h3 class="budget-heading" tabindex="-1" aria-describedby="budget-progress-count" data-budget-heading>{title}</h3>
-          <div class="budget-options" role="group" aria-label={title}>
-            {options.map((option) => (
-              <button type="button" class="budget-option"
-                data-question={key} data-value={option.value} aria-pressed="false">
-                {key === 'need' && (
-                  <span class="budget-option-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <path d={needIcons[option.value as ServiceGuideNeed]} />
-                    </svg>
-                  </span>
-                )}
-                <span data-budget-option-label>{option.label}</span>
-                <svg class="budget-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m5 12 4 4L19 6" />
-                </svg>
-              </button>
-            ))}
+    <div class="budget-scroll" data-budget-scroll tabindex="-1">
+      {simple.map(({ step, key, options }) => (
+        <section class="budget-screen" data-budget-screen={step} hidden>
+          <h3 id={`budget-heading-${step}`} class="budget-heading" tabindex="-1" aria-describedby="budget-progress-count" data-budget-heading>{content.headings[step]}</h3>
+          {step === 0 && <p class="budget-help">{content.introHelp}</p>}
+          {step === 1 && <p class="budget-help" data-budget-initial-help hidden>{content.introHelp}</p>}
+          {step === 4 && <p class="budget-help">{content.termHelp}</p>}
+          {step === 3 && <p id="budget-zone-error" class="budget-error" aria-live="polite"></p>}
+          <div class="budget-options" role="group" aria-labelledby={`budget-heading-${step}`} tabindex="-1" data-choice-group={key}
+            aria-describedby={step === 3 ? 'budget-zone-error' : undefined}>
+            {options.map((option) => <BudgetOption option={option} keyName={key}
+              icon={step === 0 ? needIcons[option.value as ServiceGuideNeed] : undefined} />)}
           </div>
+          {step === 3 && <>
+            <label class="budget-field" for="budget-locality">
+              <span data-locality-label>{content.locality.label}</span>
+              <input id="budget-locality" type="text" data-field="locality" data-limit={content.locality.limit}
+                placeholder={content.locality.placeholder} aria-describedby="budget-locality-help" />
+            </label>
+            <p id="budget-locality-help" class="budget-help" hidden>{content.locality.otherHelp}</p>
+          </>}
         </section>
       ))}
 
-      <section class="budget-screen" data-budget-screen="3" data-guide-result hidden>
-        <h3 class="budget-heading" tabindex="-1" aria-describedby="budget-progress-count" data-budget-heading>Tu consulta está lista</h3>
+      <section class="budget-screen" data-budget-screen="2" hidden>
+        <h3 id="budget-heading-2" class="budget-heading" tabindex="-1" aria-describedby="budget-progress-count" data-budget-heading></h3>
+        <p class="budget-help" id="budget-scope-help">{content.scopeHelp}</p>
+        <p id="budget-scope-error" class="budget-error" aria-live="polite"></p>
+        {content.needs.map(({ value }) => {
+          const { options } = content.scopes[value];
+          return <div data-scope-branch={value} hidden>
+            <div class="budget-options" role="group" tabindex="-1" data-choice-group="scope" aria-labelledby="budget-heading-2"
+              aria-describedby="budget-scope-help budget-scope-error">
+              {options.map((option) => <>
+                <BudgetOption option={option} keyName="scope" />
+                {value === 'falla' && option.value === 'recalentamiento' &&
+                  <p class="budget-safety" data-budget-safety aria-live="polite" aria-atomic="true"></p>}
+              </>)}
+            </div>
+          </div>;
+        })}
+        <details class="budget-details" data-budget-details>
+          <summary>{content.optionalDetails}</summary>
+          <div class="budget-details-content">
+            {content.needs.map(({ value }) => {
+              const { field } = content.scopes[value];
+              return field && <div data-scope-branch={value} hidden>
+                {value === 'obras' && <div class="budget-field">
+                  <label for="budget-stage">¿En qué etapa está la obra? (opcional)</label>
+                  <select id="budget-stage" data-field="stage">
+                    <option value=""></option>
+                    {content.stages.map((option) => <option value={option.value}>{option.label}</option>)}
+                  </select>
+                </div>}
+                <label class="budget-field">
+                  {field.label} (opcional)
+                  <input type="text" data-field="additional" data-limit={field.limit} placeholder={field.placeholder} />
+                </label>
+              </div>;
+            })}
+            <label class="budget-field" for="budget-details">
+              {content.details.label} (opcional)
+              <textarea id="budget-details" rows="3" data-field="details" data-limit={content.details.limit}
+                placeholder={content.details.placeholder} aria-describedby="budget-details-help budget-details-count"></textarea>
+            </label>
+            <div class="budget-field-help">
+              <p id="budget-details-help">{content.details.help}</p>
+              <span id="budget-details-count">0/{content.details.limit}</span>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="budget-screen" data-budget-screen="5" data-guide-result hidden>
+        <h3 class="budget-heading" tabindex="-1" aria-describedby="budget-progress-count" data-budget-heading>{content.headings[5]}</h3>
         <dl class="budget-answers">
-          <div><dt>Necesidad</dt><dd data-budget-answer="need"></dd></div>
-          <div><dt>Zona</dt><dd data-budget-answer="zone"></dd></div>
-          <div><dt>Etapa</dt><dd data-budget-answer="stage"></dd></div>
+          {content.review.map((label, index) => (
+            <div class="budget-answer">
+              <dt>{label}</dt>
+              <dd data-budget-answer={index}></dd>
+              <dd class="budget-edit"><button type="button" class="budget-link" data-budget-edit={index}
+                aria-label={`Editar ${label.toLowerCase()}`}>Editar</button></dd>
+            </div>
+          ))}
         </dl>
-        <p class="budget-result-note">{editorialCopy.guideResultNote}</p>
-        <a class="budget-submit electric-cta" data-guide-whatsapp target="_blank" rel="noreferrer">
-          Enviar consulta por WhatsApp
-        </a>
-        <button type="button" class="budget-link" data-budget-reset>Volver a empezar</button>
+        <p class="budget-result-note">{content.resultNote}</p>
       </section>
     </div>
 
     <footer class="budget-footer">
       <button type="button" class="budget-link" data-budget-back hidden>Volver</button>
-      <a class="budget-link budget-direct" data-budget-direct target="_blank" rel="noreferrer">
-        Consultar por WhatsApp
-      </a>
+      <a class="budget-link budget-direct" data-budget-direct target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
+      <button type="button" class="budget-submit budget-continue electric-cta" data-budget-continue hidden>Continuar</button>
+      <button type="button" class="budget-link budget-reset" data-budget-reset hidden>Volver a empezar</button>
+      <a class="budget-submit budget-send electric-cta" data-guide-whatsapp target="_blank" rel="noreferrer" hidden>Enviar consulta por WhatsApp</a>
     </footer>
   </div>
 </dialog>
 
 <script>
-  import { buildServiceGuideWhatsAppUrl, type ServiceGuideSelection } from '../../utils/service-guide';
-  import { isWhatsAppSource, type WhatsAppSource } from '../../utils/whatsapp';
-
+  import { initServiceGuide } from '../../utils/service-guide-dialog';
   const dialog = document.querySelector<HTMLDialogElement>('[data-service-guide]');
-  if (dialog && typeof dialog.showModal === 'function') {
-    const screens = [...dialog.querySelectorAll<HTMLElement>('[data-budget-screen]')];
-    const options = [...dialog.querySelectorAll<HTMLButtonElement>('[data-question]')];
-    const counter = dialog.querySelector<HTMLElement>('[data-budget-counter]')!;
-    const segments = [...dialog.querySelectorAll<HTMLElement>('[data-budget-segment]')];
-    const scrollArea = dialog.querySelector<HTMLElement>('[data-budget-scroll]')!;
-    const back = dialog.querySelector<HTMLButtonElement>('[data-budget-back]')!;
-    const direct = dialog.querySelector<HTMLAnchorElement>('[data-budget-direct]')!;
-    const submit = dialog.querySelector<HTMLAnchorElement>('[data-guide-whatsapp]')!;
-    const root = document.documentElement;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const phone = dialog.dataset.phone ?? '';
-
-    let step = 0;
-    let selection: Partial<ServiceGuideSelection> = {};
-    let source: WhatsAppSource = 'orientador';
-    let returnFocus: HTMLElement | null = null;
-    let scrollPosition = { x: 0, y: 0 };
-    let advancing = false;
-    let session = 0;
-
-    const getOption = (key: keyof ServiceGuideSelection, value: string | undefined) =>
-      options.find((option) => option.dataset.question === key && option.dataset.value === value);
-
-    function syncOptions() {
-      for (const option of options) {
-        const key = option.dataset.question as keyof ServiceGuideSelection;
-        option.setAttribute('aria-pressed', String(selection[key] === option.dataset.value));
-      }
-    }
-
-    function showStep(next: number) {
-      step = next;
-      const completed = step === 3;
-      counter.textContent = completed ? '3 de 3' : `Paso ${step + 1} de 3`;
-      direct.hidden = completed;
-      segments.forEach((segment, index) => {
-        segment.dataset.active = String(index <= step);
-      });
-      back.hidden = step === 0;
-      screens.forEach((screen, index) => { screen.hidden = index !== step; });
-      scrollArea.scrollTop = 0;
-      const screen = screens[step];
-      if (!reduceMotion.matches) {
-        screen.animate([{ opacity: 0.7, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], {
-          duration: 150,
-          easing: 'ease-out',
-        });
-      }
-      screen.querySelector<HTMLElement>('[data-budget-heading]')?.focus({ preventScroll: true });
-      if (!completed) submit.removeAttribute('href');
-    }
-
-    function showResult() {
-      const { need, zone, stage } = selection;
-      if (!need || !zone || !stage) return;
-      const answers = { need, zone, stage };
-      for (const key of ['need', 'zone', 'stage'] as const) {
-        dialog!.querySelector<HTMLElement>(`[data-budget-answer="${key}"]`)!.textContent =
-          getOption(key, answers[key])?.querySelector('[data-budget-option-label]')?.textContent ?? '';
-      }
-      submit.href = buildServiceGuideWhatsAppUrl(phone, answers, source);
-      showStep(3);
-    }
-
-    function start() {
-      selection = {};
-      syncOptions();
-      showStep(0);
-    }
-
-    const links = document.querySelectorAll<HTMLAnchorElement>('a[data-budget-source]');
-    links.forEach((link) => {
-      link.hidden = false;
-      link.setAttribute('aria-haspopup', 'dialog');
-      link.setAttribute('aria-controls', dialog.id);
-      link.addEventListener('click', (event) => {
-        if (event.button !== 0) return;
-        const origin = link.dataset.budgetSource;
-        if (!isWhatsAppSource(origin)) return;
-        event.preventDefault();
-        if (dialog.open) return;
-
-        session += 1;
-        advancing = false;
-        source = origin;
-        selection = {};
-        const initialNeed = link.dataset.budgetNeed ?? dialog.dataset.need;
-        const initialZone = dialog.dataset.zone;
-        if (getOption('need', initialNeed)) selection.need = initialNeed as ServiceGuideSelection['need'];
-        if (getOption('zone', initialZone)) selection.zone = initialZone as ServiceGuideSelection['zone'];
-        direct.href = link.href;
-        returnFocus = link.dataset.budgetReturnFocus
-          ? document.getElementById(link.dataset.budgetReturnFocus)
-          : link;
-        scrollPosition = { x: window.scrollX, y: window.scrollY };
-        root.style.setProperty('--budget-scroll-top', `-${scrollPosition.y}px`);
-        root.classList.add('budget-open');
-        dialog.showModal();
-        syncOptions();
-        showStep(selection.need ? 1 : 0);
-      });
-    });
-
-    options.forEach((option) => {
-      option.addEventListener('click', () => {
-        if (advancing || !screens[step].contains(option)) return;
-        const key = option.dataset.question as keyof ServiceGuideSelection;
-        const value = option.dataset.value;
-        if (!value) return;
-        selection = { ...selection, [key]: value };
-        syncOptions();
-        const next = step + 1;
-        const currentSession = session;
-        const advance = () => {
-          if (currentSession !== session || !dialog.open) return;
-          advancing = false;
-          if (next === 3) showResult();
-          else showStep(next);
-        };
-        if (reduceMotion.matches) {
-          advance();
-        } else {
-          advancing = true;
-          requestAnimationFrame(() => requestAnimationFrame(advance));
-        }
-      });
-    });
-
-    back.addEventListener('click', () => {
-      if (!advancing && step > 0) showStep(step - 1);
-    });
-    dialog.querySelector('[data-budget-reset]')?.addEventListener('click', start);
-    dialog.querySelector('[data-budget-close]')?.addEventListener('click', () => dialog.close());
-
-    dialog.addEventListener('keydown', (event) => {
-      if (event.key !== 'Tab') return;
-      const focusable = [...dialog.querySelectorAll<HTMLElement>('button, a[href]')]
-        .filter((element) => element.getClientRects().length > 0);
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    });
-
-    dialog.addEventListener('close', () => {
-      session += 1;
-      root.classList.remove('budget-open');
-      root.style.removeProperty('--budget-scroll-top');
-      window.scrollTo({ left: scrollPosition.x, top: scrollPosition.y, behavior: 'instant' });
-      returnFocus?.focus({ preventScroll: true });
-    });
-  }
+  if (dialog && typeof dialog.showModal === 'function') initServiceGuide(dialog);
 </script>

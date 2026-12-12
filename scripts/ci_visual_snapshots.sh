@@ -51,7 +51,7 @@ docker run --rm \
     cd /tmp/visual-qa &&
     npm init -y >/dev/null 2>&1 &&
     npm install --no-audit --no-fund --silent playwright@${PLAYWRIGHT_VERSION} &&
-    cp /workspace/scripts/visual_snapshots.mjs /workspace/scripts/budget_guide_qa.mjs /tmp/visual-qa/ &&
+    cp /workspace/scripts/visual_snapshots.mjs /workspace/scripts/budget_guide_qa.mjs /workspace/scripts/hero_photos_qa.mjs /tmp/visual-qa/ &&
     node /tmp/visual-qa/visual_snapshots.mjs
   "
 

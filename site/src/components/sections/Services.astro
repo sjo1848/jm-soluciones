@@ -14,7 +14,7 @@ const { servicesDetails, contact, cta } = landingContent;
       {servicesDetails.map((service) => (
         <article class="electric-card flex flex-col rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 md:p-6">
           <h3 id={`titulo-${service.slug}`} class="text-xl font-extrabold text-[var(--color-text)]">{service.title}</h3>
-          <p class="mt-2 grow text-[var(--color-text-muted)]">{service.seoDescription}</p>
+          <p class="mt-2 grow text-[var(--color-text-muted)]">{service.cardDescription}</p>
           <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
             <a
               {...budgetLinkAttributes(
@@ -28,7 +28,7 @@ const { servicesDetails, contact, cta } = landingContent;
               class="electric-cta-secondary inline-flex min-h-11 items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 text-sm font-bold text-[var(--color-text)] hover:border-[var(--color-brand-soft)]"
             >{cta.mobileLabel}</a>
             <a
-              href={`/servicios/${service.slug}`}
+              href={`/servicios/${service.slug}/`}
               aria-label={`${editorialCopy.serviceDetails}: ${service.title}`}
               class="inline-flex min-h-11 items-center text-sm font-bold text-[var(--color-brand-soft)] underline underline-offset-4"
             >{editorialCopy.serviceDetails}</a>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { verifyBudgetGuide } from './budget_guide_qa.mjs';
+import { verifyHeroPhotos } from './hero_photos_qa.mjs';
 
 const baseUrl = process.env.BASE_URL ?? 'http://localhost:8080';
 const outputDir = process.env.OUTPUT_DIR ?? '/output';
@@ -29,7 +30,7 @@ const services = [
       'Diagnóstico de falta de potencia y caídas de tensión; comprobación final de la instalación intervenida']],
 ];
 const zones = [
-  ['ciudad', 'Ciudad de Mendoza'], ['capital', 'Capital'], ['godoy-cruz', 'Godoy Cruz'], ['guaymallen', 'Guaymallén'],
+  ['ciudad', 'Ciudad de Mendoza'], ['godoy-cruz', 'Godoy Cruz'], ['guaymallen', 'Guaymallén'],
   ['las-heras', 'Las Heras'], ['lujan-de-cuyo', 'Luján de Cuyo'], ['chacras-de-coria', 'Chacras de Coria'],
 ];
 const featured = [
@@ -180,7 +181,7 @@ async function checkHome(page) {
   assert.deepEqual(await texts(page.locator('#credenciales li')), ['5 años de experiencia', 'Presupuesto previo', 'Trabajos reales']);
   assert.equal(await page.getByRole('link', { name: 'Trabajos reales', exact: true }).getAttribute('href'), '#trabajos');
   assert.deepEqual(await texts(page.locator('main h2')), [
-    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', '¿Necesitás un electricista?',
+    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', '¿Qué trabajo necesitás hacer?',
   ]);
   const catalog = page.locator('#servicios article');
   assert.equal(await catalog.count(), 4);
@@ -189,7 +190,7 @@ async function checkHome(page) {
     assert.equal(await card.locator('h3').innerText(), title);
     assert.equal(await card.locator('p').innerText(), description);
     assert.deepEqual(await texts(card.locator('a')), ['Pedir presupuesto', 'Ver detalles']);
-    assert.equal((await card.locator('a').last().getAttribute('href')).replace(/\/$/, ''), `/servicios/${slug}`);
+    assert.equal(await card.locator('a').last().getAttribute('href'), `/servicios/${slug}/`);
     assert.match(await card.locator('a').first().getAttribute('class'), /electric-cta-secondary/);
     await checkMessage(card.locator('a').first(), general, 'servicios');
   }
@@ -202,7 +203,7 @@ async function checkHome(page) {
   await checkMessage(coverage.getByRole('link', { name: 'WhatsApp', exact: true }), general, 'zona');
   const closing = page.locator('#proceso');
   assert.deepEqual(await texts(closing.locator('h2, a, p')), [
-    '¿Necesitás un electricista?', 'Pedir presupuesto', 'Si el trabajo lo permite, coordinamos por etapas.',
+    '¿Qué trabajo necesitás hacer?', 'Pedir presupuesto',
   ]);
   assert.equal(await closing.locator('img').count(), 0);
   await checkMessage(budget(page, 'hero'), general, 'hero');
@@ -210,10 +211,11 @@ async function checkHome(page) {
   await checkMessage(page.getByRole('link', { name: 'Abrir WhatsApp', includeHidden: true }), general, 'flotante');
   await checkMessage(budget(page, 'encabezado').first(), general, 'encabezado');
   const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
-  assert.deepEqual(schema['@graph'].map((node) => node['@type']), ['LocalBusiness', 'WebPage']);
+  assert.deepEqual(schema['@graph'].map((node) => node['@type']), ['Electrician', 'WebPage']);
   const business = schema['@graph'][0];
-  assert.equal(business.address.addressRegion, 'Mendoza');
-  assert.ok(!('streetAddress' in business.address));
+  assert.ok(!('address' in business));
+  assert.equal(business['@id'], new URL('#negocio', business.url).href);
+  assert.deepEqual(schema['@graph'][1].about, { '@id': business['@id'] });
   assert.deepEqual(business.hasOfferCatalog.itemListElement.map(({ itemOffered }) =>
     [new URL(itemOffered.url).pathname, itemOffered.name, itemOffered.serviceType]),
   services.map(([slug, title, , , items]) => [`/servicios/${slug}/`, title, items.join(', ')]));
@@ -348,12 +350,8 @@ async function checkPages(page) {
     assert.equal(await page.locator('main h2').innerText(), 'Servicios eléctricos');
     assert.deepEqual(await texts(page.locator('main ul').first().locator('li')), services.map(([, title]) => title));
     const others = page.locator('main ul').last();
-    assert.deepEqual(await texts(others.locator('a')), zoneNames.filter((item) =>
-      item !== (slug === 'capital' ? 'Ciudad de Mendoza' : name)));
-    const alias = slug === 'ciudad' ? ['capital', 'Capital'] : slug === 'capital' ? ['ciudad', 'Ciudad de Mendoza'] : null;
-    if (alias) {
-      assert.equal(await page.getByRole('link', { name: alias[1], exact: true }).getAttribute('href'), `/zona/${alias[0]}/`);
-    }
+    assert.deepEqual(await texts(others.locator('a')), zoneNames.filter((item) => item !== name));
+    assert.equal(await page.locator('a[href="/zona/capital/"]').count(), 0);
     const message = `Hola, quisiera consultar por un trabajo eléctrico en ${name}.`;
     await checkMessage(page.locator('[data-main-budget]'), message, 'zona');
     await checkCommon(page, message, 'zona');
@@ -450,6 +448,7 @@ try {
   console.log('OK galería y barra móvil sin JavaScript');
 
   await verifyBudgetGuide(browser, baseUrl, outputDir);
+  await verifyHeroPhotos(browser, baseUrl, outputDir);
 } finally {
   await browser.close();
 }

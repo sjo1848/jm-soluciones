@@ -1,47 +1,9 @@
-# Resumen semanal de consultas (JM)
+# Revisión semanal de consultas (JM)
 
-Semana: [YYYY-MM-DD a YYYY-MM-DD]
+El [generador](../../../scripts/generate_weekly_metrics.sh) produce la cohorte de consultas y el total de cobros por fecha efectiva. Usá este registro cualitativo con el informe agregado en una carpeta privada.
 
-## Volumen
-
-- Consultas totales:
-- Consultas de alta calidad:
-- Consultas cerradas:
-- Tasa de cierre (%):
-
-## Origen de conversion (CTA)
-
-- Hero:
-- Servicios:
-- Servicio detalle:
-- Final:
-- Flotante:
-- 404:
-- Sin dato:
-
-## Servicios mas pedidos
-
-1.
-2.
-3.
-
-## Zonas con mas demanda
-
-1.
-2.
-3.
-
-## Objeciones repetidas
-
-Completar manualmente leyendo `observaciones` y conversaciones reales.
-
-1.
-2.
-
-## Ajustes recomendados
-
-Completar manualmente luego de revisar volumen, calidad y objeciones.
-
-1.
-2.
-3.
+- Período y fecha de revisión.
+- Canal y servicio con consultas calificadas verificables.
+- Dudas u objeciones frecuentes resumidas en categorías, sin copiar mensajes.
+- Segmento que se conserva o ajusta en la próxima semana y motivo.
+- Resultados del piloto frente a sus objetivos, con tamaño de muestra.
