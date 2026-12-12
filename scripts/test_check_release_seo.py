@@ -46,6 +46,8 @@ def fixture(http=False):
         <meta property="og:site_name" content="Empresa de prueba">
         <meta property="og:image" content="{ORIGIN}{IMAGE}">
         <meta property="og:image:alt" content="Imagen">
+        <meta name="twitter:image" content="{ORIGIN}{IMAGE}">
+        <meta name="twitter:image:alt" content="Imagen">
         <script type="application/ld+json">{data}</script></head>
         <body><h1>Encabezado {index}</h1><a href="{CITY}#referencia">Ciudad</a>
         <a href="{CONTACT}">WhatsApp</a><div id="referencia"></div></body></html>"""
@@ -95,6 +97,9 @@ class ReleaseSeoTest(unittest.TestCase):
             ("H1", "/", "<h1>Encabezado 0</h1>", "<h1></h1>"),
             ("robots debe indicar", "/", "index,follow", "noindex,follow"),
             ("og:url", "/", f'property="og:url" content="{ORIGIN}/"', 'property="og:url" content="/"'),
+            ("foto ajena", "/", "og.jpg", "og-main.jpg"),
+            ("twitter:image", "/", 'name="twitter:image"', 'name="otra"'),
+            ("descripción propia", "/", 'content="Imagen"', 'content="Título 0"'),
             ("asset OG", "/", "og.jpg", "inexistente.jpg"),
             ("JSON-LD inválido", "/", '{"@context"', 'INVALID{"@context"'),
             ("JSON-LD WebPage", "/", '"about": {"@id": "', '"about": {"@id": "incorrecto'),

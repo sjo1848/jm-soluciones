@@ -53,6 +53,7 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
 <BaseLayout
   budgetNeed={getServiceGuideNeed(service.slug)}
   title={service.seoTitle}
+  sharePhoto={serviceImage && galleryPhoto ? { src: serviceImage, alt: galleryPhoto.alt } : undefined}
   description={service.seoDescription}
   keywords={landingContent.seo.keywords + `, ${service.title.toLowerCase()}`}
   canonical={canonical}

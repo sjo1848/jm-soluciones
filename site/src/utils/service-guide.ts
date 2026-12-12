@@ -15,6 +15,7 @@ export interface ServiceGuideSelection {
   zone?: string;
   locality?: string;
   term?: string;
+  askVisit?: boolean;
 }
 
 export function optionLabel(options: readonly ServiceGuideOption[], value?: string) {
@@ -116,6 +117,7 @@ export function buildServiceGuideMessage(selection: ServiceGuideSelection): stri
     `Ubicación: ${summary.location}`,
     `Plazo: ${summary.term}`,
     ...(summary.details ? [`Detalles: ${summary.details}`] : []),
+    ...(selection.askVisit ? [content.visitQuestion] : []),
     'Recorrido: orientador',
   ].join('\n');
 }

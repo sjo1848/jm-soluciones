@@ -10,6 +10,8 @@
 
 - 2026-12-12 · [Cobre en el recorrido completo](ui-ux/cobre.md). PR #28 e issue #27. Cuatro fichas de servicio, seis zonas, 404, navegación móvil, visor de obras y sugerencia editable de zona en el presupuesto.
 
+- 2026-12-12 · [Primera contratación](operacion/primera-contratacion.md), #27 y PR #28. Fotos de JM al compartir, títulos de servicio, aprobación previa, pregunta opcional sobre visita y herramienta local para acordar condiciones. Sin activación de canales externos.
+
 ## Objetivo
 
 Mantener una referencia unica de contexto para producto, contenido y despliegue.

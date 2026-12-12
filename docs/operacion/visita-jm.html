@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Antes de la visita · JM Soluciones Eléctricas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7f0;color:#24231e;font:16px/1.45 system-ui,sans-serif}
+header{background:#171613;color:#fffcf6;padding:28px 6vw 42px}
+h1,h2,p{margin:0}h1,h2{font-weight:450;line-height:1.07;letter-spacing:-.045em}
+h1{font-size:clamp(36px,4vw,62px);margin-top:26px}
+header p{color:#edc69a;letter-spacing:.02em}
+main{margin:32px auto;width:min(88vw,1150px);display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:start}
+form{display:grid;gap:18px}
+label{display:grid;gap:5px;font-weight:600}
+input,textarea,button{font:inherit;padding:11px 14px;border-radius:4px}
+input,textarea{font-weight:400;color:inherit;width:100%;min-width:0;background:white;border:1px solid #898477}
+textarea{resize:vertical}
+aside{position:sticky;top:20px;background:#26251f;color:#fffdf7;padding:clamp(20px,3vw,38px)}
+h2{font-size:30px;margin-bottom:20px}
+button{cursor:pointer;background:#edc69a;color:#251b12;font-weight:600;border:0}
+button:disabled{opacity:.58;cursor:default}
+#clear{background:none;text-decoration:underline;justify-self:start}
+#message{white-space:pre-wrap;overflow-wrap:anywhere;margin:22px 0;user-select:all}
+#status{color:#edc69a;margin:12px 0}
+small{display:block;color:#d4d2c6;margin-top:16px}
+:focus-visible{outline:3px solid #ab5a26;outline-offset:4px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+</style>
+<header>
+<p>JM Soluciones Eléctricas · Uso interno</p>
+<h1>Antes de la visita</h1>
+</header>
+<main>
+<form autocomplete="off">
+<p>Completá solo datos confirmados. Si falta definir el costo, acordalo antes de proponer la visita. Evitá nombres de clientes, direcciones exactas y teléfonos.</p>
+<label>Quién escribe por JM<input name="sender" maxlength="60" required></label>
+<label>Trabajo consultado<input name="job" maxlength="130" required></label>
+<label>Zona<input name="zone" maxlength="70" required></label>
+<label>Quién iría a la visita<input name="visitor" maxlength="80" required></label>
+<label>Día y franja horaria propuestos<input name="slot" maxlength="100" required></label>
+<label>Qué incluye la visita<textarea name="scope" rows="2" maxlength="280" required></textarea></label>
+<label>Costo de la visita y condiciones de pago<textarea name="cost" rows="2" maxlength="200" required></textarea></label>
+<label>Qué se cotiza aparte<textarea name="apart" rows="2" maxlength="240" required></textarea></label>
+<button id="clear" type="button">Borrar datos</button>
+</form>
+<aside>
+<h2>Mensaje para revisar</h2>
+<p id="message"></p>
+<button id="copy" type="button" disabled>Copiar mensaje</button>
+<p id="status" role="status"></p>
+<small>La herramienta funciona localmente. No guarda datos ni envía mensajes. Revisá el importe, el día y el alcance antes de compartir el texto. La visita y la aprobación de la obra son decisiones separadas.</small>
+</aside>
+</main>
+<script>
+const form=document.querySelector('form');
+const message=document.querySelector('#message');
+const copy=document.querySelector('#copy');
+const statusLine=document.querySelector('#status');
+function review(){
+  const fields=Object.fromEntries([...new FormData(form)].map(([key,value])=>[key,value.trim().replace(/\s+/g,' ')]));
+  const pending=Object.values(fields).filter(value=>!value).length;
+  copy.disabled=pending>0;
+  statusLine.textContent=pending?'Campos pendientes de confirmar · '+pending:'Revisá el mensaje antes de copiarlo.';
+  message.textContent=pending?'El texto se arma cuando estén completos los ocho campos.':[
+    'Hola, soy '+fields.sender+' de JM Soluciones Eléctricas. Te escribo por '+fields.job+' en '+fields.zone+'.',
+    'Te propongo una visita. Iría '+fields.visitor+' el '+fields.slot+'.',
+    'Incluye: '+fields.scope,
+    'Costo y forma de pago: '+fields.cost,
+    'Se cotiza aparte: '+fields.apart,
+    'Confirmar la visita no autoriza otros trabajos. Para empezar necesitamos tu aprobación del presupuesto.',
+    '¿Te sirven el horario y estas condiciones?'
+  ].join('\n\n');
+}
+form.addEventListener('input',review);
+document.querySelector('#clear').addEventListener('click',()=>{form.reset();review()});
+form.addEventListener('submit',event=>event.preventDefault());
+copy.addEventListener('click',async()=>{
+  const text=message.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    if(text===message.textContent)statusLine.textContent='Copiado. No se envió ningún mensaje.';
+  } catch {
+    if(text!==message.textContent)return;
+    window.getSelection()?.selectAllChildren(message);
+    statusLine.textContent='Copiá el texto seleccionado desde el navegador.';
+  }
+});
+review();
+</script>
+</html>

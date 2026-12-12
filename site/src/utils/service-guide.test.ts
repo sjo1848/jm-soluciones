@@ -120,3 +120,10 @@ it('sugiere solo zonas del sitio de origen y conserva sus equivalencias', () => 
   }
   expect(zoneFromReferral('', origin)).toBeUndefined();
 });
+
+it('solo pregunta por la visita cuando la persona lo elige y conserva el origen', () => {
+  const asked = buildServiceGuideWhatsAppUrl(phone, { ...selection, askVisit: true }, 'zona')!;
+  const text = new URL(asked).searchParams.get('text')!;
+  expect(text).toContain(content.visitQuestion + '\nRecorrido: orientador\n\nOrigen web: zona');
+  expect(buildServiceGuideMessage({ ...selection, askVisit: false })).not.toContain(content.visitQuestion);
+});

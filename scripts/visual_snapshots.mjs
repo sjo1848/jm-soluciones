@@ -384,6 +384,9 @@ async function checkPages(page) {
       [...main.querySelectorAll('h1, [data-main-budget], h2')].map((el) => el.textContent.trim()));
     assert.deepEqual(order.slice(1), ['Pedir presupuesto', 'Qué incluye']);
     assert.equal(await page.locator('main figure figcaption').count(), 1);
+    assert.equal(await page.locator('meta[property="og:image:alt"]').getAttribute('content'),
+      await page.locator('main figure img').getAttribute('alt'));
+    assert.ok((await page.title()).length <= 65);
     const message = `Hola, quisiera consultar por ${subject}.`;
     await checkMessage(primary, message, 'servicio-detalle');
     await checkCommon(page, message, 'servicio-detalle');

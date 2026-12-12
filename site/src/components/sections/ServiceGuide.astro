@@ -128,6 +128,10 @@ const needIcons: Record<ServiceGuideNeed, string> = {
             </div>
           ))}
         </dl>
+        <label class="budget-visit">
+          <input type="checkbox" data-ask-visit autocomplete="off" />
+          <span>{content.visitLabel}<strong>{content.visitQuestion}</strong></span>
+        </label>
         <p class="budget-result-note">{content.resultNote}</p>
       </section>
     </div>
