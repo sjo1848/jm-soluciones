@@ -82,7 +82,7 @@ const work: Partial<Record<ServiceGuideNeed, ImageMetadata>> = {
         if (!entry.isIntersecting) return;
         observer.disconnect();
         mount();
-      }, { rootMargin: '360px 0px' });
+      }, { rootMargin: '120px 0px' });
       observer.observe(catalog);
     } else {
       mount();

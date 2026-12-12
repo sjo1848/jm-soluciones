@@ -6,6 +6,8 @@
 
 - Revisión del 2026-12-12 en el PR #28. Firma compartida, pulso alineado, jerarquía móvil y encuadre de la obra. Pruebas de navegación táctil y proporciones en [Cobre](ui-ux/cobre.md). La evaluación externa se limita a una vista previa independiente de main.
 
+- Medición del 2026-12-12 en #27. El cambio de altura adelantaba la descarga del retrato de Servicios en 390 × 844. Se redujo la anticipación del observador de 360 a 120 px y se agregó cobertura de regresión.
+
 ## Objetivo
 
 Mantener una referencia unica de contexto para producto, contenido y despliegue.

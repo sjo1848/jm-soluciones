@@ -165,6 +165,8 @@ async function verifyManual(browser, baseUrl) {
   await page.goto(baseUrl);
   await current(page, 0);
   await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator('.service-art img').count(), 0,
+    'El retrato de Servicios espera al desplazamiento en 390 × 844');
   const replay = page.locator('[data-conductor] button');
   const lit = () => page.locator('[data-pulse]').evaluate(canvas => {
     const { width, height } = canvas;
