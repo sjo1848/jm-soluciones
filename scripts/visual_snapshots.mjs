@@ -169,9 +169,10 @@ async function galleryImageUrls(page) {
 
 async function checkHome(page) {
   assert.deepEqual(await page.locator('main > section, main > #credenciales').evaluateAll(
-    (items) => items.map((el) => el.id || (el.classList.contains('hero-with-header-offset') ? 'hero' : 'extra')),
-  ), ['hero', 'credenciales', 'servicios', 'trabajos', 'cobertura', 'proceso']);
+    (items) => items.map((el) => el.id),
+  ), ['portada', 'credenciales', 'servicios', 'trabajos', 'cobertura', 'proceso']);
   assert.equal(await page.locator('main h1').innerText(), 'Electricidad para viviendas, comercios y obras');
+  assert.equal(await page.locator('[data-hero-pause]').getAttribute('aria-controls'), 'portada');
   const hero = page.locator('.hero-with-header-offset');
   for (const text of ['Gran Mendoza', 'Instalaciones, reparaciones y refacciones eléctricas.']) {
     assert.equal(await hero.getByText(text, { exact: true }).count(), 1);
