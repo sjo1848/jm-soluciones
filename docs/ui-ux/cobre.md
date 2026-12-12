@@ -1,0 +1,34 @@
+# Cobre · candidato de identidad para JM
+
+[Decisiones de producto #27](https://github.com/sjo1848/jm-soluciones/issues/27) · [Referencia técnica #25](https://github.com/sjo1848/jm-soluciones/pull/25) · [Alternativas estudiadas #26](https://github.com/sjo1848/jm-soluciones/pull/26)
+
+## Idea y recorrido
+
+JM aparece como una firma de cobre. Una línea continua se abre en hebras y un pulso de luz recorre las iniciales. La línea regresa al cierre como un relieve inspirado en la cordillera. Es una interpretación gráfica de la marca. Las fotos muestran trabajos de JM y llevan pies tomados del catálogo. No se atribuye a las imágenes una relación de antes y después.
+
+La primera composición superponía la propuesta comercial a un local terminado. La línea LED competía con las letras y se perdía el detalle de los colgantes al oscurecer la foto. En la versión elegida cada parte ocupa su espacio. Desde la primera pantalla se puede pedir presupuesto, ver servicios o ir directamente a WhatsApp, sin esperar el dibujo.
+
+- **Firma.** Dos capas de Canvas. La primera proyecta 46 hebras sobre una curva compartida con el SVG inicial. La segunda desplaza un punto de luz durante 3,1 segundos. La firma admite repetición con el botón Encender, teclado o toque sobre el dibujo. La perspectiva responde al puntero. No hay sonido, reproductor de video, temporizador permanente ni dependencia gráfica.
+- **Portada fotográfica.** La foto del local aparece a continuación, con un acercamiento que se deshace al recorrer la página. Las flechas permiten consultar trabajo en seco, tablero y canalización. Solo se solicita la siguiente versión de portada al elegirla. Una miniatura del mismo trabajo puede estar presente en la galería. Si falla la descarga se conserva la foto anterior. El texto y las acciones no se mueven.
+- **Servicios.** En escritorio el catálogo cambia la foto según el servicio bajo el puntero o con foco. En móvil se priorizan los enlaces y se muestra al instalador en obra. Se conservan la guía adaptativa, las cuatro fichas y la vía de orientación.
+- **Trabajos y cobertura.** Galería de 24 imágenes con ritmo asimétrico, filtros y ampliación. Las seis zonas siguen siendo enlaces a páginas independientes. El cierre mantiene literalmente «Contanos qué proyecto tenés en mente» y el origen final.
+- **Accesibilidad.** Con movimiento reducido se mantiene la firma estática, se omiten reproducción y transformaciones y las fotos cambian sin transición. Sin JS se conserva el trazo SVG, la primera foto, el contenido, los enlaces directos de contacto, las fichas y todas las imágenes de la galería. La guía interactiva requiere JS. Los efectos vinculados al recorrido son mejoras progresivas en navegadores compatibles.
+
+## Investigación y decisiones
+
+La [presentación de GPT‑6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) utiliza una portada con tres superficies de dibujo, un índice de secciones, comparaciones, demostraciones, una reconstrucción interactiva de tenis con controles de trayectoria y sonido, testimonios y secciones de disponibilidad. La [presentación de GPT‑6 Astra](https://openai.com/index/gpt-6-astra/) describe una espiral luminosa con rotación por arrastre y teclado. Se inspeccionaron el contenido y el marcado público de ambas referencias y el póster de la segunda. El navegador de pruebas recibió una comprobación de acceso al intentar reproducir las páginas. No se verificó su animación en vivo. El código, la geometría y los materiales de JM son propios.
+
+De [Apple](https://www.apple.com/airpods-pro/) interesa el paso del detalle al uso real. De [Vibia](https://vibia.com/en/int), el modo de presentar las luminarias mediante el ambiente resultante. Para JM, el paso de la firma a la foto y la correspondencia entre tarea y ejecución evitan una demostración tecnológica independiente de la consulta. Se ensayó también un montaje de imágenes fijas. Se excluyó de la web tras priorizar gráficos interactivos. No se usó material sintético como evidencia.
+
+Las fuentes locales son DM Sans variable y Newsreader cursiva de peso 400, con las licencias de sus autores en site/public/fonts. Se usa una versión de alcance latino. La primera iteración redibujaba las hebras en cada cuadro. El candidato reutiliza el cobre y limita la resolución del halo. La animación se detiene fuera de vista y al abrir la guía. No se modifica el desplazamiento nativo del visitante.
+
+## Cómo evaluar
+
+Desde site, instalar con npm ci y ejecutar npm run dev. Probar también con la compilación estática, en tema claro y oscuro, con movimiento reducido y sin JS. El control del repositorio incluye scripts/hero_photos_qa.mjs y scripts/visual_snapshots.mjs. El asistente usa su batería específica. Ejecutar además scripts/check_gallery_assets.sh en modo estricto.
+
+1. Reconocer actividad, marca y zona sin desplazarse. Activar Encender con teclado y cambiar la preferencia de movimiento en ejecución.
+2. Ver las cuatro fotos. Ir desde la portada a una consulta de tablero, elegir Godoy Cruz y revisar el mensaje. Probar también el acceso directo sin enviar mensajes.
+3. Probar una falla, ampliar una foto de obra en seco, volver con Escape y abrir la ficha local. Revisar el cierre y el foco con el teclado.
+4. Comprobar en un teléfono físico y con lector de pantalla. Antes de publicar confirmar uso destacado de imágenes con personas, datos comerciales y recepción real de WhatsApp con autorización de envío.
+
+No hay resultados de contratación atribuibles al candidato. El seguimiento de consultas calificadas, presupuestos aceptados y cobros se mantiene en [la guía comercial](../operacion/metricas/README.md). El lanzamiento requiere autorización expresa.

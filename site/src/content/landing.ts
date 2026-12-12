@@ -335,8 +335,12 @@ export const editorialCopy = {
   coverageContactPrefix: 'Si estás en otra zona, consultanos por',
   whatsapp: 'WhatsApp',
   footerLocation: 'Gran Mendoza, Mendoza.',
-  pausePhotos: 'Pausar fotos',
-  resumePhotos: 'Reanudar fotos',
+  relight: 'Encender',
+  lightGesture: 'Encender la firma de cobre de JM',
+  previousPhoto: 'Foto anterior',
+  nextPhoto: 'Foto siguiente',
+  photoError: 'No se pudo cargar la foto. Volvé a intentarlo.',
+  heroEmphasis: 'y obras',
   closingTitle: 'Contanos qué proyecto tenés en mente',
   conditions: 'Condiciones del servicio',
   phone: 'Teléfono',
@@ -356,8 +360,8 @@ export const zoneWhatsAppMessage = (name: string) =>
   `Hola, quisiera consultar por un trabajo eléctrico en ${name}.`;
 
 export const heroPhotos = [
-  'construccion-seco-vista-general.jpeg',
   'local-comercial-colgantes-y-rieles.jpg',
+  'construccion-seco-vista-general.jpeg',
   'tablero-sectorizado-con-protecciones.jpeg',
   'obra-tradicional-canalizacion-en-muro.jpeg',
 ] as const;

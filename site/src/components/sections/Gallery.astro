@@ -65,7 +65,7 @@ const galleryEntries = categories.flatMap((category) =>
     <div class="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3" id="gallery-grid">
       {galleryEntries.map((image, index) => (
         <figure
-          class="js-gallery-card electric-card overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm"
+          class="js-gallery-card"
           data-gallery-item={image.categoryId}
           data-gallery-filename={image.src.split('/').pop()}
         >

@@ -22,7 +22,10 @@ const galleryImages = import.meta.glob<{ default: ImageMetadata }>(
 const heroImages = heroPhotos.map((file) => {
   const path = Object.keys(galleryImages).find((item) => item.endsWith(`/${file}`));
   if (!path) throw new Error(`Falta la foto de portada: ${file}`);
-  return galleryImages[path].default;
+  const entry = landingContent.galleryCategories.flatMap(category => category.images)
+    .find(image => image.src === file);
+  if (!entry) throw new Error(`Falta la descripción de portada: ${file}`);
+  return { image: galleryImages[path].default, alt: entry.alt, caption: entry.caption };
 });
 
 const whatsappHeroUrl = buildWhatsAppUrl(

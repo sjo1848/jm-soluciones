@@ -103,6 +103,11 @@ async function checkNavigation(page, width, color) {
   }
 }
 
+function separate(a, b) {
+  return a.x + a.width <= b.x || b.x + b.width <= a.x
+    || a.y + a.height <= b.y || b.y + b.height <= a.y;
+}
+
 async function checkHeroLinks(page, { touch = false, javaScript = true } = {}) {
   const hero = page.locator('.hero-with-header-offset');
   const budget = hero.getByRole('link', { name: 'Pedir presupuesto', exact: true });
@@ -116,14 +121,15 @@ async function checkHeroLinks(page, { touch = false, javaScript = true } = {}) {
   await checkMessage(budget, general, 'hero');
   assert.equal(await direct.getAttribute('href'), await budget.getAttribute('href'));
 
-  const primaryBox = await budget.boundingBox();
   const viewport = page.viewportSize();
-  for (const link of [services, direct]) {
+  const boxes = [];
+  for (const link of [budget, services, direct]) {
     const box = await link.boundingBox();
-    assert.ok(box.height >= 44, 'Área táctil mínima de 44 px');
-    assert.ok(box.y >= primaryBox.y + primaryBox.height, 'Los enlaces secundarios están debajo del CTA');
-    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width && box.width >= 44);
+    assert.ok(box.height >= 44 && box.width >= 44, 'Área táctil mínima de 44 px');
+    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width);
     assert.ok(await link.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    for (const other of boxes) assert.ok(separate(box, other), 'Los enlaces de portada no se superponen');
+    boxes.push(box);
   }
 
   await budget.focus();
@@ -171,8 +177,9 @@ async function checkHome(page) {
   assert.deepEqual(await page.locator('main > section, main > #credenciales').evaluateAll(
     (items) => items.map((el) => el.id),
   ), ['portada', 'credenciales', 'servicios', 'trabajos', 'cobertura', 'proceso']);
-  assert.equal(await page.locator('main h1').innerText(), 'Electricidad para viviendas, comercios y obras');
-  assert.equal(await page.locator('[data-hero-pause]').getAttribute('aria-controls'), 'portada');
+  assert.equal((await page.locator('main h1').innerText()).replace(/\s+/g, ' '), 'Electricidad para viviendas, comercios y obras');
+  assert.equal(await page.locator('#portada [data-hero-prev]:visible, #portada [data-hero-next]:visible').count(), 2);
+  assert.equal(await page.locator('[data-hero-pause]').count(), 0);
   const hero = page.locator('.hero-with-header-offset');
   for (const text of ['Gran Mendoza', 'Instalaciones, reparaciones y refacciones eléctricas.']) {
     assert.equal(await hero.getByText(text, { exact: true }).count(), 1);
@@ -194,6 +201,16 @@ async function checkHome(page) {
     assert.equal(await card.locator('a').last().getAttribute('href'), `/servicios/${slug}/`);
     assert.match(await card.locator('a').first().getAttribute('class'), /electric-cta-secondary/);
     await checkMessage(card.locator('a').first(), general, 'servicios');
+  }
+  if (page.viewportSize().width === 1440) {
+    const board = catalog.nth(1);
+    await board.getByRole('link').first().focus();
+    const preview = board.locator('.service-art img');
+    await preview.waitFor();
+    await preview.evaluate(image => image.decode());
+    assert.ok(await preview.evaluate(image =>
+      image.naturalWidth > 0 && getComputedStyle(image.parentElement).opacity === '1'));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   }
   const help = page.locator('#orientador');
   assert.deepEqual(await texts(help.locator('a')), ['No sé qué servicio necesito']);
@@ -236,9 +253,22 @@ async function checkGallery(page, width, requestedImages) {
   assert.equal(new Set(await all.evaluateAll((items) => items.map((el) => el.dataset.galleryFilename))).size, 24);
   await cards.nth(limit - 1).waitFor();
   assert.deepEqual(await cards.evaluateAll((items) => items.map((el) => el.dataset.galleryFilename)), featured.slice(0, limit));
-  const grid = page.locator('#gallery-grid');
-  assert.equal(await grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length), width < 1024 ? 2 : 3);
-  assert.ok(await cards.first().locator('a').evaluate((el) => Math.abs(el.clientWidth - el.clientHeight * 4 / 3) < 2));
+  // The editorial grid uses different crops. Check usability at every breakpoint.
+  const boxes = await cards.evaluateAll((items) => items.map((card) => {
+    const link = card.querySelector('a');
+    const caption = card.querySelector('figcaption');
+    return {
+      box: card.getBoundingClientRect().toJSON(),
+      photo: link.getBoundingClientRect().toJSON(),
+      named: Boolean(link.getAttribute('aria-label') && link.querySelector('img').alt && caption.textContent.trim()),
+      fits: caption.scrollWidth <= caption.clientWidth,
+    };
+  }));
+  for (const [i, { box, photo, named, fits }] of boxes.entries()) {
+    assert.ok(box.x >= 0 && box.right <= width && photo.width >= 100 && photo.height >= 90, 'Foto útil y dentro de pantalla');
+    assert.ok(named && fits, 'Cada foto tiene nombre y pie sin recortar');
+    for (const other of boxes.slice(0, i)) assert.ok(separate(box, other.box), 'Fotos sin superposición');
+  }
   assert.deepEqual(await texts(page.locator('[data-gallery-filter]')), filters);
 
   for (const filter of filters.slice(1)) {

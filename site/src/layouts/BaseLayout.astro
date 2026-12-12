@@ -63,9 +63,6 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
         document.documentElement.dataset.themeMode = queryTheme ? 'query' : hasStoredTheme ? 'manual' : 'system';
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
@@ -73,7 +70,8 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
     <meta name="description" content={description} />
     {keywords && <meta name="keywords" content={keywords} />}
     <meta name="robots" content={robotsContent} />
-    <meta id="theme-color-meta" name="theme-color" content="#0f1722" />
+    <link rel="preload" href="/fonts/dm.woff2" as="font" type="font/woff2" crossorigin>
+    <meta id="theme-color-meta" name="theme-color" content="#181915" />
     <meta property="og:locale" content="es_AR" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
@@ -90,7 +88,6 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
     <meta name="twitter:image:alt" content={ogImageAlt} />
     {canonical && <meta name="twitter:url" content={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body class="bg-[var(--color-bg)] mobile-action-space text-[var(--color-text)] antialiased">
@@ -127,8 +124,8 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
         light: 'Tema claro activado',
       };
       const themeColors = {
-        dark: '#0f1722',
-        light: '#f3f6f8',
+        dark: '#181915',
+        light: '#f8f6ef',
       };
       const getSystemTheme = () => systemThemeQuery.matches ? 'light' : 'dark';
       const readStoredTheme = () => {
