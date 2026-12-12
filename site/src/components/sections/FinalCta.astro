@@ -1,4 +1,5 @@
 ---
+import Horizon from '../ui/Horizon.astro';
 import { budgetLinkAttributes } from '../../utils/service-guide';
 
 import { editorialCopy, landingContent } from '../../content/landing';
@@ -12,12 +13,13 @@ const { whatsappUrl } = Astro.props;
 ---
 
 <section id="proceso" class="py-12 md:py-16">
+  <Horizon />
   <div class="container-shell">
-    <div class="electric-card rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 md:p-12">
+    <div>
       <div class="max-w-3xl">
-        <h2 class="electric-title text-4xl font-black text-[var(--color-text)] sm:text-5xl">{editorialCopy.closingTitle}</h2>
+        <h2 class="electric-title max-w-[20ch] text-balance text-4xl font-black text-[var(--color-text)] sm:text-5xl">{editorialCopy.closingTitle}</h2>
 
-        <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div data-closing-action class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
           <a
             {...budgetLinkAttributes(whatsappUrl, 'final')}
             data-main-budget
@@ -36,3 +38,32 @@ const { whatsappUrl } = Astro.props;
     </div>
   </div>
 </section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('#proceso');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (section && 'IntersectionObserver' in window && 'animate' in Element.prototype) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (motion.matches || section.matches(':focus-within')) return;
+
+      const enter = (selector: string, offset: number, duration: number, delay = 0) =>
+        section.querySelector(selector)!.animate([
+          { opacity: 0, transform: `translateY(${offset}px)` },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], { duration, delay, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+
+      const animations = [enter('h2', 18, 420), enter('[data-closing-action]', 14, 360, 100)];
+      const stop = () => animations.forEach((animation) => animation.cancel());
+      motion.addEventListener('change', stop);
+      section.addEventListener('focusin', stop);
+      Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+        motion.removeEventListener('change', stop);
+        section.removeEventListener('focusin', stop);
+      });
+    });
+    observer.observe(section);
+  }
+</script>

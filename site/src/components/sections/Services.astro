@@ -1,18 +1,40 @@
 ---
+import type { ServiceGuideNeed } from '../../content/service-guide';
+import { Image } from 'astro:assets';
+import ceiling from '../../assets/gallery/construccion-tradicional/obra-tradicional-instalacion-en-cielorraso-01.jpeg';
+import board from '../../assets/gallery/tableros/tablero-sectorizado-con-protecciones.jpeg';
+import light from '../../assets/gallery/rieles-dicroicas/iluminacion-lineal-curva-lateral.jpg';
+import wall from '../../assets/gallery/construccion-tradicional/obra-tradicional-canalizacion-en-muro.jpeg';
 import SectionTitle from '../ui/SectionTitle.astro';
 import { editorialCopy, landingContent } from '../../content/landing';
 import { budgetLinkAttributes, getServiceGuideNeed } from '../../utils/service-guide';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 const { servicesDetails, contact, cta } = landingContent;
+const work: Partial<Record<ServiceGuideNeed, ImageMetadata>> = {
+  obras: ceiling,
+  tablero: board,
+  instalacion: light,
+  falla: wall,
+};
 ---
 
 <section class="pt-12 md:pt-16" id="servicios">
   <div class="container-shell">
     <SectionTitle title={editorialCopy.services} />
-    <div class="grid gap-4 sm:grid-cols-2">
+    <div class="service-index">
       {servicesDetails.map((service) => (
-        <article class="electric-card flex flex-col rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 md:p-6">
+        <article>
+          <div class="service-art" aria-hidden="true">
+            <template>
+              <Image src={work[getServiceGuideNeed(service.slug) ?? 'orientacion'] ?? ceiling}
+                alt="" loading="lazy" width={740} decoding="async" />
+            </template>
+            <noscript>
+              <Image src={work[getServiceGuideNeed(service.slug) ?? 'orientacion'] ?? ceiling}
+                alt="" loading="lazy" width={740} />
+            </noscript>
+          </div>
           <h3 id={`titulo-${service.slug}`} class="text-xl font-extrabold text-[var(--color-text)]">{service.title}</h3>
           <p class="mt-2 grow text-[var(--color-text-muted)]">{service.cardDescription}</p>
           <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
@@ -46,3 +68,24 @@ const { servicesDetails, contact, cta } = landingContent;
     </p>
   </div>
 </section>
+
+<script>
+  const catalog = document.querySelector('.service-index');
+  if (catalog) {
+    const mount = () => {
+      for (const slot of catalog.querySelectorAll('template')) {
+        slot.replaceWith(slot.content.cloneNode(true));
+      }
+    };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        mount();
+      }, { rootMargin: '120px 0px' });
+      observer.observe(catalog);
+    } else {
+      mount();
+    }
+  }
+</script>

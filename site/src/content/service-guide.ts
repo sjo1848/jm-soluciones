@@ -128,7 +128,7 @@ export const serviceGuideContent = {
     'Tu consulta está lista',
   ],
   review: ['Trabajo', 'Inmueble', 'Alcance', 'Ubicación', 'Plazo'],
-  introHelp: 'Respondé unas preguntas y enviá tu consulta por WhatsApp.',
+  introHelp: 'Revisá tu consulta antes de enviarla por WhatsApp. Solo empezamos el trabajo con tu aprobación del presupuesto.',
   scopeHelp: 'Elegí una o más opciones.',
   optionalDetails: 'Agregar detalles (opcional)',
   details: {
@@ -146,6 +146,8 @@ export const serviceGuideContent = {
   },
   safety: 'No manipules la instalación. Si hay humo, fuego o peligro inmediato, alejate y contactá a emergencias. No esperes una respuesta por WhatsApp.',
   termHelp: 'Coordinamos la disponibilidad cuando recibimos tu consulta.',
+  visitLabel: 'Agregar esta pregunta al mensaje',
+  visitQuestion: '¿Hace falta una visita? Si es así, ¿cuánto cuesta?',
   resultNote: 'Podés agregar fotos o planos en WhatsApp.',
 } as const;
 

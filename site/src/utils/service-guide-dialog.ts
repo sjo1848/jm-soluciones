@@ -1,7 +1,7 @@
 import { serviceGuideContent as content } from '../content/service-guide';
 import {
   buildServiceGuideWhatsAppUrl, changeGuideNeed, changeGuideZone, getGuideScopeLabels,
-  isServiceGuideNeed, limitGuideText, optionLabel, summarizeGuide, toggleGuideScope, type ServiceGuideSelection,
+  zoneFromReferral, isServiceGuideNeed, limitGuideText, optionLabel, summarizeGuide, toggleGuideScope, type ServiceGuideSelection,
 } from './service-guide';
 import { isWhatsAppSource, type WhatsAppSource } from './whatsapp';
 
@@ -20,6 +20,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
   const next = find<HTMLButtonElement>('[data-budget-continue]');
   const direct = find<HTMLAnchorElement>('[data-budget-direct]');
   const submit = find<HTMLAnchorElement>('[data-guide-whatsapp]');
+  const visit = find<HTMLInputElement>('[data-ask-visit]');
   const reset = find<HTMLButtonElement>('[data-budget-reset]');
   const details = find<HTMLDetailsElement>('[data-budget-details]');
   const initialHelp = find('[data-budget-initial-help]');
@@ -73,6 +74,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
   }
 
   function syncSelections() {
+    visit.checked = Boolean(selection.askVisit);
     for (const branch of branches) branch.hidden = branch.dataset.scopeBranch !== selection.need;
     if (isServiceGuideNeed(selection.need)) assign(heading(2), content.scopes[selection.need].heading);
     for (const option of options) {
@@ -144,6 +146,7 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     const href = index === review ? renderReview() : undefined;
     if (index === review && !href) return;
     moving = true;
+    visit.disabled = true;
     submit.removeAttribute('href');
     const token = session;
     const direction = forward ? 1 : -1;
@@ -170,7 +173,10 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     if (token !== session) return;
     stop(arrival);
     moving = false;
-    if (href) submit.href = href;
+    if (href) {
+      submit.href = href;
+      visit.disabled = false;
+    }
   }
 
   function finishStep() {
@@ -219,7 +225,8 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     moving = closing = editing = false;
     source = origin;
     const initialNeed = link.dataset.budgetNeed ?? dialog.dataset.need;
-    const initialZone = dialog.dataset.zone;
+    const initialZone = dialog.dataset.zone ??
+      (dialog.dataset.need ? zoneFromReferral(document.referrer, location.origin) : undefined);
     selection = {
       scope: [],
       need: isServiceGuideNeed(initialNeed) ? initialNeed : undefined,
@@ -312,6 +319,12 @@ export function initServiceGuide(dialog: HTMLDialogElement) {
     });
   }
 
+  visit.addEventListener('change', () => {
+    if (moving || closing || step !== review || !dialog.open) return;
+    selection.askVisit = visit.checked;
+    const href = buildServiceGuideWhatsAppUrl(dialog.dataset.phone ?? '', selection, source);
+    if (href) submit.href = href;
+  });
   next.addEventListener('click', validateContinue);
   back.addEventListener('click', () => {
     if (moving || closing || step === 0) return;

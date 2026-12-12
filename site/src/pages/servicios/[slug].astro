@@ -18,6 +18,7 @@ export async function getStaticPaths() {
 }
 
 const { service } = Astro.props;
+const region = service.heading.endsWith(editorialCopy.serviceRegion) ? editorialCopy.serviceRegion : '';
 
 const whatsappServiceUrl = buildWhatsAppUrl(
   landingContent.contact.whatsapp,
@@ -52,6 +53,7 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
 <BaseLayout
   budgetNeed={getServiceGuideNeed(service.slug)}
   title={service.seoTitle}
+  sharePhoto={serviceImage && galleryPhoto ? { src: serviceImage, alt: galleryPhoto.alt } : undefined}
   description={service.seoDescription}
   keywords={landingContent.seo.keywords + `, ${service.title.toLowerCase()}`}
   canonical={canonical}
@@ -59,57 +61,29 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
 >
   <Header slot="header" brandName={landingContent.brand.name} whatsappMessage={service.whatsappMessage} />
 
-  <section class="main-with-header-offset flex-grow pb-16">
-    <div class="container-shell">
-      <div class="mx-auto max-w-3xl text-center">
-        <h1 class="mb-6 text-4xl font-extrabold tracking-tight text-[var(--color-text)] text-pretty md:text-5xl">
-          {service.heading}
-        </h1>
-        <p class="text-pretty text-lg leading-relaxed text-[var(--color-text-muted)] md:text-xl">
-          {service.detailDescription ?? service.description}
-        </p>
-        <div class="mt-5">
-        <a
-          {...budgetLinkAttributes(whatsappServiceUrl, 'servicio-detalle')}
-          data-main-budget
-          target="_blank"
-          rel="noreferrer"
-          class="electric-cta inline-flex items-center gap-2 rounded-xl bg-[var(--color-whatsapp)] px-8 py-4 text-base font-extrabold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.436 3 12c0 1.605.498 3.093 1.348 4.31l-1.373 3.513a.563.563 0 0 0 .717.717l3.513-1.373A8.932 8.932 0 0 0 12 20.252Zm0-13.5c4.142 0 7.5 3.023 7.5 6.75s-3.358 6.75-7.5 6.75A7.47 7.47 0 0 1 6.55 19.3l-2.036.796.796-2.036A7.47 7.47 0 0 1 4.5 12c0-3.727 3.358-6.75 7.5-6.759Z" />
-          </svg>
-          {landingContent.cta.primaryLabel}
-        </a>
-        </div>
+  <section class="detail-cover">
+    <div class="container-shell service-spread">
+      <div class="detail-copy">
+        <a class="detail-back" href="/#servicios">{editorialCopy.services}</a>
+        <h1>{service.heading.slice(0, service.heading.length - region.length)}{region && <em>{region}</em>}</h1>
+        <p>{service.detailDescription ?? service.description}</p>
+        <a {...budgetLinkAttributes(whatsappServiceUrl, 'servicio-detalle')} data-main-budget
+          target="_blank" rel="noreferrer" class="electric-cta">{landingContent.cta.primaryLabel}</a>
       </div>
-
-      <div class="mt-14 grid items-center gap-10 rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:grid-cols-2 md:p-10">
-        <div>
-          <h2 class="mb-6 text-2xl font-bold text-[var(--color-text)]">{editorialCopy.serviceScope}</h2>
-          <ul class="space-y-4">
-            {service.features.map((feature: string) => (
-              <li class="flex items-start gap-3 text-[var(--color-text-muted)]">
-                <span class="mt-1 shrink-0 rounded-full bg-[var(--color-whatsapp)]/18 p-1 text-[var(--color-whatsapp)]">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="size-4">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                  </svg>
-                </span>
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {serviceImage && galleryPhoto && (
-          <figure class="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-soft)]">
-            <Image src={serviceImage} alt={galleryPhoto.alt} width={1200}
-              class="aspect-[4/3] w-full object-cover" />
-            <figcaption class="px-4 py-3 text-sm text-[var(--color-text-muted)]">{galleryPhoto.caption}</figcaption>
-          </figure>
-        )}
-      </div>
+      {serviceImage && galleryPhoto && (
+        <figure>
+          <Image src={serviceImage} alt={galleryPhoto.alt} width={1200} widths={[480, 768, 1200]}
+            sizes="(min-width: 900px) 42vw, 90vw" loading="eager" fetchpriority="high" />
+          <figcaption>{galleryPhoto.caption}</figcaption>
+        </figure>
+      )}
     </div>
+  </section>
+  <section class="container-shell detail-index">
+    <h2>{editorialCopy.serviceScope}</h2>
+    <ul class="scope-list">
+      {service.features.map((feature: string) => <li>{feature}</li>)}
+    </ul>
   </section>
 
   <Footer slot="footer" whatsappUrl={whatsappServiceUrl} />

@@ -1,5 +1,17 @@
 # Hoja de Ruta y Decisiones - jm-soluciones
 
+## Candidato de identidad del 2026-12-12
+
+- [Cobre](ui-ux/cobre.md) continúa el PR #25 bajo [#27](https://github.com/sjo1848/jm-soluciones/issues/27). Firma gráfica interactiva, portada manual, galería editorial, catálogo con fotos y cierre «Contanos qué proyecto tenés en mente». Se conservan las rutas, el asistente y la atribución de WhatsApp. La compilación candidata se evalúa separada de producción.
+
+- Revisión del 2026-12-12 en el PR #28. Firma compartida, pulso alineado, jerarquía móvil y encuadre de la obra. Pruebas de navegación táctil y proporciones en [Cobre](ui-ux/cobre.md). La evaluación externa se limita a una vista previa independiente de main.
+
+- Medición del 2026-12-12 en #27. El cambio de altura adelantaba la descarga del retrato de Servicios en 390 × 844. Se redujo la anticipación del observador de 360 a 120 px y se agregó cobertura de regresión.
+
+- 2026-12-12 · [Cobre en el recorrido completo](ui-ux/cobre.md). PR #28 e issue #27. Cuatro fichas de servicio, seis zonas, 404, navegación móvil, visor de obras y sugerencia editable de zona en el presupuesto.
+
+- 2026-12-12 · [Primera contratación](operacion/primera-contratacion.md), #27 y PR #28. Fotos de JM al compartir, títulos de servicio, aprobación previa, pregunta opcional sobre visita y herramienta local para acordar condiciones. Sin activación de canales externos.
+
 ## Objetivo
 
 Mantener una referencia unica de contexto para producto, contenido y despliegue.
@@ -153,6 +165,13 @@ Mantener una referencia unica de contexto para producto, contenido y despliegue.
 - Se verificaron en lectura GitHub, el despliegue de Production, la URL canónica configurada y Node 24.23.0.
 - El [procedimiento conjunto](deploy/publicacion-conjunta-21-23.md) fija una única actualización de `main`, validación de 11 canónicas y rollback al despliegue activo inmediatamente anterior.
 - La [revisión de dependencias](deploy/revision-dependencias-21-23.md) documenta los avisos de la cadena de compilación y el riesgo residual.
+
+### 2026-12-11 — Cierre y portada (issue #24)
+
+- Sobre la publicación conjunta `dff4571`, el candidato cambia el cierre a «Contanos qué proyecto tenés en mente» y conserva «Pedir presupuesto» y su origen `final`.
+- El título y el botón entran una vez al llegar al cierre. Se respeta la preferencia de movimiento reducido y se mantiene el contenido accesible sin JavaScript.
+- El ajuste posterior del PR #25 equilibra los renglones del título con un máximo de 20ch y adapta el espacio lateral en pantallas angostas. Conserva la animación y el CTA.
+- La portada mantiene las cuatro fotos, la rotación de seis segundos, el fundido de 800 ms y las pausas automáticas. El único control de movimiento es «Pausar fotos» debajo de la imagen, sin puntos ni cápsula. La elección persiste hasta reanudar en el mismo navegador si admite almacenamiento local. Si lo bloquea, se mantiene durante la visita. Con movimiento reducido no hay rotación ni control de pausa.
 
 ## Pendientes priorizados
 

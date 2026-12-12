@@ -15,6 +15,7 @@ export interface ServiceGuideSelection {
   zone?: string;
   locality?: string;
   term?: string;
+  askVisit?: boolean;
 }
 
 export function optionLabel(options: readonly ServiceGuideOption[], value?: string) {
@@ -32,6 +33,15 @@ export function getServiceGuideNeed(slug: string) {
 export function getServiceGuideZone(slug: string) {
   const value = slug === 'ciudad' ? 'capital' : slug === 'lujan-de-cuyo' ? 'lujan' : slug;
   return content.zones.find((option) => option.value === value)?.value;
+}
+
+// A same-site zone page can suggest a location, never bypass its confirmation.
+export function zoneFromReferral(referrer: string, origin: string) {
+  if (!referrer.startsWith(origin + '/zona/')) return undefined;
+  const url = new URL(referrer);
+  if (url.origin !== origin) return undefined;
+  const slug = /^\/zona\/([a-z-]+)\/?$/.exec(url.pathname)?.[1];
+  return slug && slug !== 'otra' ? getServiceGuideZone(slug) : undefined;
 }
 
 export function budgetLinkAttributes(url: string, source: WhatsAppSource, need?: ServiceGuideNeed) {
@@ -107,6 +117,7 @@ export function buildServiceGuideMessage(selection: ServiceGuideSelection): stri
     `Ubicación: ${summary.location}`,
     `Plazo: ${summary.term}`,
     ...(summary.details ? [`Detalles: ${summary.details}`] : []),
+    ...(selection.askVisit ? [content.visitQuestion] : []),
     'Recorrido: orientador',
   ].join('\n');
 }

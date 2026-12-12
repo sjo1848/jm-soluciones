@@ -1,4 +1,5 @@
 ---
+import { wirePath } from '../../utils/conductor';
 import { budgetLinkAttributes } from '../../utils/service-guide';
 import '../../styles/professional.css';
 import { landingContent } from '../../content/landing';
@@ -27,12 +28,13 @@ const navLinks = [
   data-site-header
   class="site-header fixed top-0 z-50 w-full border-b border-[var(--color-border)] bg-[var(--color-bg)]/94 backdrop-blur-xl"
 >
-  <span class="electric-strip"></span>
+
   <div class="site-header-inner container-shell flex items-center justify-between gap-4 py-2.5">
-    <a href="/" class="group inline-flex min-w-0 flex-col justify-center py-1 xl:shrink-0" aria-label={`${brandName}, inicio`}>
-      <p class="text-balance text-base font-extrabold uppercase leading-tight sm:text-lg xl:whitespace-nowrap tracking-[0.04em] text-[var(--color-text)] transition-colors group-hover:text-[var(--color-brand-soft)] md:text-xl">
-        {brandName}
-      </p>
+    <a href="/" class="signature" aria-label={`${brandName}, inicio`}>
+      <svg viewBox="30 42 720 396" fill="none" aria-hidden="true">
+        <path d={wirePath} stroke="currentColor" stroke-width="46" />
+      </svg>
+      <span>{brandName.replace(/^JM /, '')}</span>
     </a>
 
     <nav class="hidden items-center gap-3 text-sm xl:gap-5 font-semibold text-[var(--color-text-muted)] lg:flex xl:whitespace-nowrap" aria-label="Navegación principal">
@@ -198,11 +200,12 @@ const navLinks = [
   const syncHeaderState = () => {
     if (!siteHeader) return;
     siteHeader.classList.toggle('is-scrolled', window.scrollY > 10);
-    updateHeaderOffset();
   };
 
+  updateHeaderOffset();
   syncHeaderState();
   window.addEventListener('scroll', syncHeaderState, { passive: true });
   window.addEventListener('resize', updateHeaderOffset);
   window.addEventListener('load', updateHeaderOffset);
+  if (siteHeader && 'ResizeObserver' in window) new ResizeObserver(updateHeaderOffset).observe(siteHeader);
 </script>

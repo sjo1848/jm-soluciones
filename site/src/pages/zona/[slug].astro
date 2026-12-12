@@ -1,4 +1,5 @@
 ---
+import Horizon from '../../components/ui/Horizon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/sections/Header.astro';
 import Footer from '../../components/sections/Footer.astro';
@@ -44,53 +45,31 @@ const otherZones = coverageZones.filter((item) => item.slug !== zone.slug);
 >
   <Header slot="header" brandName={landingContent.brand.name} whatsappMessage={zoneMessage} />
 
-  <section class="main-with-header-offset flex-grow pb-16">
+  <section class="detail-cover landscape">
+    <Horizon />
     <div class="container-shell">
-      <div class="mx-auto max-w-3xl text-center">
-        <h1 class="mb-6 text-4xl font-extrabold tracking-tight text-[var(--color-text)] text-pretty md:text-5xl">
-          Electricista en {zone.name}
-        </h1>
-        <p class="text-pretty text-lg leading-relaxed text-[var(--color-text-muted)] md:text-xl">
-          {zone.description}
-        </p>
-        <div class="mt-5">
-          <a
-            {...budgetLinkAttributes(zoneWhatsappUrl, 'zona')}
-            data-main-budget
-            target="_blank"
-            rel="noreferrer"
-            class="electric-cta inline-flex items-center gap-2 rounded-xl bg-[var(--color-whatsapp)] px-8 py-4 text-base font-extrabold text-white transition hover:bg-[var(--color-whatsapp-hover)]"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-6">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.436 3 12c0 1.605.498 3.093 1.348 4.31l-1.373 3.513a.563.563 0 0 0 .717.717l3.513-1.373A8.932 8.932 0 0 0 12 20.252Zm0-13.5c4.142 0 7.5 3.023 7.5 6.75s-3.358 6.75-7.5 6.75A7.47 7.47 0 0 1 6.55 19.3l-2.036.796.796-2.036A7.47 7.47 0 0 1 4.5 12c0-3.727 3.358-6.75 7.5-6.759Z" />
-            </svg>
-            {landingContent.cta.primaryLabel}
-          </a>
-        </div>
-      </div>
-
-      <div class="mt-10">
-        <h2 class="mb-4 text-2xl font-bold text-[var(--color-text)]">{editorialCopy.services}</h2>
-        <ul class="space-y-2">
-          {landingContent.servicesDetails.map((service) => (
-            <li>
-              <a href={`/servicios/${service.slug}/`} class="font-bold text-[var(--color-brand-soft)] underline underline-offset-4">
-                {service.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div class="mt-6">
-        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--color-brand-soft)]">{editorialCopy.relatedZones}</p>
-        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold">
-          {otherZones.map((item) => (
-            <li><a href={`/zona/${item.slug}/`} class="underline underline-offset-4">{item.name}</a></li>
-          ))}
-        </ul>
+      <div class="detail-copy">
+        <a class="detail-back" href="/#cobertura">{editorialCopy.coverage}</a>
+        <h1>{editorialCopy.zoneHeading} <em>{zone.name}</em></h1>
+        <p>{zone.description}</p>
+        <a {...budgetLinkAttributes(zoneWhatsappUrl, 'zona')} data-main-budget
+          target="_blank" rel="noreferrer" class="electric-cta">{landingContent.cta.primaryLabel}</a>
       </div>
     </div>
+  </section>
+  <section class="container-shell detail-index">
+    <h2>{editorialCopy.services}</h2>
+    <ul class="zone-services">
+      {landingContent.servicesDetails.map((service) => (
+        <li><a href={`/servicios/${service.slug}/`}>{service.title}</a></li>
+      ))}
+    </ul>
+    <p>{editorialCopy.relatedZones}</p>
+    <ul class="nearby">
+      {otherZones.map((item) => (
+        <li><a href={`/zona/${item.slug}/`}>{item.name}</a></li>
+      ))}
+    </ul>
   </section>
 
   <Footer slot="footer" whatsappUrl={zoneWhatsappUrl} />

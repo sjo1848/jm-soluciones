@@ -1,4 +1,6 @@
 ---
+import Conductor from './Conductor.astro';
+import { editorialCopy } from '../../content/landing';
 import { budgetLinkAttributes } from '../../utils/service-guide';
 import { getImage, Image } from 'astro:assets';
 
@@ -10,7 +12,7 @@ interface Props {
   ctaLabel: string;
   servicesLinkLabel: string;
   whatsappLinkLabel: string;
-  photos: { image: ImageMetadata; label: string }[];
+  photos: { image: ImageMetadata; alt: string; caption: string }[];
 }
 
 const {
@@ -24,44 +26,24 @@ const {
   photos,
 } = Astro.props;
 
-const widths = [640, 960, 1280, 1600];
-const sizes = '(min-width: 1024px) 66vw, 100vw';
-const alternatives = await Promise.all(photos.slice(1).map(async ({ image }) => {
+const widths = [480, 640, 960, 1280, 1600];
+const sizes = '100vw';
+const [first, ...others] = photos;
+const alternatives = await Promise.all(others.map(async ({ image, alt, caption }) => {
   const optimized = await getImage({ src: image, width: 1600, widths, sizes });
-  return { src: optimized.src, srcset: optimized.srcSet.attribute };
+  return { src: optimized.src, srcset: optimized.srcSet.attribute, alt, caption };
 }));
+const end = h1.endsWith(editorialCopy.heroEmphasis) ? editorialCopy.heroEmphasis : '';
 ---
 
-<section data-hero-photos data-hero-alternatives={JSON.stringify(alternatives)} class="hero-with-header-offset relative isolate overflow-hidden bg-[#06182a] pb-10 md:pb-16">
-  <Image
-    src={photos[0].image}
-    alt=""
-    widths={widths}
-    sizes={sizes}
-    loading="eager"
-    decoding="async"
-    width={1600}
-    data-hero-layer data-active="true"
-    class="hero-photo-layer absolute inset-y-0 right-0 h-full w-full object-cover lg:w-2/3"
-  />
-  <img alt="" decoding="async" data-hero-layer
-    class="hero-photo-layer absolute inset-y-0 right-0 h-full w-full object-cover lg:w-2/3" />
-  <div class="professional-hero-overlay absolute inset-0 -z-10"></div>
-
-  <div class="container-shell">
-    <div class="max-w-[35rem] py-3 md:py-8 xl:max-w-[42rem]">
-      <p class="inline-flex items-center gap-2 text-sm font-semibold text-sky-200">
-        <svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-        {locationLabel}
-      </p>
-
-      <h1 class="mt-3 max-w-[16ch] text-[2.125rem] font-extrabold leading-[1.08] text-white sm:text-5xl lg:text-6xl xl:max-w-[20ch]">
-        {h1}
-      </h1>
-
-      <p class="mt-4 max-w-[48ch] text-base leading-relaxed text-slate-200 md:text-lg">{subtitle}</p>
-
-      <div class="mt-5">
+<section id="portada" data-hero-photos data-hero-alternatives={JSON.stringify(alternatives)}
+  data-error={editorialCopy.photoError} class="hero-with-header-offset">
+  <div class="container-shell introduction">
+    <div class="subject">
+      <p class="place">{locationLabel}</p>
+      <h1>{h1.slice(0, h1.length - end.length)}{end && <em>{end}</em>}</h1>
+      <p class="description">{subtitle}</p>
+      <div class="actions">
         <a
           {...budgetLinkAttributes(whatsappUrl, 'hero')}
           data-main-budget
@@ -91,102 +73,30 @@ const alternatives = await Promise.all(photos.slice(1).map(async ({ image }) => 
         </div>
       </div>
     </div>
+    <Conductor />
   </div>
-  <div class="hero-photo-controls" data-hero-controls hidden>
-    {photos.map(({ label }, index) => <button type="button" data-hero-photo={index} aria-label={label}
-      aria-current={index === 0 ? 'true' : undefined}><span></span></button>)}
-    <button type="button" data-hero-pause aria-label="Pausar fotografías">
-      <svg data-pause-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M9 5v14m6-14v14" stroke-linecap="round" />
-      </svg>
-      <svg data-play-icon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" data-hidden>
-        <path d="m9 5 11 7-11 7Z" stroke-linejoin="round" />
-      </svg>
-    </button>
+  <div class="showcase">
+  <div class="scene">
+    <Image src={first.image} alt={first.alt} widths={widths} sizes={sizes} width={1600}
+      loading="eager" fetchpriority="high" decoding="async" data-work="0" data-hero-layer data-active="true" />
+    <img alt="" aria-hidden="true" decoding="async" data-hero-layer />
+  </div>
+    <div class="photo-index">
+      <span data-hero-caption aria-live="polite" aria-atomic="true">
+        <span data-position>01 / {String(photos.length).padStart(2, '0')}</span>
+        <span data-caption>{first.caption}</span>
+      </span>
+      <div data-controls hidden>
+        <button type="button" data-hero-prev aria-label={editorialCopy.previousPhoto} aria-controls="portada">
+          <svg viewBox="0 0 28 16" aria-hidden="true"><path d="M27 8H2m7-7L2 8l7 7"/></svg>
+        </button>
+        <button type="button" data-hero-next aria-label={editorialCopy.nextPhoto} aria-controls="portada">
+          <svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h25m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 </section>
-
-<style>
-  .hero-photo-layer {
-    opacity: 0;
-    z-index: -20;
-  }
-
-  .hero-photo-layer[data-active="true"] {
-    opacity: 1;
-  }
-
-  .hero-photo-layer[data-incoming] {
-    z-index: -19;
-  }
-
-  [data-hero-photos] {
-    padding-bottom: max(60px, 2.5rem);
-  }
-
-  .hero-photo-controls:not([hidden]) {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    display: flex;
-    isolation: isolate;
-    color: white;
-  }
-
-  .hero-photo-controls::before {
-    content: "";
-    position: absolute;
-    inset: 6px;
-    z-index: -1;
-    border-radius: .75rem;
-    background: rgb(16 23 34 / .72);
-    pointer-events: none;
-  }
-
-  .hero-photo-controls button:not([hidden]) {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    border-radius: .5rem;
-    cursor: pointer;
-  }
-
-  .hero-photo-controls span {
-    width: 8px;
-    height: 8px;
-    border-radius: 1rem;
-    background: currentColor;
-    opacity: .86;
-  }
-
-  .hero-photo-controls [aria-current="true"] span {
-    width: 20px;
-    opacity: 1;
-  }
-
-  .hero-photo-controls svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .hero-photo-controls svg[data-hidden] {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    [data-hero-photos] {
-      padding-bottom: 4rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hero-photo-controls:not([hidden]) {
-      right: 24px;
-      bottom: 24px;
-    }
-  }
-</style>
 
 <script>
   import { initHeroPhotos } from '../../utils/hero-photos';

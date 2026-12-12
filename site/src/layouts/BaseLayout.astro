@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import storefront from '../assets/gallery/rieles-dicroicas/local-comercial-colgantes-y-rieles.jpg';
 import { landingContent } from '../content/landing';
 import ServiceGuide from '../components/sections/ServiceGuide.astro';
 import type { ServiceGuideNeed, ServiceGuideZone } from '../content/service-guide';
@@ -11,8 +13,7 @@ interface Props {
   canonical?: string;
   schema?: Record<string, unknown>;
   noindex?: boolean;
-  ogImage?: string;
-  ogImageAlt?: string;
+  sharePhoto?: { src: ImageMetadata; alt: string };
   budgetNeed?: ServiceGuideNeed;
   budgetZone?: ServiceGuideZone;
 }
@@ -24,14 +25,20 @@ const {
   canonical,
   schema,
   noindex = false,
-  ogImage = '/images/og-main.jpg',
-  ogImageAlt = title,
+  sharePhoto,
   budgetNeed,
   budgetZone,
 } = Astro.props;
 
 const siteName = landingContent.brand.name;
-const resolvedOgImage = canonical ? new URL(ogImage, canonical).toString() : ogImage;
+const photo = sharePhoto ?? { src: storefront, alt: landingContent.galleryCategories
+  .flatMap(category => category.images)
+  .find(image => image.src === 'local-comercial-colgantes-y-rieles.jpg')!.alt };
+const ogImageAlt = photo.alt;
+const width = Math.min(1200, photo.src.width);
+const cover = await getImage({ src: photo.src, width, height: Math.round(width * 0.525),
+  fit: 'cover', position: 'center', format: 'jpg', quality: 85 });
+const resolvedOgImage = new URL(cover.src, canonical ?? Astro.site ?? Astro.url).href;
 const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
 ---
 
@@ -63,9 +70,6 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
         document.documentElement.dataset.themeMode = queryTheme ? 'query' : hasStoredTheme ? 'manual' : 'system';
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
@@ -73,7 +77,8 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
     <meta name="description" content={description} />
     {keywords && <meta name="keywords" content={keywords} />}
     <meta name="robots" content={robotsContent} />
-    <meta id="theme-color-meta" name="theme-color" content="#0f1722" />
+    <link rel="preload" href="/fonts/dm.woff2" as="font" type="font/woff2" crossorigin>
+    <meta id="theme-color-meta" name="theme-color" content="#181915" />
     <meta property="og:locale" content="es_AR" />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
@@ -81,6 +86,9 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(cover.attributes.width)} />
+    <meta property="og:image:height" content={String(cover.attributes.height)} />
     <meta property="og:image:alt" content={ogImageAlt} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary_large_image" />
@@ -90,7 +98,6 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
     <meta name="twitter:image:alt" content={ogImageAlt} />
     {canonical && <meta name="twitter:url" content={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body class="bg-[var(--color-bg)] mobile-action-space text-[var(--color-text)] antialiased">
@@ -127,8 +134,8 @@ const robotsContent = noindex ? 'noindex,follow' : 'index,follow';
         light: 'Tema claro activado',
       };
       const themeColors = {
-        dark: '#0f1722',
-        light: '#f3f6f8',
+        dark: '#181915',
+        light: '#f8f6ef',
       };
       const getSystemTheme = () => systemThemeQuery.matches ? 'light' : 'dark';
       const readStoredTheme = () => {
