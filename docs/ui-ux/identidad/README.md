@@ -1,5 +1,7 @@
 # JM Soluciones Eléctricas · Tres direcciones de identidad
 
+[Dirección unificada y auditoría de paridad](DIRECCION.md) · [Seguimiento central #27](https://github.com/sjo1848/jm-soluciones/issues/27)
+
 Revisión del 11 de diciembre de 2026 para [#19](https://github.com/sjo1848/jm-soluciones/issues/19). Propuesta para evaluar, sin despliegue. Recomiendo **A · Oficio** como dirección general. **B · Taller** merece una prueba específica con quienes buscan una reparación. **C · Luz** es la apuesta más especializada.
 
 ![Comparación de las tres portadas de escritorio](evidencia/1360.jpg)
