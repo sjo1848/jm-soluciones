@@ -169,9 +169,10 @@ async function galleryImageUrls(page) {
 
 async function checkHome(page) {
   assert.deepEqual(await page.locator('main > section, main > #credenciales').evaluateAll(
-    (items) => items.map((el) => el.id || (el.classList.contains('hero-with-header-offset') ? 'hero' : 'extra')),
-  ), ['hero', 'credenciales', 'servicios', 'trabajos', 'cobertura', 'proceso']);
+    (items) => items.map((el) => el.id),
+  ), ['portada', 'credenciales', 'servicios', 'trabajos', 'cobertura', 'proceso']);
   assert.equal(await page.locator('main h1').innerText(), 'Electricidad para viviendas, comercios y obras');
+  assert.equal(await page.locator('[data-hero-pause]').getAttribute('aria-controls'), 'portada');
   const hero = page.locator('.hero-with-header-offset');
   for (const text of ['Gran Mendoza', 'Instalaciones, reparaciones y refacciones eléctricas.']) {
     assert.equal(await hero.getByText(text, { exact: true }).count(), 1);
@@ -181,7 +182,7 @@ async function checkHome(page) {
   assert.deepEqual(await texts(page.locator('#credenciales li')), ['5 años de experiencia', 'Presupuesto previo', 'Trabajos reales']);
   assert.equal(await page.getByRole('link', { name: 'Trabajos reales', exact: true }).getAttribute('href'), '#trabajos');
   assert.deepEqual(await texts(page.locator('main h2')), [
-    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', '¿Qué trabajo necesitás hacer?',
+    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', 'Contanos qué proyecto tenés en mente',
   ]);
   const catalog = page.locator('#servicios article');
   assert.equal(await catalog.count(), 4);
@@ -203,7 +204,7 @@ async function checkHome(page) {
   await checkMessage(coverage.getByRole('link', { name: 'WhatsApp', exact: true }), general, 'zona');
   const closing = page.locator('#proceso');
   assert.deepEqual(await texts(closing.locator('h2, a, p')), [
-    '¿Qué trabajo necesitás hacer?', 'Pedir presupuesto',
+    'Contanos qué proyecto tenés en mente', 'Pedir presupuesto',
   ]);
   assert.equal(await closing.locator('img').count(), 0);
   await checkMessage(budget(page, 'hero'), general, 'hero');

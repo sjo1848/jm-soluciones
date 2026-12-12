@@ -19,10 +19,10 @@ const galleryImages = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true },
 );
 
-const heroImages = heroPhotos.map(({ file, label }) => {
+const heroImages = heroPhotos.map((file) => {
   const path = Object.keys(galleryImages).find((item) => item.endsWith(`/${file}`));
   if (!path) throw new Error(`Falta la foto de portada: ${file}`);
-  return { image: galleryImages[path].default, label };
+  return galleryImages[path].default;
 });
 
 const whatsappHeroUrl = buildWhatsAppUrl(

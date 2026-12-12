@@ -6,12 +6,24 @@ interface Photo {
 const interval = 6000;
 const fadeDuration = 800;
 
-export function initHeroPhotos(hero: HTMLElement) {
+const pauseKey = 'jm.hero.paused';
+
+export function initHeroPhotos(hero: HTMLElement, pause: HTMLButtonElement) {
+  let paused = false;
+  try {
+    paused = localStorage.getItem(pauseKey) === 'true';
+  } catch {
+    // Keep the choice in memory when browser storage is unavailable.
+  }
+
+  function updatePause() {
+    pause.hidden = motion.matches;
+    pause.querySelector('[data-pause]')!.setAttribute('aria-hidden', String(paused));
+    pause.querySelector('[data-resume]')!.setAttribute('aria-hidden', String(!paused));
+  }
+
   const layers = [...hero.querySelectorAll<HTMLImageElement>('[data-hero-layer]')];
   const [first] = layers;
-  const controls = hero.querySelector<HTMLElement>('[data-hero-controls]')!;
-  const indicators = [...controls.querySelectorAll<HTMLButtonElement>('[data-hero-photo]')];
-  const pause = controls.querySelector<HTMLButtonElement>('[data-hero-pause]')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const photos: Photo[] = [
     { src: first.getAttribute('src')!, srcset: first.srcset },
@@ -25,14 +37,11 @@ export function initHeroPhotos(hero: HTMLElement) {
   let visible = false;
   let loaded = document.readyState === 'complete';
   let suspended = false;
-  let paused = false;
   let dialogue = false;
   let timer: number | undefined;
   let running = false;
   let generation = 0;
   let fade: Animation | undefined;
-  let manual: number | undefined;
-  let pointerIntent: boolean | undefined;
   let prepared: { index: number; layer: HTMLImageElement; ready: Promise<boolean> } | undefined;
 
   const currentLayer = () => layers[layerIndex];
@@ -40,17 +49,6 @@ export function initHeroPhotos(hero: HTMLElement) {
   const canInteract = () => !suspended && !document.hidden && !dialogue;
   const onScreen = () => canInteract() && visible;
   const canAuto = () => loaded && onScreen() && !paused && !motion.matches;
-
-  function updateControls() {
-    indicators.forEach((button, index) => {
-      if (index === photoIndex) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    });
-    pause.hidden = motion.matches;
-    pause.setAttribute('aria-label', paused ? 'Reanudar fotografías' : 'Pausar fotografías');
-    pause.querySelector('[data-pause-icon]')!.toggleAttribute('data-hidden', paused);
-    pause.querySelector('[data-play-icon]')!.toggleAttribute('data-hidden', !paused);
-  }
 
   function nextPhoto() {
     for (let offset = 1; offset < photos.length; offset += 1) {
@@ -98,14 +96,14 @@ export function initHeroPhotos(hero: HTMLElement) {
     void prepare(next);
     timer = window.setTimeout(() => {
       timer = undefined;
-      if (canAuto()) void change(next, true);
+      if (canAuto()) void change(next);
     }, wait);
   }
 
-  async function change(index: number, automatic: boolean) {
+  async function change(index: number) {
     if (running || index === photoIndex || !canInteract()) return;
     if (failed.has(index)) {
-      if (automatic) schedule();
+      schedule();
       return;
     }
 
@@ -113,7 +111,7 @@ export function initHeroPhotos(hero: HTMLElement) {
     const token = generation;
     const ready = await prepare(index);
     let started: number | undefined;
-    if (ready && token === generation && canInteract() && (!automatic || canAuto())) {
+    if (ready && token === generation && canAuto()) {
       const next = spare();
       started = performance.now();
       next.dataset.incoming = '';
@@ -135,44 +133,34 @@ export function initHeroPhotos(hero: HTMLElement) {
       fade?.cancel();
       fade = undefined;
       prepared = undefined;
-      updateControls();
     }
     running = false;
-    if (manual !== undefined) {
-      const target = manual;
-      manual = undefined;
-      if (target !== photoIndex) {
-        void change(target, false);
-        return;
-      }
-    }
     schedule(started === undefined || token !== generation ? interval : Math.max(0, interval - (performance.now() - started)));
   }
 
   function reconcile() {
     if (!canAuto()) {
       stopClock();
-      if (!onScreen()) {
-        manual = undefined;
-        cancelPreparation();
-      }
+      if (!onScreen()) cancelPreparation();
     } else {
       schedule();
     }
   }
 
-  function select(index: number) {
-    if (!canInteract() || failed.has(index)) return;
-    paused = true;
-    stopClock();
-    updateControls();
-    if (running) {
-      manual = index;
-      if (!fade) cancelPreparation();
-    } else {
-      void change(index, false);
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    try {
+      if (paused) localStorage.setItem(pauseKey, 'true');
+      else localStorage.removeItem(pauseKey);
+    } catch {
+      // A blocked storage write must not prevent the pause.
     }
-  }
+    updatePause();
+    if (paused) fade?.pause();
+    else if (fade?.playState === 'paused') fade.play();
+    reconcile();
+  });
+  updatePause();
 
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .25;
@@ -192,32 +180,12 @@ export function initHeroPhotos(hero: HTMLElement) {
   document.addEventListener('budget:open', () => { dialogue = true; reconcile(); });
   document.addEventListener('budget:close', () => { dialogue = false; reconcile(); });
   motion.addEventListener('change', () => {
+    updatePause();
     if (motion.matches) {
       stopClock();
       fade?.finish();
       if (!fade) cancelPreparation();
     }
-    updateControls();
     reconcile();
   });
-
-  controls.addEventListener('focusin', (event) => {
-    if (event.relatedTarget instanceof Node && controls.contains(event.relatedTarget)) return;
-    paused = true;
-    updateControls();
-    reconcile();
-  });
-  pause.addEventListener('pointerdown', () => { pointerIntent = !paused; });
-  pause.addEventListener('pointercancel', () => { pointerIntent = undefined; });
-  pause.addEventListener('click', (event) => {
-    if (motion.matches) return;
-    const intention = event.detail ? pointerIntent : undefined;
-    paused = intention ?? !paused;
-    pointerIntent = undefined;
-    updateControls();
-    reconcile();
-  });
-  indicators.forEach((button, index) => button.addEventListener('click', () => select(index)));
-  controls.hidden = false;
-  updateControls();
 }

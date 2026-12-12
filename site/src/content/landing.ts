@@ -335,7 +335,9 @@ export const editorialCopy = {
   coverageContactPrefix: 'Si estás en otra zona, consultanos por',
   whatsapp: 'WhatsApp',
   footerLocation: 'Gran Mendoza, Mendoza.',
-  closingTitle: '¿Qué trabajo necesitás hacer?',
+  pausePhotos: 'Pausar fotos',
+  resumePhotos: 'Reanudar fotos',
+  closingTitle: 'Contanos qué proyecto tenés en mente',
   conditions: 'Condiciones del servicio',
   phone: 'Teléfono',
   notFoundPageTitle: 'Página no encontrada | JM Soluciones Eléctricas',
@@ -354,8 +356,8 @@ export const zoneWhatsAppMessage = (name: string) =>
   `Hola, quisiera consultar por un trabajo eléctrico en ${name}.`;
 
 export const heroPhotos = [
-  { file: 'construccion-seco-vista-general.jpeg', label: 'Mostrar foto 1: Obra en seco' },
-  { file: 'local-comercial-colgantes-y-rieles.jpg', label: 'Mostrar foto 2: Iluminación comercial' },
-  { file: 'tablero-sectorizado-con-protecciones.jpeg', label: 'Mostrar foto 3: Tablero eléctrico' },
-  { file: 'obra-tradicional-canalizacion-en-muro.jpeg', label: 'Mostrar foto 4: Obra tradicional' },
+  'construccion-seco-vista-general.jpeg',
+  'local-comercial-colgantes-y-rieles.jpg',
+  'tablero-sectorizado-con-protecciones.jpeg',
+  'obra-tradicional-canalizacion-en-muro.jpeg',
 ] as const;
