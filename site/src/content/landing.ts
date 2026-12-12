@@ -335,6 +335,8 @@ export const editorialCopy = {
   coverageContactPrefix: 'Si estás en otra zona, consultanos por',
   whatsapp: 'WhatsApp',
   footerLocation: 'Gran Mendoza, Mendoza.',
+  pausePhotos: 'Pausar fotos',
+  resumePhotos: 'Reanudar fotos',
   closingTitle: 'Contanos qué proyecto tenés en mente',
   conditions: 'Condiciones del servicio',
   phone: 'Teléfono',

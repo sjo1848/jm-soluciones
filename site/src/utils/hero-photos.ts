@@ -6,7 +6,22 @@ interface Photo {
 const interval = 6000;
 const fadeDuration = 800;
 
-export function initHeroPhotos(hero: HTMLElement) {
+const pauseKey = 'jm.hero.paused';
+
+export function initHeroPhotos(hero: HTMLElement, pause: HTMLButtonElement) {
+  let paused = false;
+  try {
+    paused = localStorage.getItem(pauseKey) === 'true';
+  } catch {
+    // Keep the choice in memory when browser storage is unavailable.
+  }
+
+  function updatePause() {
+    pause.hidden = motion.matches;
+    pause.querySelector('[data-pause]')!.setAttribute('aria-hidden', String(paused));
+    pause.querySelector('[data-resume]')!.setAttribute('aria-hidden', String(!paused));
+  }
+
   const layers = [...hero.querySelectorAll<HTMLImageElement>('[data-hero-layer]')];
   const [first] = layers;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,7 +48,7 @@ export function initHeroPhotos(hero: HTMLElement) {
   const spare = () => layers[1 - layerIndex];
   const canInteract = () => !suspended && !document.hidden && !dialogue;
   const onScreen = () => canInteract() && visible;
-  const canAuto = () => loaded && onScreen() && !motion.matches;
+  const canAuto = () => loaded && onScreen() && !paused && !motion.matches;
 
   function nextPhoto() {
     for (let offset = 1; offset < photos.length; offset += 1) {
@@ -132,6 +147,21 @@ export function initHeroPhotos(hero: HTMLElement) {
     }
   }
 
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    try {
+      if (paused) localStorage.setItem(pauseKey, 'true');
+      else localStorage.removeItem(pauseKey);
+    } catch {
+      // A blocked storage write must not prevent the pause.
+    }
+    updatePause();
+    if (paused) fade?.pause();
+    else if (fade?.playState === 'paused') fade.play();
+    reconcile();
+  });
+  updatePause();
+
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .25;
     reconcile();
@@ -150,6 +180,7 @@ export function initHeroPhotos(hero: HTMLElement) {
   document.addEventListener('budget:open', () => { dialogue = true; reconcile(); });
   document.addEventListener('budget:close', () => { dialogue = false; reconcile(); });
   motion.addEventListener('change', () => {
+    updatePause();
     if (motion.matches) {
       stopClock();
       fade?.finish();

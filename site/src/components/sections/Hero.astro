@@ -1,4 +1,5 @@
 ---
+import { editorialCopy } from '../../content/landing';
 import { budgetLinkAttributes } from '../../utils/service-guide';
 import { getImage, Image } from 'astro:assets';
 
@@ -32,7 +33,7 @@ const alternatives = await Promise.all(photos.slice(1).map(async (image) => {
 }));
 ---
 
-<section data-hero-photos data-hero-alternatives={JSON.stringify(alternatives)} class="hero-with-header-offset relative isolate overflow-hidden bg-[#06182a] pb-10 md:pb-16">
+<section id="portada" data-hero-photos data-hero-alternatives={JSON.stringify(alternatives)} class="hero-with-header-offset relative isolate overflow-hidden bg-[#06182a] pb-8 md:pb-9">
   <Image
     src={photos[0]}
     alt=""
@@ -93,6 +94,30 @@ const alternatives = await Promise.all(photos.slice(1).map(async (image) => {
     </div>
   </div>
 </section>
+<div class="container-shell">
+  <div class="-mb-4 flex h-11 justify-end">
+    <button
+      type="button"
+      data-hero-pause
+      aria-controls="portada"
+      hidden
+      class="cursor-pointer text-sm font-semibold text-[var(--color-text-muted)] underline-offset-4 hover:underline"
+    >
+      <span data-pause>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          <path d="M4 3h3v10H4zm5 0h3v10H9z" />
+        </svg>
+        {editorialCopy.pausePhotos}
+      </span>
+      <span data-resume aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          <path d="M4 2v12l10-6z" />
+        </svg>
+        {editorialCopy.resumePhotos}
+      </span>
+    </button>
+  </div>
+</div>
 
 <style>
   .hero-photo-layer {
@@ -108,19 +133,37 @@ const alternatives = await Promise.all(photos.slice(1).map(async (image) => {
     z-index: -19;
   }
 
-  [data-hero-photos] {
-    padding-bottom: max(60px, 2.5rem);
+  @media (max-width: 360px) and (max-height: 600px) {
+    [data-hero-photos] {
+      padding-bottom: .5rem;
+    }
+
+    [data-hero-photos] .container-shell > div {
+      padding-block: 0;
+    }
   }
 
-  @media (min-width: 768px) {
-    [data-hero-photos] {
-      padding-bottom: 4rem;
-    }
+  [data-hero-pause]:not([hidden]) {
+    display: grid;
+    align-items: center;
+  }
+
+  /* Both labels size the same grid cell so toggling never moves the button. */
+  [data-hero-pause] span {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+  }
+
+  [data-hero-pause] span[aria-hidden="true"] {
+    visibility: hidden;
   }
 </style>
 
 <script>
   import { initHeroPhotos } from '../../utils/hero-photos';
   const hero = document.querySelector<HTMLElement>('[data-hero-photos]');
-  if (hero) initHeroPhotos(hero);
+  const pause = document.querySelector<HTMLButtonElement>('[data-hero-pause]');
+  if (hero && pause) initHeroPhotos(hero, pause);
 </script>

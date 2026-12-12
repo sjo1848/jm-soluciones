@@ -13,9 +13,9 @@ const { whatsappUrl } = Astro.props;
 
 <section id="proceso" class="py-12 md:py-16">
   <div class="container-shell">
-    <div class="electric-card rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 md:p-12">
+    <div class="electric-card rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-[clamp(0.75rem,calc(30vw_-_5.25rem),2rem)] py-8 md:p-12">
       <div class="max-w-3xl">
-        <h2 class="electric-title text-4xl font-black text-[var(--color-text)] sm:text-5xl">{editorialCopy.closingTitle}</h2>
+        <h2 class="electric-title max-w-[20ch] text-balance text-4xl font-black text-[var(--color-text)] sm:text-5xl">{editorialCopy.closingTitle}</h2>
 
         <div data-closing-action class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
           <a

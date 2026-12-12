@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { rename } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const hero = (page) => page.locator('[data-hero-photos]');
@@ -48,7 +49,7 @@ async function shot(browser, baseUrl, outputDir, width, height) {
   await image.evaluate((img) => img.decode());
   assert.equal(await image.evaluate((img) => getComputedStyle(img).objectPosition), '50% 50%');
   assert.equal(await hero(page).evaluate((node) => node.getAnimations({ subtree: true }).length), 0);
-  await page.screenshot({ path: `${outputDir}/portada-${width}.png` });
+  assert.equal(await page.locator('[data-hero-pause]').isVisible(), false);
 
   await page.addInitScript(() => {
     window.__closing = [];
@@ -64,8 +65,32 @@ async function shot(browser, baseUrl, outputDir, width, height) {
     await page.emulateMedia({ reducedMotion });
     await page.goto(baseUrl);
     assert.equal(await page.evaluate(() => window.__closing.length), 0);
+    if (reducedMotion === 'no-preference') {
+      const pause = page.getByRole('button', { name: 'Pausar fotos' });
+      await pause.waitFor();
+      const box = await pause.boundingBox();
+      const photo = await hero(page).boundingBox();
+      assert.ok(box.y >= photo.y + photo.height && box.height >= 44);
+      await image.evaluate((img) => img.decode());
+      await page.screenshot({ path: `${outputDir}/portada-${width}.png` });
+    }
     await scroll('#proceso');
     await delay(600);
+    const lines = await page.locator('#proceso h2').evaluate((heading) => {
+      const range = document.createRange();
+      const rows = new Map();
+      let start = 0;
+      for (const word of heading.textContent.split(' ')) {
+        range.setStart(heading.firstChild, start);
+        start += word.length;
+        range.setEnd(heading.firstChild, start++);
+        const top = range.getBoundingClientRect().top;
+        rows.set(top, [...(rows.get(top) ?? []), word]);
+      }
+      return [...rows.values()].map((words) => words.join(' '));
+    });
+    assert.ok(lines.at(-1).endsWith('en mente'), lines.join(' / '));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const expected = reducedMotion === 'reduce' ? [] : [['H2', 18, 420, 0], ['DIV', 14, 360, 100]];
     const check = async () => {
       const animations = await page.evaluate(() => window.__closing);
@@ -152,8 +177,81 @@ async function finishFade(page, n) {
   await current(page, n % 4);
 }
 
+async function verifyPause(browser, baseUrl) {
+  const { page, context } = await clockedPage(browser, baseUrl);
+  const pause = page.getByRole('button', { name: 'Pausar fotos' });
+  const resume = page.getByRole('button', { name: 'Reanudar fotos' });
+  await pause.press('Space');
+  await resume.waitFor();
+  assert.ok(await resume.evaluate((button) => button.matches(':focus-visible')));
+  await page.evaluate(() => window.__setHeroHidden(true));
+  await page.evaluate(() => window.__setHeroHidden(false));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resume.waitFor({ state: 'hidden' });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await resume.waitFor();
+  await page.clock.runFor(12000);
+  assert.equal(await page.evaluate(() => window.__heroFades.length), 0);
+  await page.reload();
+  await resume.waitFor();
+  await page.clock.runFor(12000);
+  await current(page, 0);
+  assert.equal(await page.evaluate(() => window.__heroFades.length), 0);
+  await resume.press('Enter');
+  await assertDecodedSpare(page);
+  await page.clock.runFor(6000);
+  await finishFade(page, 1);
+  await context.close();
+}
+
+async function recordTransitions(browser, baseUrl, outputDir, width, height) {
+  const viewport = { width, height };
+  const context = await browser.newContext({
+    viewport, hasTouch: width === 390, reducedMotion: 'no-preference',
+    recordVideo: { dir: outputDir, size: viewport },
+  });
+  const page = await context.newPage();
+  const video = page.video();
+  try {
+    await page.goto(baseUrl);
+    await page.evaluate(() => {
+      window.__shifts = [];
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.value > 0) window.__shifts.push(entry.value);
+        }
+      }).observe({ type: 'layout-shift' });
+    });
+    await page.waitForFunction(() => !!document.querySelector('[data-hero-layer][data-incoming]'));
+    await current(page, 1);
+    const toggle = page.locator('[data-hero-pause]');
+    const activate = () => width === 390 ? toggle.tap() : toggle.press('Space');
+    await activate();
+    await page.getByRole('button', { name: 'Reanudar fotos' }).waitFor();
+    await delay(650);
+    await activate();
+    await page.getByRole('button', { name: 'Pausar fotos' }).waitFor();
+    await delay(450);
+    await page.locator('#proceso').evaluate((section) =>
+      section.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+    await page.waitForFunction(() => document.querySelector('#proceso h2').getBoundingClientRect().bottom < innerHeight);
+    await delay(1400);
+    assert.deepEqual(await page.evaluate(() => window.__shifts), []);
+    console.log(`OK ${width}px: fundido, pausa, reanudación y cierre sin desplazamientos de layout`);
+  } finally {
+    await context.close();
+    await rename(await video.path(), `${outputDir}/transiciones-portada-cierre-${width}.webm`);
+  }
+}
+
 export async function verifyHeroPhotos(browser, baseUrl, outputDir) {
-  for (const [width, height] of [[390, 844], [1440, 900]]) await shot(browser, baseUrl, outputDir, width, height);
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]]) {
+    await shot(browser, baseUrl, outputDir, width, height);
+  }
+  await verifyPause(browser, baseUrl);
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    await recordTransitions(browser, baseUrl, outputDir, width, height);
+  }
   const flow = await clockedPage(browser, baseUrl);
   const { page, alternate, requested } = flow;
   const layout = () => content(page).evaluateAll((items) => items.map((el) =>
@@ -226,6 +324,7 @@ export async function verifyHeroPhotos(browser, baseUrl, outputDir) {
   const plain = await fallback.newPage();
   await plain.goto(baseUrl);
   assert.equal(await plain.locator('[data-hero-controls]').count(), 0);
+  assert.equal(await plain.locator('[data-hero-pause]').isVisible(), false);
   assert.ok(await plain.locator('#proceso h2').isVisible());
   assert.ok(await plain.locator('#proceso a').isVisible());
   assert.equal(await plain.locator('[data-hero-layer][src]').count(), 1);
