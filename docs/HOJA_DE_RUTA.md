@@ -199,3 +199,8 @@ Pendientes activos:
 2. Confirmar datos finales de contacto/redes.
 3. Definir dominio y `PUBLIC_SITE_URL` final.
 4. Ejecutar preflight final y evidencia de release.
+
+### 2026-12-11 — Alternativas de identidad para evaluación (#19)
+
+- Se comparó producción con el PR #25 hasta 527c677 y se documentaron [tres propuestas navegables, referencias, capturas y pruebas](ui-ux/identidad/README.md).
+- Oficio, Taller y Luz quedan aisladas del sitio. La elección de identidad y cualquier publicación siguen pendientes de evaluación.
