@@ -52,17 +52,12 @@ body:has(#portada,.detail-cover) .site-header:not(.is-scrolled) {
 .subject h1 {
   max-width: 9.6em;
   font-size: min(5vw,86px);
-  font-weight: 450;
-  letter-spacing: -.059em;
-  line-height: 1.035;
-  text-wrap: auto;
+  font-weight: 475;
+  letter-spacing: -.044em;
+  line-height: 1.06;
+  text-wrap: balance;
 }
-.subject em {
-  color: #f6d8ad;
-  font: italic 400 1.08em/.9 Newsreader,Georgia,serif;
-  white-space: nowrap;
-  letter-spacing: -.045em;
-}
+.subject h1 span { color: #f6d8ad; font-weight: 575; }
 .description { font-size: clamp(17px,1.35vw,22px); margin: 24px 0 32px; }
 .actions,.actions > div { display: flex; gap: 26px; align-items: center; flex-wrap: wrap; }
 .actions > div { margin: 0; }
@@ -102,9 +97,9 @@ body:has(#portada,.detail-cover) .site-header:not(.is-scrolled) {
 :is(#servicios,#trabajos,#cobertura,#proceso) { padding-block: clamp(60px,7vw,120px); }
 :is(#servicios,#trabajos,#cobertura,#proceso) h2 {
   font-size: clamp(2.6rem,4.5vw,5rem);
-  font-weight: 450;
-  line-height: 1.04;
-  letter-spacing: -.055em;
+  font-weight: 525;
+  line-height: 1.09;
+  letter-spacing: -.038em;
 }
 #servicios .service-index { position: relative; }
 #servicios article {
@@ -242,7 +237,7 @@ body > footer { padding-block: 42px; }
 @media(max-width: 767px) {
   .introduction { padding: 76px 0 16px; min-height: auto; }
   .subject { width: 100%; margin: 0; }
-  .subject h1 { font-size: clamp(32px,9.7vw,58px); }
+  .subject h1 { font-size: clamp(32px,9.65vw,58px); }
   .conductor { position: relative; order: -1; top: auto; right: auto; width: min(55%, 25svh, 260px); margin: 4px auto 8px; transform: none; }
   .conductor button:not([hidden]) { left: 100%; bottom: 0; white-space: nowrap; transform: none; font-size: 12px; gap: 5px; min-width: 44px; }
   .showcase { padding-bottom: 14px; min-height: max(266px,74vw); }
@@ -250,6 +245,7 @@ body > footer { padding-block: 42px; }
 }
 .conductor button { transition: color .2s; min-width: 86px; }
 @media (max-width: 374px) {
+  .actions > div { gap: 0 10px; }
   .conductor button:not([hidden]) { font-size: 0; width: 44px; justify-content: center; gap: 0; }
 }
 .conductor button:hover { color: #fff; }
@@ -325,12 +321,12 @@ body > footer { padding-block: 42px; }
 .detail-back:hover { text-decoration: underline; text-underline-offset: 5px; }
 .detail-cover h1,.detail-index h2 {
   font-size: clamp(2.15rem,4.25vw,4.45rem);
-  font-weight: 450;
-  line-height: 1.045;
-  letter-spacing: -.052em;
-  text-wrap: pretty;
+  font-weight: 525;
+  line-height: 1.09;
+  letter-spacing: -.038em;
+  text-wrap: balance;
 }
-.detail-cover h1 em { display: block; color: #f6d8ad; font: italic 400 1.1em/1 Newsreader, Georgia, serif; margin-top: .12em; }
+.detail-cover h1 span { display: block; color: #f6d8ad; font-weight: 450; margin-top: .12em; }
 .detail-copy p { color: #dedad2; max-width: 54ch; margin-block: 24px 30px; font-size: clamp(1rem,1.3vw,1.25rem); text-wrap: pretty; }
 .detail-cover .electric-cta:not(.floating-social) {
   display: inline-flex;
@@ -356,7 +352,7 @@ body > footer { padding-block: 42px; }
   line-height: 1.38;
 }
 .scope-list li::before { content: ""; width: 22px; height: 2px; background: var(--color-brand); flex: none; transform: translateY(-.3em); }
-.zone-services a { justify-content: space-between; font-size: clamp(1.22rem,2vw,2rem); letter-spacing: -.035em; }
+.zone-services a { justify-content: space-between; font-size: clamp(1.22rem,2vw,2rem); letter-spacing: -.025em; }
 .zone-services a::after { content: "→" / ""; color: var(--color-brand); transition: transform .2s; }
 .zone-services a:is(:hover,:focus-visible)::after { transform: translateX(4px); }
 .nearby { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
@@ -366,7 +362,7 @@ body > footer { padding-block: 42px; }
 .landscape .horizon { width: 57%; }
 .missing { padding-block: calc(var(--site-header-offset) + 10vh) 12vh; }
 .missing .electric-cta-secondary { display: inline-flex; padding: 14px; text-decoration: underline; text-underline-offset: .3em; }
-#mobile-drawer-panel nav a { border-block-end: 1px solid var(--color-border); padding: 16px 0; font-size: 1.55rem; font-weight: 450; letter-spacing: -.035em; }
+#mobile-drawer-panel nav a { border-block-end: 1px solid var(--color-border); padding: 16px 0; font-size: 1.55rem; font-weight: 450; letter-spacing: -.025em; }
 #mobile-menu-close { min-width: 44px; min-height: 44px; }
 #mobile-drawer-panel .electric-cta-secondary { background: var(--color-text); color: var(--color-bg); }
 #cobertura li a { width: 100%; justify-content: space-between; }

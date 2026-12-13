@@ -28,7 +28,7 @@ La [presentación de GPT‑6.3 Astra](https://openai.com/index/introducing-gpt-6
 
 De [Apple](https://www.apple.com/airpods-pro/) interesa el paso del detalle al uso real. De [Vibia](https://vibia.com/en/int), el modo de presentar las luminarias mediante el ambiente resultante. Para JM, el paso de la firma a la foto y la correspondencia entre tarea y ejecución evitan una demostración tecnológica independiente de la consulta. Se ensayó también un montaje de imágenes fijas. Se excluyó de la web tras priorizar gráficos interactivos. No se usó material sintético como evidencia.
 
-Las fuentes locales son DM Sans variable y Newsreader cursiva de peso 400, con las licencias de sus autores en site/public/fonts. Se usa una versión de alcance latino. La primera iteración redibujaba las hebras en cada cuadro. El candidato reutiliza el cobre y limita la resolución del halo. La animación se detiene fuera de vista y al abrir la guía. No se modifica el desplazamiento nativo del visitante.
+El [sistema tipográfico](tipografia-cobre.md) usa Manrope variable local, con licencia en site/public/fonts. La primera iteración redibujaba las hebras en cada cuadro. El candidato reutiliza el cobre y limita la resolución del halo. La animación se detiene fuera de vista y al abrir la guía. No se modifica el desplazamiento nativo del visitante.
 
 ## Cómo evaluar
 

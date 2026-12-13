@@ -33,7 +33,7 @@ const alternatives = await Promise.all(others.map(async ({ image, alt, caption }
   const optimized = await getImage({ src: image, width: 1600, widths, sizes });
   return { src: optimized.src, srcset: optimized.srcSet.attribute, alt, caption };
 }));
-const end = h1.endsWith(editorialCopy.heroEmphasis) ? editorialCopy.heroEmphasis : '';
+const lead = h1.startsWith(editorialCopy.heroEmphasis) ? editorialCopy.heroEmphasis : '';
 ---
 
 <section id="portada" data-hero-photos data-hero-alternatives={JSON.stringify(alternatives)}
@@ -41,7 +41,7 @@ const end = h1.endsWith(editorialCopy.heroEmphasis) ? editorialCopy.heroEmphasis
   <div class="container-shell introduction">
     <div class="subject">
       <p class="place">{locationLabel}</p>
-      <h1>{h1.slice(0, h1.length - end.length)}{end && <em>{end}</em>}</h1>
+      <h1>{lead && <span>{lead}</span>}{h1.slice(lead.length)}</h1>
       <p class="description">{subtitle}</p>
       <div class="actions">
         <a

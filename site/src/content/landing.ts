@@ -346,7 +346,7 @@ export const editorialCopy = {
   previousPhoto: 'Foto anterior',
   nextPhoto: 'Foto siguiente',
   photoError: 'No se pudo cargar la foto. Volvé a intentarlo.',
-  heroEmphasis: 'y obras',
+  heroEmphasis: 'Electricidad',
   closingTitle: 'Contanos qué proyecto tenés en mente',
   conditions: 'Condiciones del servicio',
   phone: 'Teléfono',

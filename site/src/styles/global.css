@@ -1,16 +1,9 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "DM Sans";
-  src: url("/fonts/dm.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: Newsreader;
-  src: url("/fonts/news.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
+  font-family: "Manrope";
+  src: url("/fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
   font-display: swap;
 }
 
@@ -47,12 +40,12 @@
 html {
   background: var(--color-bg);
   color: var(--color-text);
-  font: 100%/1.5 "DM Sans", Arial, sans-serif;
+  font: 100%/1.5 "Manrope", Arial, sans-serif;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--site-header-offset) + 14px);
 }
-body { letter-spacing: -.012em; }
-h1,h2,h3,h4 { letter-spacing: -.045em; text-wrap: balance; }
+body { font-weight: 450; }
+h1,h2,h3,h4 { letter-spacing: -.03em; text-wrap: balance; }
 a,button { cursor: pointer; touch-action: manipulation; }
 a:focus-visible, summary:focus-visible, button:focus-visible, video:focus-visible {
   outline: 3px solid #f5ba71;

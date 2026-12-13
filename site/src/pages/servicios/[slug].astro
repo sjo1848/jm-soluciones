@@ -65,7 +65,7 @@ const serviceImage = resolveLocalImage(galleryPhoto?.src);
     <div class="container-shell service-spread">
       <div class="detail-copy">
         <a class="detail-back" href="/#servicios">{editorialCopy.services}</a>
-        <h1>{service.heading.slice(0, service.heading.length - region.length)}{region && <em>{region}</em>}</h1>
+        <h1>{service.heading.slice(0, service.heading.length - region.length)}{region && <span>{region}</span>}</h1>
         <p>{service.detailDescription ?? service.description}</p>
         <a {...budgetLinkAttributes(whatsappServiceUrl, 'servicio-detalle')} data-main-budget
           target="_blank" rel="noreferrer" class="electric-cta">{landingContent.cta.primaryLabel}</a>

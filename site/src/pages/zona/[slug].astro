@@ -50,7 +50,7 @@ const otherZones = coverageZones.filter((item) => item.slug !== zone.slug);
     <div class="container-shell">
       <div class="detail-copy">
         <a class="detail-back" href="/#cobertura">{editorialCopy.coverage}</a>
-        <h1>{editorialCopy.zoneHeading} <em>{zone.name}</em></h1>
+        <h1>{editorialCopy.zoneHeading} <span>{zone.name}</span></h1>
         <p>{zone.description}</p>
         <a {...budgetLinkAttributes(zoneWhatsappUrl, 'zona')} data-main-budget
           target="_blank" rel="noreferrer" class="electric-cta">{landingContent.cta.primaryLabel}</a>

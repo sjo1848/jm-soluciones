@@ -49,7 +49,8 @@ html.budget-open {
 
 .budget-title {
   font-size: 1.375rem;
-  font-weight: 800;
+  font-weight: 650;
+  letter-spacing: -.024em;
 }
 
 .budget-counter,
@@ -115,7 +116,8 @@ html.budget-open {
 .budget-heading {
   margin-bottom: 0.875rem;
   font-size: clamp(1.25rem, 3vw, 1.625rem);
-  font-weight: 800;
+  font-weight: 650;
+  letter-spacing: -.024em;
   line-height: 1.2;
 }
 
@@ -143,7 +145,7 @@ html.budget-open {
   text-align: left;
   overflow-wrap: anywhere;
   transition: border-color 150ms ease-out, background-color 150ms ease-out;
-  font-weight: 700;
+  font-weight: 575;
   cursor: pointer;
 }
 
@@ -198,7 +200,7 @@ html.budget-open {
 }
 
 .budget-answers dd {
-  font-weight: 750;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
@@ -232,7 +234,7 @@ html.budget-open {
   background: var(--color-whatsapp);
   color: white;
   text-align: center;
-  font-weight: 750;
+  font-weight: 650;
 }
 
 .budget-submit:hover {
@@ -337,7 +339,7 @@ html.budget-open {
   min-height: 44px;
   padding-block: .625rem;
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 575;
   cursor: pointer;
 }
 
