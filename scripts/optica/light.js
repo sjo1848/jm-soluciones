@@ -1,0 +1,242 @@
+import { vertex, fragment } from "./geometry.js";
+const stage = document.querySelector("#optica");
+const canvas = stage.querySelector("canvas");
+const surface = stage.querySelector(".surface");
+const play = stage.querySelector(".play");
+const still = stage.querySelector("img");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+function init() {
+  const gl = canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+  });
+  function start() {
+    const program = gl.createProgram();
+    for (const [type, code] of [
+      [gl.VERTEX_SHADER, vertex],
+      [gl.FRAGMENT_SHADER, fragment],
+    ]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error(gl.getProgramInfoLog(program));
+      return;
+    }
+    gl.useProgram(program);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.clearColor(16 / 255, 15 / 255, 14 / 255, 1);
+    const loc = (k) => gl.getUniformLocation(program, k);
+    const weave = loc("weave");
+    const phase = loc("phase"),
+      hand = loc("hand"),
+      scale = loc("scale"),
+      samples = loc("samples");
+    gl.uniform1i(loc("scene"), Number(stage.dataset.art));
+    let count = 0,
+      x = 0,
+      y = 0,
+      tx = 0,
+      ty = 0,
+      frame = 0,
+      time = 0,
+      previous = 0,
+      active = false,
+      playing = true;
+    const duration = 4600;
+    let slowFrames = 0,
+      compact = false,
+      first = true;
+    const strata = loc("strata");
+    function quality() {
+      const disk = stage.dataset.art === "1";
+      count = disk ? (compact ? 10500 : 48000) : compact ? 2600 : 12000;
+      gl.uniform1f(samples, (disk ? 142000 : 19000) / count);
+      gl.uniform1f(strata, compact ? 96 : 192);
+    }
+    function draw() {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const progress = time / duration;
+      gl.uniform1f(
+        phase,
+        progress * (1.65 - 0.3 * progress - 0.35 * progress * progress),
+      );
+      gl.uniform2f(hand, x, y);
+      if (stage.dataset.art !== "1") {
+        gl.uniform1i(weave, 1);
+        gl.drawArrays(
+          gl.LINE_STRIP,
+          0,
+          (compact ? 96 : 192) * (stage.dataset.art === "0" ? 78 : 86),
+        );
+      }
+      gl.uniform1i(weave, 0);
+      gl.drawArrays(gl.POINTS, 0, count);
+    }
+    function request() {
+      if (active && !frame) frame = requestAnimationFrame(tick);
+    }
+    function state(run) {
+      playing = run;
+      play.classList.toggle("playing", run);
+      play.setAttribute(
+        "aria-label",
+        run ? "Pausar animación" : "Reproducir animación",
+      );
+    }
+    function tick(now) {
+      frame = 0;
+      const dt = previous ? now - previous : 16;
+      if (!compact && dt > 40 && ++slowFrames === 4) {
+        compact = true;
+        resize();
+      }
+      previous = now;
+      if (playing) {
+        time = Math.min(duration, time + dt);
+        if (time >= duration) state(false);
+      }
+      const f = 1 - Math.exp(-dt / 160);
+      x += (tx - x) * f;
+      y += (ty - y) * f;
+      draw();
+      if (first) {
+        first = false;
+        still.hidden = true;
+      }
+      if (playing || Math.abs(x - tx) + Math.abs(y - ty) > 0.002) request();
+      else previous = 0;
+    }
+    function resize() {
+      const width = Math.min(
+        compact ? 640 : 1200,
+        Math.round(
+          surface.parentElement.clientWidth *
+            Math.min(2, Math.max(1.5, devicePixelRatio)),
+        ),
+      );
+      if (!width) return;
+      canvas.width = width;
+      canvas.height = Math.round(width * 0.6);
+      gl.viewport(0, 0, width, canvas.height);
+      gl.uniform1f(scale, width / 840);
+      quality();
+      request();
+    }
+    let inView = false;
+    function visibility() {
+      active =
+        inView &&
+        !document.hidden &&
+        !reduced.matches &&
+        !document.querySelector("dialog[open]") &&
+        !gl.isContextLost();
+      if (active) request();
+      else {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previous = 0;
+      }
+    }
+    function mode() {
+      canvas.hidden =
+        surface.hidden =
+        play.hidden =
+          reduced.matches || gl.isContextLost();
+      first = true;
+      still.hidden = false;
+      visibility();
+    }
+    new ResizeObserver(resize).observe(surface.parentElement);
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      visibility();
+    }).observe(stage);
+    new MutationObserver(visibility).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["open"],
+      subtree: true,
+    });
+    document.addEventListener("visibilitychange", visibility);
+    canvas.addEventListener("webglcontextlost", mode);
+    reduced.addEventListener("change", mode);
+    function replay() {
+      time = 0;
+      previous = 0;
+      state(true);
+      request();
+    }
+    play.onclick = () => {
+      if (time >= duration) replay();
+      else {
+        state(!playing);
+        previous = 0;
+        request();
+      }
+    };
+    let down = null;
+    function steer(event) {
+      if (event.pointerType !== "mouse" && !down) return;
+      const box = surface.getBoundingClientRect();
+      tx = Math.max(
+        -1,
+        Math.min(1, ((event.clientX - box.left) * 2) / box.width - 1),
+      );
+      ty = Math.max(
+        -1,
+        Math.min(1, ((event.clientY - box.top) * 2) / box.height - 1),
+      );
+      request();
+    }
+    surface.onpointerdown = (e) => {
+      down = e.clientX;
+      surface.setPointerCapture(e.pointerId);
+      steer(e);
+    };
+    surface.onpointermove = steer;
+    surface.onpointerup = (e) => {
+      if (down !== null && Math.abs(e.clientX - down) < 6) replay();
+      down = null;
+    };
+    surface.onpointercancel = () => {
+      down = null;
+      tx = ty = 0;
+      request();
+    };
+    surface.onpointerleave = (e) => {
+      if (down === null && e.pointerType === "mouse") {
+        tx = ty = 0;
+        request();
+      }
+    };
+    surface.onclick = (e) => {
+      if (e.detail === 0) replay();
+    };
+    surface.onkeydown = (e) => {
+      if (!e.key.startsWith("Arrow")) return;
+      e.preventDefault();
+      tx = Math.max(
+        -1,
+        Math.min(1, tx + ({ ArrowLeft: -0.25, ArrowRight: 0.25 }[e.key] || 0)),
+      );
+      ty = Math.max(
+        -1,
+        Math.min(1, ty + ({ ArrowUp: -0.25, ArrowDown: 0.25 }[e.key] || 0)),
+      );
+      request();
+    };
+    state(true);
+    resize();
+    mode();
+  }
+  if (gl) start();
+}
+if (reduced.matches) reduced.addEventListener("change", init, { once: true });
+else init();

@@ -1,5 +1,9 @@
 # Hoja de Ruta y Decisiones - jm-soluciones
 
+## 2026-12-13 · Estudios de luz
+
+- [Pliegue, Eclipse y Relieve](ui-ux/optica.md) en el PR #28 bajo #27. Tres portadas de evaluación con control táctil y por teclado, resolución adaptativa y respaldo estático. Sin cambios en la compilación de producción.
+
 ## 2026-12-13 · Tipografía de Cobre
 
 - [Estudio y mediciones](ui-ux/tipografia-cobre.md) de seis familias rectas en #27 y PR #28. Manrope variable, jerarquía de portada y presupuesto, ajuste de enlaces en 320 px. Solo candidato.
