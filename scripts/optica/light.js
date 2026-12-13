@@ -7,7 +7,7 @@ const still = stage.querySelector("img");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 function init() {
   const gl = canvas.getContext("webgl2", {
-    alpha: false,
+    alpha: true,
     antialias: false,
     depth: false,
     powerPreference: "low-power",
@@ -32,7 +32,7 @@ function init() {
     gl.useProgram(program);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    gl.clearColor(16 / 255, 15 / 255, 14 / 255, 1);
+    gl.clearColor(0, 0, 0, 0);
     const loc = (k) => gl.getUniformLocation(program, k);
     const weave = loc("weave");
     const phase = loc("phase"),
@@ -50,16 +50,18 @@ function init() {
       previous = 0,
       active = false,
       playing = true;
-    const duration = 4600;
+    const duration = 4900;
     let slowFrames = 0,
       compact = false,
       first = true;
     const strata = loc("strata");
+    const aspect = loc("aspect"),
+      horizon = loc("horizon");
     function quality() {
       const disk = stage.dataset.art === "1";
-      count = disk ? (compact ? 10500 : 48000) : compact ? 2600 : 12000;
-      gl.uniform1f(samples, (disk ? 142000 : 19000) / count);
-      gl.uniform1f(strata, compact ? 96 : 192);
+      count = disk ? (compact ? 8200 : 48000) : compact ? 2250 : 12000;
+      gl.uniform1f(samples, (disk ? 145000 : 20500) / count);
+      gl.uniform1f(strata, compact ? 96 : 260);
     }
     function draw() {
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -74,11 +76,18 @@ function init() {
         gl.drawArrays(
           gl.LINE_STRIP,
           0,
-          (compact ? 96 : 192) * (stage.dataset.art === "0" ? 78 : 86),
+          (compact ? 96 : 260) *
+            (stage.dataset.art === "0" ? (compact ? 66 : 108) : 86),
         );
+      }
+      if (stage.dataset.art === "1") {
+        gl.uniform1i(weave, 3);
+        gl.drawArrays(gl.LINE_STRIP, 0, (compact ? 96 : 260) * 25);
       }
       gl.uniform1i(weave, 0);
       gl.drawArrays(gl.POINTS, 0, count);
+      gl.uniform1i(weave, 2);
+      gl.drawArrays(gl.POINTS, 0, compact ? 1060 : 3400);
     }
     function request() {
       if (active && !frame) frame = requestAnimationFrame(tick);
@@ -94,7 +103,7 @@ function init() {
     function tick(now) {
       frame = 0;
       const dt = previous ? now - previous : 16;
-      if (!compact && dt > 40 && ++slowFrames === 4) {
+      if (!compact && dt > 40 && ++slowFrames === 3) {
         compact = true;
         resize();
       }
@@ -115,18 +124,28 @@ function init() {
       else previous = 0;
     }
     function resize() {
-      const width = Math.min(
-        compact ? 640 : 1200,
-        Math.round(
-          surface.parentElement.clientWidth *
-            Math.min(2, Math.max(1.5, devicePixelRatio)),
-        ),
+      const box = surface.parentElement;
+      if (!box.clientWidth || !box.clientHeight) return;
+      const ratio = box.clientWidth / box.clientHeight;
+      const density = Math.min(
+        devicePixelRatio,
+        2,
+        (compact ? 840 : 1920) / Math.max(box.clientWidth, box.clientHeight),
       );
-      if (!width) return;
-      canvas.width = width;
-      canvas.height = Math.round(width * 0.6);
-      gl.viewport(0, 0, width, canvas.height);
-      gl.uniform1f(scale, width / 840);
+      canvas.width = Math.round(box.clientWidth * density);
+      canvas.height = Math.round(box.clientHeight * density);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(aspect, ratio);
+      const top =
+        parseFloat(getComputedStyle(stage.parentElement).paddingTop) /
+        box.clientHeight;
+      gl.uniform1f(
+        horizon,
+        stage.dataset.art === "2"
+          ? 0.74
+          : Math.min(0.34, Math.max(0.24, top - 0.088)),
+      );
+      gl.uniform1f(scale, Math.sqrt((canvas.width * canvas.height) / 1296000));
       quality();
       request();
     }
@@ -183,7 +202,7 @@ function init() {
     };
     let down = null;
     function steer(event) {
-      if (event.pointerType !== "mouse" && !down) return;
+      if (event.pointerType !== "mouse" && down === null) return;
       const box = surface.getBoundingClientRect();
       tx = Math.max(
         -1,

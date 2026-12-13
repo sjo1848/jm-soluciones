@@ -24,7 +24,10 @@ for i, name in enumerate(names):
     art = f"""
     <div id="optica" data-art="{i}">
       <div class="instrument">
-        <img src="/optica/{name.lower()}.webp" alt="" width="1200" height="720">
+        <picture>
+          <source media="(orientation:portrait)" srcset="/optica/{name.lower()}-vertical.webp">
+          <img src="/optica/{name.lower()}.webp" alt="">
+        </picture>
         <canvas hidden></canvas>
         <button type="button" hidden class="surface" aria-label="Animar {name}. Arrastrá o usá las flechas para explorar la luz"></button>
       </div>
@@ -35,10 +38,11 @@ for i, name in enumerate(names):
           </svg>
         </button>
       </nav>
+      <a class="works" href="#trabajos">Ver trabajos</a>
     </div><script type="module" src="/optica/light.js"></script>"""
     page = (html[:start] + art + html[end:]).replace('</head>', '<link rel="stylesheet" href="/optica/light.css"></head>')
     folder = out / name.lower()
     folder.mkdir(exist_ok=True)
     (folder / 'index.html').write_text(page)
-    if i == 0:
+    if name == 'Eclipse':
         (out / 'index.html').write_text(page)

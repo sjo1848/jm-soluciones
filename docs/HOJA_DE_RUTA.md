@@ -1,5 +1,9 @@
 # Hoja de Ruta y Decisiones - jm-soluciones
 
+## 2026-12-13 · Portada inmersiva
+
+- [Luz de borde a borde](ui-ux/pantalla-completa.md) en #27 y PR #28. Tres escenas a pantalla completa, cabecera integrada y encuadres verticales. Eclipse abre la comparación. Producción sin cambios.
+
 ## 2026-12-13 · Estudios de luz
 
 - [Pliegue, Eclipse y Relieve](ui-ux/optica.md) en el PR #28 bajo #27. Tres portadas de evaluación con control táctil y por teclado, resolución adaptativa y respaldo estático. Sin cambios en la compilación de producción.

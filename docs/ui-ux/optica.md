@@ -1,14 +1,17 @@
 # Tres estudios de luz para Cobre
 
+> Estudio inicial archivado en [esta vista fija](https://7fe2a481.jm-soluciones.pages.dev/). Para el estado actual y las pruebas de pantalla completa ver [Luz de borde a borde](pantalla-completa.md).
+
+
 13 de diciembre de 2026 · [#27](https://github.com/sjo1848/jm-soluciones/issues/27) · [PR #28](https://github.com/sjo1848/jm-soluciones/pull/28)
 
 ## Criterio
 
 La cabecera ya identifica a JM. El espacio junto al título permite mostrar cómo cambia la percepción de una forma al cambiar la luz. Las tres obras se programaron desde cero. Se mantienen Manrope, la paleta y las fotografías de JM. Las obras son abstracciones y no documentan trabajos.
 
-- [Pliegue](https://cobre-pr28.jm-soluciones.pages.dev/pliegue/) recorre una superficie de 78 líneas que gira sobre sí misma. La torsión expone caras distintas a la luz al mover el puntero. Es mi preferida por la continuidad entre los tonos de cobre y la iluminación de la foto de portada.
-- [Eclipse](https://cobre-pr28.jm-soluciones.pages.dev/eclipse/) mueve la luz sobre un borde y oculta parte de un disco inclinado. La inclinación y la posición del brillo responden al gesto. Es la más cercana al lenguaje astronómico de las referencias, con el riesgo de que se recuerde más el espacio que el oficio.
-- [Relieve](https://cobre-pr28.jm-soluciones.pages.dev/relieve/) separa 86 curvas por profundidad. Una franja iluminada viaja sobre los pliegues. El desplazamiento relativo recuerda a la cordillera y al trazo del cierre. Es una interpretación libre, sin datos topográficos.
+- [Pliegue](https://7fe2a481.jm-soluciones.pages.dev/pliegue/) recorre una superficie de 78 líneas que gira sobre sí misma. La torsión expone caras distintas a la luz al mover el puntero. Es mi preferida por la continuidad entre los tonos de cobre y la iluminación de la foto de portada.
+- [Eclipse](https://7fe2a481.jm-soluciones.pages.dev/eclipse/) mueve la luz sobre un borde y oculta parte de un disco inclinado. La inclinación y la posición del brillo responden al gesto. Es la más cercana al lenguaje astronómico de las referencias, con el riesgo de que se recuerde más el espacio que el oficio.
+- [Relieve](https://7fe2a481.jm-soluciones.pages.dev/relieve/) separa 86 curvas por profundidad. Una franja iluminada viaja sobre los pliegues. El desplazamiento relativo recuerda a la cordillera y al trazo del cierre. Es una interpretación libre, sin datos topográficos.
 
 En [Astra 6.3](https://openai.com/index/introducing-gpt-6-3-astra/) observé la concentración de luz sobre un arco en la imagen social y tres lienzos bajo los textos del encabezado. En [Astra 6](https://openai.com/index/gpt-6-astra/) observé una espiral luminosa sobre negro en el póster y un control de rotación por arrastre y flechas en el marcado. El navegador interactivo recibió HTTP 403 en ambos sitios. No pude medir sus tiempos ni confirmar cómo renderizan cada capa. No se distribuyen sus archivos, código ni imágenes.
 

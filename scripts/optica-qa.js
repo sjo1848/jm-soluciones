@@ -48,14 +48,24 @@ async (page) => {
     check(
       await page
         .locator(".instrument img")
-        .evaluate((i) => i.naturalWidth === 1200),
+        .evaluate((i) => i.naturalWidth === 1600),
       "poster",
     );
     for (let [width, height] of [
       [320, 568],
+      [360, 640],
       [375, 667],
       [390, 844],
+      [412, 740],
+      [430, 932],
+      [580, 740],
+      [667, 375],
+      [844, 390],
       [768, 1024],
+      [820, 1180],
+      [1024, 768],
+      [1280, 720],
+      [1366, 768],
       [1024, 720],
       [1440, 900],
       [1920, 1080],
@@ -66,10 +76,16 @@ async (page) => {
         document.querySelector("#optica").getBoundingClientRect().bottom,
         document.querySelector(".showcase").getBoundingClientRect().top,
         document.querySelector("h1").textContent,
+        document.querySelector(".instrument").getBoundingClientRect().width,
+        document.querySelector(".actions").getBoundingClientRect().bottom,
+        document.querySelector("#optica nav").getBoundingClientRect().top,
       ]);
       check(
         data[0] === width &&
-          data[1] <= data[2] &&
+          Math.abs(data[1] - height) < 1 &&
+          Math.abs(data[2] - height) < 1 &&
+          data[4] === width &&
+          data[5] < data[6] &&
           data[3].startsWith("Electricidad"),
         JSON.stringify(data),
       );
