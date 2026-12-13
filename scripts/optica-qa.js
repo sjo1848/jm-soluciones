@@ -1,6 +1,6 @@
 async (page) => {
   const report = [];
-  const url = new URL("/", page.url()).href;
+  const url = page.url().split("/").slice(0, 3).join("/") + "/";
   const check = (value, msg) => {
     if (!value) throw Error(msg);
   };
@@ -77,4 +77,4 @@ async (page) => {
     }
   }
   return report;
-};
+}
