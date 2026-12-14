@@ -16,6 +16,20 @@ async (page) => {
       await play.evaluate((el) => el.classList.contains("playing")),
       "not running " + slug,
     );
+    // The desktop arc must retain its resolution and track the flare through motion.
+    const checkArc = async () => {
+      const data = await page.evaluate(() => {
+        const canvas = document.querySelector(".limb");
+        const arc = canvas.getBoundingClientRect();
+        const sun = document.querySelector(".eclipse-sun").getBoundingClientRect();
+        const x = (sun.left + sun.width / 2 - arc.left - arc.width / 2) / 720;
+        const delta = sun.top + sun.height / 2 - arc.top - arc.height * (0.276 + 0.3 * x * x);
+        return [canvas.width, arc.width, delta];
+      });
+      check(data[0] >= data[1] && Math.abs(data[2]) < 1.5, "arc " + data);
+      return data[0];
+    };
+    const resolution = slug === "eclipse" && await checkArc();
     await play.click();
     check(
       !(await play.evaluate((el) => el.classList.contains("playing"))),
@@ -38,6 +52,7 @@ async (page) => {
     await page.mouse.move(1210, 330, { steps: 5 });
     await page.mouse.up();
     await page.waitForTimeout(380);
+    if (resolution) check(await checkArc() === resolution, "arc resolution");
     check(!b.equals(await snapshot()), "drag");
     await page.locator("[data-main-budget]").first().click();
     await page.locator(".budget-title").waitFor({ timeout: 3000 });

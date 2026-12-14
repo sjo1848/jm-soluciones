@@ -1,5 +1,9 @@
 # Hoja de Ruta y Decisiones - jm-soluciones
 
+## 2026-12-14 · Nitidez de Eclipse
+
+- [Corrección de la curva y el reflejo](ui-ux/pantalla-completa.md#nitidez-de-eclipse) para #27 y PR #28. Prueba de resolución y alineación tras interacción. Solo en la vista previa.
+
 ## 2026-12-13 · Portada inmersiva
 
 - [Luz de borde a borde](ui-ux/pantalla-completa.md) en #27 y PR #28. Tres escenas a pantalla completa, cabecera integrada y encuadres verticales. Eclipse abre la comparación. Producción sin cambios.

@@ -21,21 +21,7 @@ void main(){
  float e=0.,warmth=0.,size=1.9;
  float x,y;
  flare=0.;
- if(weave==3){
-   // A narrow, continuous arc and its wider, lower intensity penumbra.
-   float a=mod(float(id),strata)/(strata-1.);
-   x=2.2*a-1.1;
-   float centre=.19*hand.x;
-   float offset=x-centre;
-   float light=.19*sin(t-.35)+.43*hand.x;
-   float distance=float(id)/strata;
-   float ring=floor(distance)-12.;
-   y=horizon-.056+(.30-.105*portrait)*offset*offset+hand.y*.0312;
-   y+=sign(ring)*pow(abs(ring)/12.,2.6)*.044;
-   e=(.038+.42*exp(-abs(ring)*.65))*(.36+.82*bell(x*1.7)+.62*bell((x-light)*6.));
-   warmth=.16+.49*bell(ring*.58)+.33*bell((x-light)*4.);
-   if(a<.0001||a>.9999)e=0.;
- }else if(weave==2){
+ if(weave==2){
    // Near motes travel faster than the fine static background dust.
    float z=pow(w,5.);
    x=2.2*u-1.1+z*(.061*hand.x+.027*sin(t+u*21.));
@@ -80,27 +66,6 @@ void main(){
        warmth*=.77;
      }
      if(weave==1 && strata<100.)e*=1.45;
-   }else if(scene==1){
-     // Curvature depends on the aspect ratio, to keep the limb broad in portrait.
-     float centre=.19*hand.x;
-     float offset=x-centre;
-     float arc=horizon-.056+(.30-.105*portrait)*offset*offset+lift*.6;
-     float light=.19*sin(t-.35)+.43*hand.x;
-     float caustic=bell((x-light)*5.);
-     y=arc+sign(z)*pow(abs(z)*2.,4.)*(z>0.?.32:.18);
-     y+=.006*(w-.5)+.007*sin(q*10.+t+v*9.);
-     float band=wave(75.*v+.42*sin(t+q*9.));
-     warmth=.25+.5*caustic+.29*band;
-     e=(.09+.39*band+.41*caustic)*(.3+.7*w)*(1.-abs(z)*1.32);
-     if(z>.22)e*=.38;
-     if(id<4u){
-       x=light;
-       y=horizon-.056+(.30-.105*portrait)*(x-centre)*(x-centre)+lift*.6;
-       size=id==0u?530.:(id==1u?182.:(id==2u?40.:104.));
-       warmth=id==0u?.05:(id==1u?.33:1.);
-       e=(id==0u?.2:(id==1u?.39:1.25))/samples;
-       if(id==3u)flare=1.;
-     }
    }else{
      // Successive planes shift with depth. Fine ridges ride on a larger silhouette.
      float a=x*(1.-.22*portrait)+.27*hand.x*z+.043*cos(t+z*4.);
@@ -113,9 +78,9 @@ void main(){
      e=(.028+.22*crest+.43*light)*(.65+.35*wave(74.*v));
      warmth=.18+.52*crest+.49*light;
    }
-   if(weave==0 && !(scene==1 && id<4u)){
+   if(weave==0){
      float depth=pow(w,5.);
-     float scatter=scene==1?.60:.88;
+     float scatter=.88;
      x+=(.011+.19*depth)*sin(t+v*54.+u*9.)*scatter;
      y+=(.007+.29*depth)*cos(t*.8+u*56.+j*73.)*scatter;
      e*=.31+.52*j;
@@ -144,7 +109,7 @@ in float flare;
 out vec4 color;
 uniform highp int weave;
 void main(){
- if(weave==1||weave==3){color=vec4(pigment,pigment.r);return;}
+ if(weave==1){color=vec4(pigment,pigment.r);return;}
  vec2 q=gl_PointCoord*2.-1.;
  float r=dot(q,q);
  float intensity=exp(-r*4.);

@@ -22,10 +22,18 @@ Se conservan el texto HTML, Manrope y la navegación nativa. Se puede pausar, co
 
 El montaje de [la vista previa](optica.md#reproducción-independiente-de-producción) sigue aislado de la compilación habitual. El script de pruebas ahora mide 17 tamaños por obra, la anchura de la superficie, la posición de la primera fotografía y la separación entre selector y acciones. El renderizado WebGL se comprueba por separado de los respaldos estáticos.
 
-Se limita el lado mayor a 1920 px. Tras tres intervalos de cuadro superiores a 40 ms se reduce a 840 px y se simplifica la geometría. La secuencia inicial dura 4,9 segundos activos y el dibujo se suspende al ocultar la página, al abrir el presupuesto o al salir del área visible. Los intervalos de requestAnimationFrame medidos localmente orientan la comparación entre iteraciones. No predicen la cadencia en teléfonos físicos. La prueba comercial y la revisión en dispositivos físicos siguen pendientes.
+En Pliegue y Relieve se limita el lado mayor a 1920 px. Tras tres intervalos de cuadro superiores a 40 ms se reduce a 840 px y se simplifica la geometría. La secuencia inicial dura 4,9 segundos activos y el dibujo se suspende al ocultar la página, al abrir el presupuesto o al salir del área visible. Los intervalos de requestAnimationFrame medidos localmente orientan la comparación entre iteraciones. No predicen la cadencia en teléfonos físicos. La prueba comercial y la revisión en dispositivos físicos siguen pendientes.
 
 ### Mediciones del prototipo
 
 En Chromium a 1440 × 900 se tomaron intervalos de requestAnimationFrame durante unos 2,1 segundos por obra. Al ampliar la superficie se observaron medianas de 50 a 67 ms. Con composición alfa, menos muestras en equipos lentos y límite adaptativo, una nueva pasada dio aproximadamente 33 ms de mediana en cada obra. Hubo cuadros más lentos. El promedio de cuadros por segundo durante esas ventanas quedó entre 22 y 30. El resultado no equivale a 60 FPS estables.
 
 Se tomaron 27 fondos en Chromium a 320 × 568, 390 × 844 y 1440 × 900. Para cada escena se capturó la animación, el puntero desplazado y el respaldo estático. Se ocultó el color de las letras conservando las sombras suaves de fondo. Para «Electricidad» se midió la luminancia en los píxeles de las letras con una máscara separada, porque la caja de línea incluye 54 px vacíos sobre la tinta a 1440. El mínimo observado bajo las letras fue 11,2 a 1. En los rectángulos del resto del título, ciudad, descripción, enlaces secundarios, navegación de escritorio y selector, el mínimo fue 5,0 a 1. Son muestras puntuales, sin garantía para todos los cuadros y ajustes de pantalla.
+
+## Nitidez de Eclipse
+
+El 14 de diciembre se corrigió un defecto que pudimos reproducir en Chromium en la [versión anterior](https://6ddc9fec.jm-soluciones.pages.dev/eclipse/). A 1920 × 1080, el lienzo pasó de 1920 a 840 px durante los primeros cuadros. La curva quedaba escalonada y los puntos se veían cuadrados. Falta confirmar si coincide con lo observado en el dispositivo del usuario.
+
+[Eclipse](https://cobre-pr28.jm-soluciones.pages.dev/eclipse/) ahora dibuja una curva cuadrática continua en Canvas 2D. Se genera al cambiar el tamaño y el reflejo se desplaza sobre esa misma curva. El polvo en primer plano se mueve de forma independiente. Se renovaron los respaldos WebP horizontal y vertical. La escena puede funcionar con WebGL desactivado.
+
+En la captura local de 1920 × 1080 con densidad 2, el lienzo mantuvo 3015 px durante 16 cuadros, incluidos los márgenes para el movimiento. El ensayo de scripts/optica-qa.js a 1440 × 900 exige una resolución al menos igual al ancho CSS, estabilidad al arrastrar y menos de 1,5 px de desviación vertical del centro del destello.

@@ -1,4 +1,5 @@
 import { vertex, fragment } from "./geometry.js";
+import { createEclipse } from "./eclipse.js";
 const stage = document.querySelector("#optica");
 const canvas = stage.querySelector("canvas");
 const surface = stage.querySelector(".surface");
@@ -6,13 +7,17 @@ const play = stage.querySelector(".play");
 const still = stage.querySelector("img");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 function init() {
-  const gl = canvas.getContext("webgl2", {
-    alpha: true,
-    antialias: false,
-    depth: false,
-    powerPreference: "low-power",
-  });
-  function start() {
+  const disk = stage.dataset.art === "1";
+  const eclipse = disk ? createEclipse(canvas) : null;
+  const gl = disk
+    ? null
+    : canvas.getContext("webgl2", {
+        alpha: true,
+        antialias: false,
+        depth: false,
+        powerPreference: "low-power",
+      });
+  function createWeave() {
     const program = gl.createProgram();
     for (const [type, code] of [
       [gl.VERTEX_SHADER, vertex],
@@ -40,91 +45,37 @@ function init() {
       scale = loc("scale"),
       samples = loc("samples");
     gl.uniform1i(loc("scene"), Number(stage.dataset.art));
-    let count = 0,
-      x = 0,
-      y = 0,
-      tx = 0,
-      ty = 0,
-      frame = 0,
-      time = 0,
-      previous = 0,
-      active = false,
-      playing = true;
-    const duration = 4900;
-    let slowFrames = 0,
-      compact = false,
-      first = true;
+    let count = 0;
     const strata = loc("strata");
     const aspect = loc("aspect"),
       horizon = loc("horizon");
     function quality() {
-      const disk = stage.dataset.art === "1";
-      count = disk ? (compact ? 8200 : 48000) : compact ? 2250 : 12000;
-      gl.uniform1f(samples, (disk ? 145000 : 20500) / count);
+      count = compact ? 2250 : 12000;
+      gl.uniform1f(samples, 20500 / count);
       gl.uniform1f(strata, compact ? 96 : 260);
     }
-    function draw() {
+    function draw(progress, x, y) {
       gl.clear(gl.COLOR_BUFFER_BIT);
-      const progress = time / duration;
+
       gl.uniform1f(
         phase,
         progress * (1.65 - 0.3 * progress - 0.35 * progress * progress),
       );
       gl.uniform2f(hand, x, y);
-      if (stage.dataset.art !== "1") {
-        gl.uniform1i(weave, 1);
-        gl.drawArrays(
-          gl.LINE_STRIP,
-          0,
-          (compact ? 96 : 260) *
-            (stage.dataset.art === "0" ? (compact ? 66 : 108) : 86),
-        );
-      }
-      if (stage.dataset.art === "1") {
-        gl.uniform1i(weave, 3);
-        gl.drawArrays(gl.LINE_STRIP, 0, (compact ? 96 : 260) * 25);
-      }
+
+      gl.uniform1i(weave, 1);
+      gl.drawArrays(
+        gl.LINE_STRIP,
+        0,
+        (compact ? 96 : 260) *
+          (stage.dataset.art === "0" ? (compact ? 66 : 108) : 86),
+      );
       gl.uniform1i(weave, 0);
       gl.drawArrays(gl.POINTS, 0, count);
       gl.uniform1i(weave, 2);
       gl.drawArrays(gl.POINTS, 0, compact ? 1060 : 3400);
     }
-    function request() {
-      if (active && !frame) frame = requestAnimationFrame(tick);
-    }
-    function state(run) {
-      playing = run;
-      play.classList.toggle("playing", run);
-      play.setAttribute(
-        "aria-label",
-        run ? "Pausar animación" : "Reproducir animación",
-      );
-    }
-    function tick(now) {
-      frame = 0;
-      const dt = previous ? now - previous : 16;
-      if (!compact && dt > 40 && ++slowFrames === 3) {
-        compact = true;
-        resize();
-      }
-      previous = now;
-      if (playing) {
-        time = Math.min(duration, time + dt);
-        if (time >= duration) state(false);
-      }
-      const f = 1 - Math.exp(-dt / 160);
-      x += (tx - x) * f;
-      y += (ty - y) * f;
-      draw();
-      if (first) {
-        first = false;
-        still.hidden = true;
-      }
-      if (playing || Math.abs(x - tx) + Math.abs(y - ty) > 0.002) request();
-      else previous = 0;
-    }
-    function resize() {
-      const box = surface.parentElement;
+    function resize(box) {
       if (!box.clientWidth || !box.clientHeight) return;
       const ratio = box.clientWidth / box.clientHeight;
       const density = Math.min(
@@ -147,6 +98,62 @@ function init() {
       );
       gl.uniform1f(scale, Math.sqrt((canvas.width * canvas.height) / 1296000));
       quality();
+    }
+    return { draw, resize };
+  }
+  let compact = false;
+  const engine = eclipse || (!disk && gl && createWeave());
+  if (!engine) return;
+  function start() {
+    let x = 0,
+      y = 0,
+      tx = 0,
+      ty = 0,
+      frame = 0,
+      time = 0,
+      previous = 0,
+      active = false,
+      playing = true;
+    const duration = 4900;
+    let slowFrames = 0,
+      first = true;
+    function request() {
+      if (active && !frame) frame = requestAnimationFrame(tick);
+    }
+    function state(run) {
+      playing = run;
+      play.classList.toggle("playing", run);
+      play.setAttribute(
+        "aria-label",
+        run ? "Pausar animación" : "Reproducir animación",
+      );
+    }
+    function tick(now) {
+      frame = 0;
+      const dt = previous ? now - previous : 16;
+      if (gl && !compact && dt > 40 && ++slowFrames === 3) {
+        compact = true;
+        resize();
+      }
+      previous = now;
+      if (playing) {
+        time = Math.min(duration, time + dt);
+        if (time >= duration) state(false);
+      }
+      const f = 1 - Math.exp(-dt / 160);
+      x += (tx - x) * f;
+      y += (ty - y) * f;
+      engine.draw(time / duration, x, y);
+      if (first) {
+        first = false;
+        still.hidden = true;
+      }
+      if (playing || Math.abs(x - tx) + Math.abs(y - ty) > 0.002) request();
+      else previous = 0;
+    }
+    function resize() {
+      if (reduced.matches) return;
+      engine.resize(surface.parentElement);
       request();
     }
     let inView = false;
@@ -156,7 +163,7 @@ function init() {
         !document.hidden &&
         !reduced.matches &&
         !document.querySelector("dialog[open]") &&
-        !gl.isContextLost();
+        !gl?.isContextLost();
       if (active) request();
       else {
         cancelAnimationFrame(frame);
@@ -168,7 +175,9 @@ function init() {
       canvas.hidden =
         surface.hidden =
         play.hidden =
-          reduced.matches || gl.isContextLost();
+          reduced.matches || gl?.isContextLost();
+      eclipse?.visible(!canvas.hidden);
+      if (!canvas.hidden) resize();
       first = true;
       still.hidden = false;
       visibility();
@@ -252,10 +261,9 @@ function init() {
       request();
     };
     state(true);
-    resize();
     mode();
   }
-  if (gl) start();
+  start();
 }
 if (reduced.matches) reduced.addEventListener("change", init, { once: true });
 else init();
