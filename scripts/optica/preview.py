@@ -18,17 +18,23 @@ for pattern in ['*.js', '*.css', '*.webp']:
     for file in base.glob(pattern):
         shutil.copy(file, assets)
 (out / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n')
-names = ['Pliegue', 'Eclipse', 'Relieve']
-for i, name in enumerate(names):
+names = ['Pliegue', 'Filamento', 'Relieve', 'Campo', 'Arco']
+for name in names:
     links = ''.join(f'<a href="/{n.lower()}/" {"aria-current=page" if n == name else ""}>{n}</a>' for n in names)
+    front = f"""
+        <picture>
+          <source media="(orientation:portrait)" srcset="/optica/{name.lower()}-front-vertical.webp">
+          <img class="foreground" src="/optica/{name.lower()}-front.webp" alt="">
+        </picture><div class="exposure"></div>"""
     art = f"""
-    <div id="optica" data-art="{i}">
+    <div id="optica" data-art="{name.lower()}">
       <div class="instrument">
         <picture>
           <source media="(orientation:portrait)" srcset="/optica/{name.lower()}-vertical.webp">
           <img src="/optica/{name.lower()}.webp" alt="">
         </picture>
-        <canvas hidden></canvas>
+        {front}
+
         <button type="button" hidden class="surface" aria-label="Animar {name}. Arrastrá o usá las flechas para explorar la luz"></button>
       </div>
       <nav aria-label="Estudios de luz">{links}
@@ -44,5 +50,5 @@ for i, name in enumerate(names):
     folder = out / name.lower()
     folder.mkdir(exist_ok=True)
     (folder / 'index.html').write_text(page)
-    if name == 'Eclipse':
+    if name == 'Campo':
         (out / 'index.html').write_text(page)

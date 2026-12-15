@@ -6,7 +6,7 @@ async (page) => {
   };
   const surface = page.locator(".surface");
   const play = page.locator(".play");
-  for (const slug of ["pliegue", "eclipse", "relieve"]) {
+  for (const slug of ["filamento", "campo", "arco", "pliegue", "relieve"]) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(url + slug + "/");
@@ -16,20 +16,6 @@ async (page) => {
       await play.evaluate((el) => el.classList.contains("playing")),
       "not running " + slug,
     );
-    // The desktop arc must retain its resolution and track the flare through motion.
-    const checkArc = async () => {
-      const data = await page.evaluate(() => {
-        const canvas = document.querySelector(".limb");
-        const arc = canvas.getBoundingClientRect();
-        const sun = document.querySelector(".eclipse-sun").getBoundingClientRect();
-        const x = (sun.left + sun.width / 2 - arc.left - arc.width / 2) / 720;
-        const delta = sun.top + sun.height / 2 - arc.top - arc.height * (0.276 + 0.3 * x * x);
-        return [canvas.width, arc.width, delta];
-      });
-      check(data[0] >= data[1] && Math.abs(data[2]) < 1.5, "arc " + data);
-      return data[0];
-    };
-    const resolution = slug === "eclipse" && await checkArc();
     await play.click();
     check(
       !(await play.evaluate((el) => el.classList.contains("playing"))),
@@ -52,18 +38,49 @@ async (page) => {
     await page.mouse.move(1210, 330, { steps: 5 });
     await page.mouse.up();
     await page.waitForTimeout(380);
-    if (resolution) check(await checkArc() === resolution, "arc resolution");
+
     check(!b.equals(await snapshot()), "drag");
     await page.locator("[data-main-budget]").first().click();
     await page.locator(".budget-title").waitFor({ timeout: 3000 });
     await page.keyboard.press("Escape");
+    await page.locator("#presupuesto").waitFor({ state: "hidden" });
+    await page.waitForTimeout(550);
+    const progress = async (fraction) => {
+      await page.evaluate(
+        (f) =>
+          window.scrollTo({
+            top: document.querySelector(".showcase").clientHeight * f,
+            behavior: "instant",
+          }),
+        fraction,
+      );
+      await page.waitForTimeout(180);
+      return page
+        .locator(".scene")
+        .evaluate((el) => Number(getComputedStyle(el).opacity));
+    };
+    if (
+      await page.evaluate(
+        () =>
+          CSS.supports("animation-timeline:view()") &&
+          CSS.supports("view-timeline-name:--photo"),
+      )
+    ) {
+      const mid = await progress(0.3);
+      check(mid > 0.32 && mid < 1 && (await progress(1)) === 1, "photo " + mid);
+    }
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.locator(".instrument img").waitFor();
+    check((await progress(0.3)) === 1, "reduced photo");
+    await progress(0);
+    await page.locator(".foreground").waitFor();
     check((await surface.isHidden()) && (await play.isHidden()), "reduced");
     check(
       await page
         .locator(".instrument img")
-        .evaluate((i) => i.naturalWidth === 1600),
+        .evaluateAll(
+          (images) =>
+            images.length === 2 && images.every((i) => i.naturalWidth >= 1600),
+        ),
       "poster",
     );
     for (let [width, height] of [
@@ -94,6 +111,11 @@ async (page) => {
         document.querySelector(".instrument").getBoundingClientRect().width,
         document.querySelector(".actions").getBoundingClientRect().bottom,
         document.querySelector("#optica nav").getBoundingClientRect().top,
+        [...document.querySelectorAll("#optica nav a")].every(
+          (a) =>
+            a.getBoundingClientRect().right <= innerWidth &&
+            a.getBoundingClientRect().left >= 0,
+        ),
       ]);
       check(
         data[0] === width &&
@@ -101,6 +123,7 @@ async (page) => {
           Math.abs(data[2] - height) < 1 &&
           data[4] === width &&
           data[5] < data[6] &&
+          data[7] &&
           data[3].startsWith("Electricidad"),
         JSON.stringify(data),
       );

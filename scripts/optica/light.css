@@ -16,22 +16,17 @@ body:has(#optica):has(.site-header:not(.is-scrolled)) .floating-socials {
 }
 #optica,
 .instrument,
-.instrument :is(img, canvas, .surface),
+.instrument :is(img, .surface),
 .instrument::after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-#optica[data-art="1"] {
-  background:
-    radial-gradient(ellipse 70% 38% at 50% 33%, #73372388, transparent 79%),
-    linear-gradient(#080911, #19121a 36%, #09080b 72%);
-}
 .instrument {
   overflow: clip;
 }
-.instrument :is(img, canvas) {
+.instrument img {
   pointer-events: none;
 }
 .instrument::after {
@@ -104,9 +99,6 @@ body:has(#optica):has(.site-header:not(.is-scrolled)) .floating-socials {
   line-height: 1.05;
   margin: 0 auto 0.09em;
   padding-right: 0.045em;
-}
-.instrument img {
-  mix-blend-mode: screen;
 }
 .subject .description {
   position: relative;
@@ -248,20 +240,6 @@ body:has(#optica):has(.site-header:not(.is-scrolled)) .floating-socials {
     flex-direction: row;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll(root)) {
-    .instrument :is(canvas, img) {
-      animation: drift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100svh;
-    }
-  }
-}
-@keyframes drift {
-  to {
-    transform: translateY(17%) scale(1.06);
-  }
-}
 @media (min-width: 1024px) {
   body:has(#optica) .site-header-inner > nav {
     position: absolute;
@@ -286,15 +264,15 @@ body:has(#optica):has(.site-header:not(.is-scrolled)) .floating-socials {
     bottom: max(3svh, env(safe-area-inset-bottom));
   }
 }
-#portada .introduction:has([data-art="2"]) {
+#portada .introduction:has([data-art="relieve"]) {
   padding-top: max(130px, 20svh);
 }
-#optica[data-art="2"] {
+#optica[data-art="relieve"] {
   background:
     radial-gradient(ellipse 92% 33% at 50% 74%, #9c4c237a, transparent 90%),
     linear-gradient(#110f15, #160e0d 54%, #281912 74%, #100e0d);
 }
-#optica[data-art="2"] .instrument::after {
+#optica[data-art="relieve"] .instrument::after {
   background: linear-gradient(
     #08060985,
     transparent 58%,
@@ -302,7 +280,7 @@ body:has(#optica):has(.site-header:not(.is-scrolled)) .floating-socials {
     #09080aed
   );
 }
-#optica[data-art="0"] .instrument::after {
+#optica[data-art="pliegue"] .instrument::after {
   background: linear-gradient(
     #09080bc9,
     transparent 23%,
@@ -311,13 +289,13 @@ body:has(#optica):has(.site-header:not(.is-scrolled)) .floating-socials {
     #09080ac9
   );
 }
-#optica[data-art="0"] {
+#optica[data-art="pliegue"] {
   background:
     radial-gradient(ellipse 90% 40% at 50% 33%, #a8471855, transparent),
     radial-gradient(ellipse 55% 48% at 20% 80%, #5c2e195e, transparent), #110b0d;
 }
 @media (max-height: 690px) {
-  #portada .introduction:has([data-art="2"]) {
+  #portada .introduction:has([data-art="relieve"]) {
     padding-top: 104px;
   }
 }
@@ -409,52 +387,127 @@ body:has(#optica):has(.site-header:not(.is-scrolled)) .floating-socials {
   }
 }
 
-/* Eclipse keeps individual layers sharp without resizing them mid-sequence. */
-.instrument .orbit {
+#optica .instrument img {
+  max-width: none;
+  width: 109%;
+  left: -4.5%;
+}
+#optica .exposure {
   position: absolute;
-  inset: 0;
+  inset: 8% 17% 51%;
+  background: radial-gradient(ellipse closest-side, #ffae601f, transparent);
   pointer-events: none;
 }
-.instrument .orbit canvas {
-  left: -8%;
-  width: 116%;
-  animation: none;
-}
-.eclipse-sun {
-  position: absolute;
-  top: 0;
-  left: 0;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    circle,
-    #fffef2 0 1.2%,
-    #fff3ce 1.65%,
-    #ffc88c 2.4%,
-    #ff833ac9 4.4%,
-    #ff681956 10%,
-    #fd672016 33%,
-    transparent 66%
-  );
-  will-change: transform;
-}
-.eclipse-sun::before,
-.eclipse-sun::after {
-  content: "";
-  position: absolute;
-  inset: calc(50% - 1px) 25%;
-  background: linear-gradient(90deg, transparent, #ffe4ac 48% 52%, transparent);
-  filter: blur(1px);
-}
-.eclipse-sun::after {
-  transform: rotate(90deg) scale(0.42);
-}
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll(root)) {
-    .instrument .orbit {
-      animation: drift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100svh;
+  @supports (animation-timeline: view()) {
+    #portada {
+      overflow: clip;
+    }
+    #portada .showcase {
+      background: #09080b;
+      view-timeline-name: --photo;
+      view-timeline-inset: 0;
+    }
+    #portada .scene {
+      animation: develop linear both;
+      animation-timeline: --photo;
+      animation-range: entry 0% entry 95%;
+    }
+    #portada .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        #09080b 0%,
+        #100909cf 16%,
+        #3d1e1122 55%,
+        transparent 75%
+      );
+      animation: uncover linear both;
+      animation-timeline: --photo;
+      animation-range: entry 0% entry 78%;
     }
   }
+}
+@keyframes develop {
+  from {
+    transform: translateY(-6%) scale(1.14);
+    opacity: 0.32;
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes uncover {
+  to {
+    opacity: 0;
+  }
+}
+#optica .instrument img.foreground {
+  height: 50%;
+}
+#optica[data-art="relieve"] img.foreground {
+  top: 50%;
+}
+
+#optica[data-art="relieve"] .exposure {
+  top: 55%;
+  bottom: 1%;
+}
+@media (max-width: 767px) {
+  #optica nav {
+    width: min(96%, 420px);
+    gap: 0;
+    justify-content: space-between;
+  }
+  #optica nav a {
+    font-size: clamp(12px, 3.4vw, 14px);
+  }
+}
+
+#optica[data-art="campo"] .exposure {
+  opacity: 0;
+  inset: 0 auto auto 0;
+  width: clamp(74px, 10vw, 190px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    #fffde5 0 1%,
+    #ffebb8 2%,
+    #ffe3a460 6%,
+    #ff85292a 21%,
+    transparent 64%
+  );
+}
+#optica[data-art="filamento"] .exposure {
+  background: radial-gradient(ellipse closest-side, #ffc98240, transparent);
+}
+#optica[data-art="arco"] .exposure {
+  background: radial-gradient(ellipse closest-side, #8db8ff29, transparent);
+}
+#optica .foreground {
+  opacity: 0.66;
+}
+#optica:is([data-art="pliegue"], [data-art="relieve"]) .foreground {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #optica .exposure {
+    display: none;
+  }
+}
+#optica:is([data-art="campo"], [data-art="filamento"], [data-art="arco"])
+  .instrument {
+  background: #0a090e;
+}
+#optica:is([data-art="campo"], [data-art="filamento"], [data-art="arco"])
+  .instrument
+  img {
+  height: 50%;
 }

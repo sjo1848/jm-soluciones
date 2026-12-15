@@ -40,4 +40,4 @@ playwright-cli open http://127.0.0.1:4935/
 playwright-cli run-code "$(cat scripts/optica-qa.js)"
 ```
 
-La prueba requiere WebGL 2. Comprueba controles de movimiento, cambios visuales de la superficie, apertura del presupuesto, alternativa estática y geometría de página en siete anchos. No envía mensajes.
+La [selección eléctrica](luz-electrica.md) reemplaza el ensayo original. La prueba actual comprueba movimiento, teclado, presupuesto, alternativa estática y transición a la foto en las cinco obras. Revisa geometría en 17 tamaños. No envía mensajes.
