@@ -3,10 +3,10 @@ import { landingContent } from '../../content/landing';
 const { trust } = landingContent;
 ---
 
-<div class="container-shell pt-5" id="credenciales">
-  <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-3 text-sm font-semibold sm:justify-center">
-    <li class="text-base font-extrabold text-[var(--color-brand-soft)]">{trust.experience}</li>
+<div class="container-shell" id="credenciales">
+  <ul>
+    <li>{trust.experience}</li>
     <li>{trust.budget}</li>
-    <li><a href="#trabajos" class="underline underline-offset-4">{trust.photos}</a></li>
+    <li><a href="#trabajos">{trust.photos}</a></li>
   </ul>
 </div>

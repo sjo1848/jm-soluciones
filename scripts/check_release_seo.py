@@ -134,6 +134,10 @@ def verify(read, origin, http_base=None):
         require(page.meta["robots"] == ["index,follow"], f"{path} robots debe indicar index,follow.")
         for label in ("og:title", "og:description", "og:image", "og:image:alt", "og:site_name"):
             check_copy(page.meta[label], label, path)
+        for key in ("image", "image:alt"):
+            require(page.meta["twitter:" + key] == page.meta["og:" + key],
+                    f"{path} twitter:{key} debe coincidir con Open Graph.")
+        require(page.meta["og:image:alt"] != page.title, f"{path} falta una descripción propia de la foto.")
         require(page.meta["og:title"] == page.title and page.meta["og:description"] == page.meta["description"],
                 f"{path} metadatos Open Graph incoherentes con title/description.")
 
@@ -211,6 +215,7 @@ def verify(read, origin, http_base=None):
             continue
         for raw_image in page.meta["og:image"]:
             image = urlsplit(raw_image or "")
+            require(image.path != "/images/og-main.jpg", f"{path} foto ajena al catálogo de JM.")
             image_origin = f"{image.scheme}://{image.netloc}"
             require(image_origin == origin and not (image.query or image.fragment), f"{path} asset OG debe ser una URL absoluta local.")
             if image_origin == origin and image.path not in checked_images:

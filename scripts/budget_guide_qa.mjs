@@ -15,7 +15,7 @@ const simple = [
   '¿Para cuándo necesitás el trabajo?', 'Tu consulta está lista',
 ];
 const safety = 'No manipules la instalación. Si hay humo, fuego o peligro inmediato, alejate y contactá a emergencias. No esperes una respuesta por WhatsApp.';
-const introduction = 'Respondé unas preguntas y enviá tu consulta por WhatsApp.';
+const introduction = 'Revisá tu consulta antes de enviarla por WhatsApp. Solo empezamos el trabajo con tu aprobación del presupuesto.';
 const general = 'Hola, quisiera consultar por un trabajo eléctrico.';
 const cta = (page, origin) => page.locator(`a[data-budget-source="${origin}"]`);
 const button = (guide, name) => guide.getByRole('button', { name, exact: true });
@@ -188,6 +188,13 @@ async function complete(page, guide, branch, outputDir, device) {
   if (!device) assert.match(await active(guide).innerText(), /<b>Detalle<\/b>/);
   assert.doesNotMatch(await active(guide).innerText(), /Recorrido: orientador|precio|diagnóstico/i);
   assert.equal(await guide.getByText('Podés agregar fotos o planos en WhatsApp.').count(), 1);
+  const askVisit = guide.locator('[data-ask-visit]');
+  assert.equal(await askVisit.isChecked(), false);
+  await askVisit.check();
+  assert.equal(text(await send(guide).getAttribute('href')), expected.replace('Recorrido: orientador',
+    '¿Hace falta una visita? Si es así, ¿cuánto cuesta?\nRecorrido: orientador'));
+  await askVisit.uncheck();
+  assert.equal(await send(guide).getAttribute('href'), href);
   await snap('result');
   return expected;
 }
@@ -333,10 +340,6 @@ async function motionAndVideo(browser, baseUrl, outputDir, viewport) {
       };
     });
     await page.goto(baseUrl);
-    if (record) {
-      await page.locator('[data-hero-photo="1"]').click();
-      await page.locator('[data-hero-photo="1"][aria-current=true]').waitFor();
-    }
     const guide = dialogFor(page);
     await cta(page, 'hero').click();
     await screen(guide, 0);

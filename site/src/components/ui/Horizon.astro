@@ -1,0 +1,8 @@
+  <svg class="horizon" aria-hidden="true" viewBox="0 0 960 400" preserveAspectRatio="none" fill="none">
+    {Array.from({ length: 23 }, (_, i) => (
+      <path d={`M0 ${310+i*4} C180 ${330+i*6} 215 ${265+i*6} 320 ${230+i*5} S480 ${118+i*9} 556 ${188+i*7} S682 ${309-i*3} 760 ${175+i*4} S850 ${45+i*12} 980 ${27+i*9}`}
+        stroke="#edb278" opacity={.15+i*.018} stroke-width=".85"/>
+    ))}
+    <path class="thread" d="M0 310 C180 330 215 265 320 230 S480 118 556 188 S682 309 760 175 S850 45 980 27"
+      stroke="#ffdb99" pathLength="1" stroke-width="2"/>
+  </svg>

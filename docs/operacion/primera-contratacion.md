@@ -1,0 +1,43 @@
+# ¿Le abriría la puerta a JM?
+
+Evaluación del 12 de diciembre de 2026 · [Seguimiento #27](https://github.com/sjo1848/jm-soluciones/issues/27) · [Cobre #28](https://github.com/sjo1848/jm-soluciones/pull/28)
+
+**Recomendación.** Que la persona pueda reconocer al negocio, entender qué está autorizando y comparar el alcance antes de decidir. La oportunidad de diferenciación más inmediata está en el tramo entre la recomendación y la primera visita.
+
+Evaluación heurística de la versión 42911c0, lectura de las condiciones del catálogo y de #7, #13, #22 y #27, contraste con resultados web y recorridos simulados en Chromium. No hubo entrevistas, contactos, compras ni acceso a conversaciones de clientes. Las frases en forma de pregunta son tareas de prueba. No son testimonios. No hay evidencia para estimar una tasa de ventas.
+
+## Tres primeras visitas
+
+| Situación | Qué resuelve Cobre | Qué queda incierto | Decisión |
+| --- | --- | --- | --- |
+| Me pasaron el contacto para una refacción. ¿Es la empresa correcta? | Marca, teléfono, zona, 24 fotos y cinco años que JM confirmó según la [hoja de ruta](../HOJA_DE_RUTA.md). | Al compartir se indicaba una fachada de Massey Hall. No pude vincular inequívocamente a JM con una ficha independiente. | Corregir las fotos compartidas y verificar la identidad pública antes de pedir recomendaciones. |
+| Tengo una falla. ¿Puedo consultar sin contratar? | Acceso directo, ficha de fallas, orientación y aviso de seguridad. | La condición de aprobación quedaba al pie. Desconozco precio de la visita, agenda y quién vendría. | Conservar la vía directa y el aviso. Aclarar la decisión al inicio. Ofrecer una pregunta opcional sobre la visita. Nunca sugerir disponibilidad inmediata sin confirmación. |
+| Tengo un comercio. ¿Cómo comparo dos ofertas y qué pasará con mi local? | Fotos, alcance por tarea y posibilidad de adjuntar planos por WhatsApp. | Una foto no acredita qué se hizo, quién compró los materiales o si hubo interrupciones. | Probar una ficha de trabajo y un resumen de oferta que pueda reenviarse a quien aprueba el gasto. |
+
+## Lo que se ve desde afuera
+
+El buscador consultado para «JM Soluciones Eléctricas» junto con Mendoza devolvió homónimos, incluido un resultado de [Lanús](https://miguiaargentina.com.ar/empresas/jm-soluciones-electricas.html). La búsqueda exacta del número local sin separadores y la combinación de marca, Gran Mendoza y dominio no devolvieron un resultado identificable. Es una muestra puntual. No prueba ausencia en Google Maps, posición local ni falta de indexación. La portada productiva ya declaraba su URL HTTPS correcta en esta revisión.
+
+[PAGDA](https://pagda.com.ar/) identifica cobertura, horarios y alternativas de contacto junto a la cotización. [DF Instalaciones](https://dfinstalacioneselect.wixsite.com/dfintalaciones) indica qué archivos necesita para presupuestar y distingue materiales y mano de obra. Son declaraciones de esas empresas. No verificamos su desempeño. [Loqal en Godoy Cruz](https://loqal.com.ar/servicios/electricista/mendoza/godoy-cruz) permite comparar opciones y [Solvit](https://solvitapp.com.ar/cuanto-cuesta/electricista/mendoza) distingue el costo de la visita de otros trabajos. Esto justifica investigar la pregunta por la visita, sin adoptar sus tarifas ni suponer qué frecuencia tiene entre clientes de JM.
+
+## Experimentos en el candidato
+
+1. **Reconocimiento al compartir.** Antes, las 11 páginas indexables apuntaban al mismo JPG de una fachada sin relación documentada con JM. El archivo de producción coincidió por SHA-256 con el del repositorio. Se sustituyó por iluminación del catálogo para portada y zonas, sin atribuir una obra a un barrio. Cada servicio usa su propia fotografía y descripción. La primera prueba de recorte vertical dejaba una pared sin contexto. Se eligió el encuadre central. Los cuatro títulos de servicio pasan de 71–89 caracteres a menos de 65 y mantienen actividad, Mendoza y JM. Se prueba coherencia entre imagen, texto alternativo y ficha. Las plataformas pueden recortar o mantener caché. La composición de revisión no reproduce ninguna aplicación.
+2. **Control de la decisión.** En el primer paso se explica que el trabajo requiere aprobación. En el resumen se puede preguntar si hace falta una visita y cuánto cuesta. La casilla comienza vacía, no agrega pasos y no cambia el mensaje por defecto. Se conserva al editar y se borra al reiniciar. En 320 × 568 puede requerir desplazarse dentro del resumen. Se mantiene la salida directa para quien ya sabe qué preguntar. Si hay una política uniforme confirmada, preferir mostrarla directamente.
+3. **Antes de entrar a la vivienda.** [Herramienta local de visita](visita-jm.html). Descargar el HTML y abrirlo en el navegador. Completar los ocho campos solo si JM ya confirmó los datos. Revisar el texto antes de copiarlo. No pide dirección ni identidad del cliente. No envía, almacena ni publica datos. Si falta información, resolverla primero. Su uso es una propuesta interna y no acredita que JM ya aplique ese procedimiento.
+
+## Prioridad comercial fuera del sitio
+
+**Primero, identificación y condiciones.** El titular verifica si ya existe un Perfil de Negocio, quién lo administra y si el teléfono, marca y cobertura coinciden con la web. Evitar altas duplicadas. Si solo se atiende en domicilio, comprobar la [configuración de área y dirección](https://support.google.com/business/answer/2853879?hl=es-419). Revisar también el nombre que muestra WhatsApp al primer contacto. Confirmar quién responde, quién visita, posibles costos, alcance y método de comunicación de cambios. Hasta entonces no publicar horarios, matrículas, garantías, precios, facturación ni plazos supuestos.
+
+**Después, una prueba que pueda reenviarse.** Elegir una obra con autorización de uso y contrastar dos fotos con el registro de la misma intervención. Documentar necesidad inicial, restricción, tarea realizada, qué quedó fuera y resultado verificable. Si no hay trazabilidad, mantener las fotos independientes. Probar la ficha con un administrador o estudio que necesite explicarle la elección a otra persona. Ofrecer un resumen de presupuesto que distinga alcance, materiales y responsable de comprarlos, exclusiones, importe y vigencia confirmados, posible interrupción, condiciones de pago y cómo autorizar adicionales. No completar con ejemplos ficticios.
+
+**Luego, entrega y reputación.** Ensayar un cierre con lo realizado, pendientes, constancias disponibles y contacto para consultas. Si el perfil y el canal están verificados, invitar a opinar a todos los clientes del piloto, sin filtrar por satisfacción, incentivos ni texto sugerido. [Política y recomendaciones de Google](https://support.google.com/business/answer/3474122?hl=es). Una autorización para ejecutar un trabajo no autoriza la publicación de fotos, nombres o conversaciones.
+
+No priorizar compra de tráfico, otro formulario, una nueva red social ni una campaña de 50 contactos antes de comprobar recepción y capacidad de respuesta. [#7](https://github.com/sjo1848/jm-soluciones/issues/7) sigue concentrando la captación. No se iniciaron acciones externas de promoción.
+
+## Cómo decidir con evidencia real
+
+- **Prueba de comprensión.** Con autorización, observar a cinco personas ajenas al proyecto en su teléfono. Mostrar primero el enlace compartido. Pedir que expliquen empresa y zona, encuentren una tarea, consulten si la visita tiene costo y digan qué están aprobando. Detener antes del envío. Registrar ayudas, abandonos y confusiones sin datos personales. Cualquier interpretación de visita gratuita o reserva automática obliga a revisar el texto. Cinco sesiones sirven para encontrar problemas, no para calcular conversión.
+- **Prueba operativa.** Antes de usar la ficha de visita, revisar las últimas diez consultas comparables que existan. Después observar las siguientes diez del mismo canal y servicio. Registrar en privado cuántas necesitan aclaraciones sobre visita, materiales o alcance, cuántas terminan en visita acordada y cuántas reciben presupuesto. Si no hay historial, construir primero la línea de base. Si redactar lleva más trabajo y se repiten las dudas, simplificar o descartar. Evitar cambiar simultáneamente la fuente de contactos.
+- **Resultado.** Mantener por cohorte los recuentos de consultas calificadas, presupuestos enviados y aceptados, y cobros por fecha efectiva. Comparar con la misma ventana de seguimiento y declarar casos abiertos. Una apertura de WhatsApp no prueba envío. Una aceptación no equivale a cobro. Usar el [registro privado existente](metricas/README.md). No subir chats, fotos privadas ni importes reales a GitHub.

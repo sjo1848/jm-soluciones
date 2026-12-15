@@ -103,6 +103,11 @@ async function checkNavigation(page, width, color) {
   }
 }
 
+function separate(a, b) {
+  return a.x + a.width <= b.x || b.x + b.width <= a.x
+    || a.y + a.height <= b.y || b.y + b.height <= a.y;
+}
+
 async function checkHeroLinks(page, { touch = false, javaScript = true } = {}) {
   const hero = page.locator('.hero-with-header-offset');
   const budget = hero.getByRole('link', { name: 'Pedir presupuesto', exact: true });
@@ -116,14 +121,15 @@ async function checkHeroLinks(page, { touch = false, javaScript = true } = {}) {
   await checkMessage(budget, general, 'hero');
   assert.equal(await direct.getAttribute('href'), await budget.getAttribute('href'));
 
-  const primaryBox = await budget.boundingBox();
   const viewport = page.viewportSize();
-  for (const link of [services, direct]) {
+  const boxes = [];
+  for (const link of [budget, services, direct]) {
     const box = await link.boundingBox();
-    assert.ok(box.height >= 44, 'Área táctil mínima de 44 px');
-    assert.ok(box.y >= primaryBox.y + primaryBox.height, 'Los enlaces secundarios están debajo del CTA');
-    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width && box.width >= 44);
+    assert.ok(box.height >= 44 && box.width >= 44, 'Área táctil mínima de 44 px');
+    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width);
     assert.ok(await link.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    for (const other of boxes) assert.ok(separate(box, other), 'Los enlaces de portada no se superponen');
+    boxes.push(box);
   }
 
   await budget.focus();
@@ -155,8 +161,8 @@ async function checkHeroLinks(page, { touch = false, javaScript = true } = {}) {
 }
 
 async function galleryImageUrls(page) {
-  return page.locator('.js-lightbox-dialog img').evaluateAll((images) => {
-    const lightbox = images.map((image) => image.src);
+  return page.locator('#gallery-grid [data-zoom]').evaluateAll((links) => {
+    const lightbox = links.map(link => new URL(link.dataset.zoom, document.baseURI).href);
     const otherImages = [...document.images].filter((image) => !image.closest('.js-lightbox-dialog'));
     const ordinary = new Set(otherImages.flatMap((image) => [
       image.src,
@@ -169,9 +175,11 @@ async function galleryImageUrls(page) {
 
 async function checkHome(page) {
   assert.deepEqual(await page.locator('main > section, main > #credenciales').evaluateAll(
-    (items) => items.map((el) => el.id || (el.classList.contains('hero-with-header-offset') ? 'hero' : 'extra')),
-  ), ['hero', 'credenciales', 'servicios', 'trabajos', 'cobertura', 'proceso']);
-  assert.equal(await page.locator('main h1').innerText(), 'Electricidad para viviendas, comercios y obras');
+    (items) => items.map((el) => el.id),
+  ), ['portada', 'credenciales', 'servicios', 'trabajos', 'cobertura', 'proceso']);
+  assert.equal((await page.locator('main h1').innerText()).replace(/\s+/g, ' '), 'Electricidad para viviendas, comercios y obras');
+  assert.equal(await page.locator('#portada [data-hero-prev]:visible, #portada [data-hero-next]:visible').count(), 2);
+  assert.equal(await page.locator('[data-hero-pause]').count(), 0);
   const hero = page.locator('.hero-with-header-offset');
   for (const text of ['Gran Mendoza', 'Instalaciones, reparaciones y refacciones eléctricas.']) {
     assert.equal(await hero.getByText(text, { exact: true }).count(), 1);
@@ -181,7 +189,7 @@ async function checkHome(page) {
   assert.deepEqual(await texts(page.locator('#credenciales li')), ['5 años de experiencia', 'Presupuesto previo', 'Trabajos reales']);
   assert.equal(await page.getByRole('link', { name: 'Trabajos reales', exact: true }).getAttribute('href'), '#trabajos');
   assert.deepEqual(await texts(page.locator('main h2')), [
-    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', '¿Qué trabajo necesitás hacer?',
+    'Servicios eléctricos', 'Nuestros trabajos', 'Trabajamos en Gran Mendoza', 'Contanos qué proyecto tenés en mente',
   ]);
   const catalog = page.locator('#servicios article');
   assert.equal(await catalog.count(), 4);
@@ -194,6 +202,16 @@ async function checkHome(page) {
     assert.match(await card.locator('a').first().getAttribute('class'), /electric-cta-secondary/);
     await checkMessage(card.locator('a').first(), general, 'servicios');
   }
+  if (page.viewportSize().width === 1440) {
+    const board = catalog.nth(1);
+    await board.getByRole('link').first().focus();
+    const preview = board.locator('.service-art img');
+    await preview.waitFor();
+    await preview.evaluate(image => image.decode());
+    assert.ok(await preview.evaluate(image =>
+      image.naturalWidth > 0 && getComputedStyle(image.parentElement).opacity === '1'));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  }
   const help = page.locator('#orientador');
   assert.deepEqual(await texts(help.locator('a')), ['No sé qué servicio necesito']);
   await checkMessage(help.locator('a'), general, 'orientador');
@@ -203,7 +221,7 @@ async function checkHome(page) {
   await checkMessage(coverage.getByRole('link', { name: 'WhatsApp', exact: true }), general, 'zona');
   const closing = page.locator('#proceso');
   assert.deepEqual(await texts(closing.locator('h2, a, p')), [
-    '¿Qué trabajo necesitás hacer?', 'Pedir presupuesto',
+    'Contanos qué proyecto tenés en mente', 'Pedir presupuesto',
   ]);
   assert.equal(await closing.locator('img').count(), 0);
   await checkMessage(budget(page, 'hero'), general, 'hero');
@@ -235,9 +253,22 @@ async function checkGallery(page, width, requestedImages) {
   assert.equal(new Set(await all.evaluateAll((items) => items.map((el) => el.dataset.galleryFilename))).size, 24);
   await cards.nth(limit - 1).waitFor();
   assert.deepEqual(await cards.evaluateAll((items) => items.map((el) => el.dataset.galleryFilename)), featured.slice(0, limit));
-  const grid = page.locator('#gallery-grid');
-  assert.equal(await grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length), width < 1024 ? 2 : 3);
-  assert.ok(await cards.first().locator('a').evaluate((el) => Math.abs(el.clientWidth - el.clientHeight * 4 / 3) < 2));
+  // The editorial grid uses different crops. Check usability at every breakpoint.
+  const boxes = await cards.evaluateAll((items) => items.map((card) => {
+    const link = card.querySelector('a');
+    const caption = card.querySelector('figcaption');
+    return {
+      box: card.getBoundingClientRect().toJSON(),
+      photo: link.getBoundingClientRect().toJSON(),
+      named: Boolean(link.getAttribute('aria-label') && link.querySelector('img').alt && caption.textContent.trim()),
+      fits: caption.scrollWidth <= caption.clientWidth,
+    };
+  }));
+  for (const [i, { box, photo, named, fits }] of boxes.entries()) {
+    assert.ok(box.x >= 0 && box.right <= width && photo.width >= 100 && photo.height >= 90, 'Foto útil y dentro de pantalla');
+    assert.ok(named && fits, 'Cada foto tiene nombre y pie sin recortar');
+    for (const other of boxes.slice(0, i)) assert.ok(separate(box, other.box), 'Fotos sin superposición');
+  }
   assert.deepEqual(await texts(page.locator('[data-gallery-filter]')), filters);
 
   for (const filter of filters.slice(1)) {
@@ -262,8 +293,9 @@ async function checkGallery(page, width, requestedImages) {
 
   await page.getByRole('button', { name: 'Ver todos', exact: true }).click();
   assert.equal(await cards.count(), limit);
-  await page.getByRole('button', { name: 'Ver más fotos' }).click();
+  await page.getByRole('button', { name: 'Ver más fotos' }).press('Enter');
   assert.equal(await cards.count(), 24);
+  assert.ok(await cards.nth(limit).locator('a').evaluate(a => a === document.activeElement));
   await page.getByRole('button', { name: 'Tableros y cajas' }).click();
   assert.equal(await cards.count(), Math.min(await page.locator('[data-gallery-item="tableros-sectorizacion"]').count(), limit));
   await page.getByRole('button', { name: 'Ver todos', exact: true }).click();
@@ -273,7 +305,7 @@ async function checkGallery(page, width, requestedImages) {
   const first = cards.first().locator('a');
   const dialogId = await first.getAttribute('data-lightbox-open');
   const zoom = page.locator(`#${dialogId} img`);
-  const expectedImage = await zoom.evaluate((image) => image.src);
+  const expectedImage = new URL(await first.getAttribute('data-zoom'), page.url()).href;
   assert.ok(exclusive.includes(expectedImage));
   const [imageResponse] = await Promise.all([
     page.waitForResponse((response) => response.url() === expectedImage),
@@ -285,9 +317,22 @@ async function checkGallery(page, width, requestedImages) {
   assert.deepEqual(exclusive.filter((url) => requestedImages.has(url)), [expectedImage]);
   const lightbox = page.locator('dialog.js-lightbox-dialog[open]');
   await lightbox.getByRole('button', { name: 'Cerrar imagen ampliada' }).waitFor();
+  assert.equal(await lightbox.locator('[data-count]').innerText(), '1 / 24');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await lightbox.locator('[data-count]').innerText(), '24 / 24');
+  await lightbox.locator('[data-next]').click();
+  assert.equal(await lightbox.locator('[data-original]').getAttribute('href'), await first.evaluate(a => a.href));
   await page.keyboard.press('Escape');
   await lightbox.waitFor({ state: 'hidden' });
   if (width !== 390) assert.ok(await first.evaluate((el) => el === document.activeElement));
+  await page.getByRole('button', { name: 'Tableros y cajas', exact: true }).click();
+  await first.click();
+  await page.keyboard.press('ArrowRight');
+  const filtered = page.locator('[data-gallery-item="tableros-sectorizacion"]');
+  assert.equal(await lightbox.locator('[data-count]').innerText(), `2 / ${await filtered.count()}`);
+  assert.equal(await lightbox.locator('[data-caption]').innerText(), await filtered.nth(1).locator('figcaption').innerText());
+  await lightbox.locator('[data-close]').click();
+  await page.getByRole('button', { name: 'Ver todos', exact: true }).click();
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
@@ -339,13 +384,16 @@ async function checkPages(page) {
       [...main.querySelectorAll('h1, [data-main-budget], h2')].map((el) => el.textContent.trim()));
     assert.deepEqual(order.slice(1), ['Pedir presupuesto', 'Qué incluye']);
     assert.equal(await page.locator('main figure figcaption').count(), 1);
+    assert.equal(await page.locator('meta[property="og:image:alt"]').getAttribute('content'),
+      await page.locator('main figure img').getAttribute('alt'));
+    assert.ok((await page.title()).length <= 65);
     const message = `Hola, quisiera consultar por ${subject}.`;
     await checkMessage(primary, message, 'servicio-detalle');
     await checkCommon(page, message, 'servicio-detalle');
   }
   for (const [slug, name] of zones) {
     await open(page, `/zona/${slug}/`);
-    assert.equal(await page.locator('main h1').innerText(), `Electricista en ${name}`);
+    assert.equal((await page.locator('main h1').innerText()).replace(/\s+/g, ' '), `Electricista en ${name}`);
     assert.equal(await page.title(), `Electricista en ${name} | JM Soluciones Eléctricas`);
     assert.equal(await page.locator('main h2').innerText(), 'Servicios eléctricos');
     assert.deepEqual(await texts(page.locator('main ul').first().locator('li')), services.map(([, title]) => title));
@@ -356,6 +404,27 @@ async function checkPages(page) {
     await checkMessage(page.locator('[data-main-budget]'), message, 'zona');
     await checkCommon(page, message, 'zona');
   }
+
+  await open(page, '/zona/godoy-cruz/');
+  await page.locator('.zone-services a').nth(1).click();
+  await page.locator('[data-main-budget]').click();
+  const guide = page.locator('dialog[data-service-guide][open]');
+  for (const name of ['Casa', 'Cambiar térmicas o disyuntores', 'Continuar']) {
+    await guide.getByRole('button', { name, exact: true }).click();
+  }
+  const location = name => guide.getByRole('button', { name, exact: true });
+  assert.equal(await location('Godoy Cruz').getAttribute('aria-pressed'), 'true');
+  await location('Guaymallén').click();
+  assert.equal(await location('Godoy Cruz').getAttribute('aria-pressed'), 'false');
+  await location('Continuar').click();
+  await location('Fecha a coordinar').click();
+  const link = guide.getByRole('link', { name: 'Enviar consulta por WhatsApp' });
+  await link.waitFor();
+  const message = new URL(await link.getAttribute('href')).searchParams.get('text');
+  assert.match(message, /Trabajo: Tablero eléctrico/);
+  assert.match(message, /Ubicación: Guaymallén/);
+  assert.match(message, /Origen web: servicio-detalle/);
+  await page.keyboard.press('Escape');
 
   await open(page, '/404.html');
   assert.equal(await page.title(), 'Página no encontrada | JM Soluciones Eléctricas');

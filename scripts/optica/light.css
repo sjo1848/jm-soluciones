@@ -1,0 +1,513 @@
+/* The same surface extends below the header and behind the text. */
+body:has(#optica) .site-header:not(.is-scrolled) {
+  background: transparent;
+  border-color: transparent;
+}
+body:has(#optica):has(.site-header:not(.is-scrolled)) .floating-socials {
+  visibility: hidden;
+}
+#portada .introduction {
+  isolation: isolate;
+  width: 100%;
+  min-height: 100svh;
+  justify-content: flex-start;
+  padding: 42svh var(--gutter) max(84px, 9svh);
+  background: #0d0b0c;
+}
+#optica,
+.instrument,
+.instrument :is(img, .surface),
+.instrument::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.instrument {
+  overflow: clip;
+}
+.instrument img {
+  pointer-events: none;
+}
+.instrument::after {
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    #09080bc9,
+    transparent 20%,
+    transparent 36%,
+    #0b070844 45%,
+    #0b080980 70%,
+    #07070775
+  );
+}
+#optica .surface {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+#optica .surface:focus-visible {
+  outline-offset: -5px;
+}
+#optica .surface:active {
+  cursor: grabbing;
+}
+.introduction .subject {
+  position: static;
+  pointer-events: none;
+  text-align: center;
+  width: 100%;
+  margin: 0;
+}
+.subject a {
+  pointer-events: auto;
+}
+.subject .place {
+  position: absolute;
+  top: max(88px, 15svh);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffe4c4;
+  white-space: nowrap;
+  font-size: clamp(0.69rem, 0.92vw, 0.85rem);
+  letter-spacing: 0.27em;
+  text-shadow: 0 1px 8px #080604;
+}
+.subject .place::before,
+.subject .place::after {
+  content: "";
+  width: clamp(22px, 3.5vw, 70px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f2c38e);
+}
+.subject .place::after {
+  transform: rotate(180deg);
+}
+.introduction .subject h1 {
+  font-size: clamp(1.5rem, min(3.3vw, 5.3svh), 3.7rem);
+  line-height: 1.13;
+  font-weight: 440;
+  max-width: none;
+  letter-spacing: -0.038em;
+  text-shadow: 0 2px 22px #190b06b3;
+}
+.introduction .subject h1 span {
+  display: block;
+  font-weight: 545;
+  color: #fffaf1;
+  letter-spacing: -0.066em;
+  font-size: clamp(3.1rem, min(11.7vw, 18svh), 14rem);
+  line-height: 1.05;
+  margin: 0 auto 0.09em;
+  padding-right: 0.045em;
+}
+.subject .description {
+  position: relative;
+  z-index: 2;
+  color: #e1d6cb;
+  margin: clamp(14px, 2.7svh, 34px) auto clamp(20px, 3.6svh, 48px);
+  font-size: clamp(1rem, 1.32vw, 1.35rem);
+  text-wrap: balance;
+}
+.subject .actions {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+}
+.subject .actions > div {
+  gap: 24px;
+  margin: 0;
+  justify-content: center;
+}
+#portada .actions .electric-cta {
+  width: auto;
+  border-radius: 40px;
+  padding-inline: 28px;
+}
+#optica nav {
+  position: absolute;
+  left: var(--gutter);
+  bottom: max(16px, 2.3svh, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+#optica nav :is(a, button) {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 0.86rem;
+  color: #c8bab0;
+}
+#optica nav :is(a, button):not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+#optica nav [aria-current],
+#optica nav :is(a, button):hover {
+  color: #fed2a1;
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+#optica .play:not(.playing) path:last-child,
+#optica .playing path:first-child {
+  display: none;
+}
+#optica .play {
+  border: 1px solid #ffe7cb52;
+  border-radius: 50%;
+  order: -1;
+}
+#optica .works {
+  position: absolute;
+  right: var(--gutter);
+  bottom: max(16px, 2.3svh);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 44px;
+  color: #f8e7d6;
+  font-size: 0.9rem;
+}
+#optica .works::after {
+  content: "↓";
+  font-size: 1.25rem;
+}
+@media (max-width: 767px) {
+  #portada .introduction {
+    padding-top: 39svh;
+    padding-bottom: max(78px, env(safe-area-inset-bottom));
+  }
+  .subject .place {
+    top: max(76px, 14svh);
+  }
+  .introduction .subject h1 {
+    font-size: clamp(1.38rem, 6vw, 2rem);
+    max-width: 16em;
+    margin: auto;
+  }
+  .introduction .subject h1 span {
+    font-size: 16vw;
+    margin-bottom: 0.23em;
+  }
+  .subject .description {
+    font-size: 1rem;
+    max-width: 30ch;
+    margin: 2.4svh auto 3svh;
+  }
+  .subject .actions {
+    gap: 8px;
+    flex-direction: column;
+  }
+  .subject .actions > div {
+    gap: 16px;
+  }
+  #optica nav {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 17px;
+  }
+  #optica .works {
+    display: none;
+  }
+}
+@media (max-height: 680px) {
+  #portada .introduction {
+    padding-top: 36svh;
+    padding-bottom: 68px;
+  }
+  .subject .description {
+    margin: 10px auto 14px;
+  }
+  .subject .actions {
+    gap: 4px 18px;
+  }
+  .subject .actions > div {
+    gap: 10px;
+  }
+  .subject .place {
+    top: 72px;
+  }
+  #optica nav,
+  #optica .works {
+    bottom: 8px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .introduction .subject h1 span {
+    font-size: 12svh;
+  }
+  .subject .actions {
+    flex-direction: row;
+  }
+}
+@media (min-width: 1024px) {
+  body:has(#optica) .site-header-inner > nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 767px) and (min-height: 721px) {
+  #portada .introduction {
+    padding-top: 42svh;
+  }
+  .subject .description {
+    margin: 3.1svh auto 4svh;
+  }
+  .subject .actions {
+    gap: 14px;
+  }
+  #portada .actions .electric-cta {
+    width: min(84%, 330px);
+  }
+  #optica nav {
+    bottom: max(3svh, env(safe-area-inset-bottom));
+  }
+}
+#portada .introduction:has([data-art="relieve"]) {
+  padding-top: max(130px, 20svh);
+}
+#optica[data-art="relieve"] {
+  background:
+    radial-gradient(ellipse 92% 33% at 50% 74%, #9c4c237a, transparent 90%),
+    linear-gradient(#110f15, #160e0d 54%, #281912 74%, #100e0d);
+}
+#optica[data-art="relieve"] .instrument::after {
+  background: linear-gradient(
+    #08060985,
+    transparent 58%,
+    transparent 81%,
+    #09080aed
+  );
+}
+#optica[data-art="pliegue"] .instrument::after {
+  background: linear-gradient(
+    #09080bc9,
+    transparent 23%,
+    transparent 39%,
+    #0b080962 70%,
+    #09080ac9
+  );
+}
+#optica[data-art="pliegue"] {
+  background:
+    radial-gradient(ellipse 90% 40% at 50% 33%, #a8471855, transparent),
+    radial-gradient(ellipse 55% 48% at 20% 80%, #5c2e195e, transparent), #110b0d;
+}
+@media (max-height: 690px) {
+  #portada .introduction:has([data-art="relieve"]) {
+    padding-top: 104px;
+  }
+}
+/* Short, wide displays keep the three actions in one row. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #portada .introduction {
+    padding-top: 31svh;
+    padding-bottom: 58px;
+  }
+  .subject .description {
+    margin: 6px auto 9px;
+    max-width: none;
+    font-size: 0.92rem;
+  }
+  .introduction .subject h1 {
+    font-size: 1.35rem;
+    max-width: none;
+  }
+  #portada .subject h1 span {
+    margin-bottom: 0.07em;
+  }
+  #portada .actions .electric-cta {
+    min-height: 44px;
+    padding: 8px 15px;
+    font-size: 0.92rem;
+  }
+  .subject .actions {
+    gap: 12px;
+  }
+  .subject .actions > div {
+    gap: 10px;
+  }
+  #optica nav {
+    bottom: 4px;
+  }
+}
+@media (min-width: 500px) and (max-width: 767px) and (min-height: 501px) {
+  #portada .introduction {
+    padding-top: 36svh;
+  }
+  .introduction .subject h1 {
+    max-width: none;
+  }
+  .introduction .subject h1 span {
+    font-size: min(15vw, 12svh);
+  }
+}
+/* Soft light falloff follows the text when it wraps or grows. */
+.subject .place {
+  padding: 24px 0;
+  margin-top: -24px;
+  background: radial-gradient(ellipse 50% 50%, #110d0cbd 44%, transparent);
+}
+.subject h1,
+.subject .actions {
+  isolation: isolate;
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+}
+.subject h1::before,
+.subject .actions::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -2.6svh -4vw;
+  background: #0f0a0bba;
+  border-radius: 30%;
+  filter: blur(clamp(20px, 3.7svh, 52px));
+}
+.subject .actions::before {
+  inset: -16px -3vw;
+  background: #090709a6;
+}
+@media (max-width: 767px) {
+  .subject .actions {
+    width: 100%;
+  }
+  .subject h1::before {
+    inset: -3.5svh -14vw;
+    border-radius: 22%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .subject h1,
+  .subject .actions {
+    transform: translateZ(0);
+  }
+}
+
+#optica .instrument img {
+  max-width: none;
+  width: 109%;
+  left: -4.5%;
+}
+#optica .exposure {
+  position: absolute;
+  inset: 8% 17% 51%;
+  background: radial-gradient(ellipse closest-side, #ffae601f, transparent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #portada {
+      overflow: clip;
+    }
+    #portada .showcase {
+      background: #09080b;
+      view-timeline-name: --photo;
+      view-timeline-inset: 0;
+    }
+    #portada .scene {
+      animation: develop linear both;
+      animation-timeline: --photo;
+      animation-range: entry 0% entry 95%;
+    }
+    #portada .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        #09080b 0%,
+        #100909cf 16%,
+        #3d1e1122 55%,
+        transparent 75%
+      );
+      animation: uncover linear both;
+      animation-timeline: --photo;
+      animation-range: entry 0% entry 78%;
+    }
+  }
+}
+@keyframes develop {
+  from {
+    transform: translateY(-6%) scale(1.14);
+    opacity: 0.32;
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes uncover {
+  to {
+    opacity: 0;
+  }
+}
+#optica .instrument img.foreground {
+  height: 50%;
+}
+#optica[data-art="relieve"] img.foreground {
+  top: 50%;
+}
+
+#optica[data-art="relieve"] .exposure {
+  top: 55%;
+  bottom: 1%;
+}
+@media (max-width: 767px) {
+  #optica nav {
+    width: min(96%, 420px);
+    gap: 0;
+    justify-content: space-between;
+  }
+  #optica nav a {
+    font-size: clamp(12px, 3.4vw, 14px);
+  }
+}
+
+#optica[data-art="campo"] .exposure {
+  opacity: 0;
+  inset: 0 auto auto 0;
+  width: clamp(74px, 10vw, 190px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    #fffde5 0 1%,
+    #ffebb8 2%,
+    #ffe3a460 6%,
+    #ff85292a 21%,
+    transparent 64%
+  );
+}
+#optica[data-art="filamento"] .exposure {
+  background: radial-gradient(ellipse closest-side, #ffc98240, transparent);
+}
+#optica[data-art="arco"] .exposure {
+  background: radial-gradient(ellipse closest-side, #8db8ff29, transparent);
+}
+#optica .foreground {
+  opacity: 0.66;
+}
+#optica:is([data-art="pliegue"], [data-art="relieve"]) .foreground {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #optica .exposure {
+    display: none;
+  }
+}
+#optica:is([data-art="campo"], [data-art="filamento"], [data-art="arco"])
+  .instrument {
+  background: #0a090e;
+}
+#optica:is([data-art="campo"], [data-art="filamento"], [data-art="arco"])
+  .instrument
+  img {
+  height: 50%;
+}

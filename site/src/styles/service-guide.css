@@ -13,14 +13,14 @@ html.budget-open {
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
+  border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: 0 16px 60px #0003;
 }
 
 .budget-dialog::backdrop {
-  background: rgba(4, 13, 24, 0.7);
+  background: #12120ed1;
 }
 
 .budget-layout {
@@ -49,7 +49,8 @@ html.budget-open {
 
 .budget-title {
   font-size: 1.375rem;
-  font-weight: 800;
+  font-weight: 650;
+  letter-spacing: -.024em;
 }
 
 .budget-counter,
@@ -66,7 +67,7 @@ html.budget-open {
   flex: none;
   place-items: center;
   border: 1px solid var(--color-border);
-  border-radius: 0.625rem;
+  border-radius: 4px;
   cursor: pointer;
 }
 
@@ -115,7 +116,8 @@ html.budget-open {
 .budget-heading {
   margin-bottom: 0.875rem;
   font-size: clamp(1.25rem, 3vw, 1.625rem);
-  font-weight: 800;
+  font-weight: 650;
+  letter-spacing: -.024em;
   line-height: 1.2;
 }
 
@@ -138,12 +140,12 @@ html.budget-open {
   gap: 0.625rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: 4px;
   background: var(--color-surface-soft);
   text-align: left;
   overflow-wrap: anywhere;
   transition: border-color 150ms ease-out, background-color 150ms ease-out;
-  font-weight: 700;
+  font-weight: 575;
   cursor: pointer;
 }
 
@@ -188,7 +190,7 @@ html.budget-open {
   min-width: 0;
   padding: 0.5rem 5rem 0.5rem 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.625rem;
+  border-radius: 4px;
   background: var(--color-surface-soft);
 }
 
@@ -198,7 +200,7 @@ html.budget-open {
 }
 
 .budget-answers dd {
-  font-weight: 750;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
@@ -228,11 +230,11 @@ html.budget-open {
   align-items: center;
   justify-content: center;
   padding: 0.5rem 0.875rem;
-  border-radius: 0.75rem;
+  border-radius: 4px;
   background: var(--color-whatsapp);
   color: white;
   text-align: center;
-  font-weight: 750;
+  font-weight: 650;
 }
 
 .budget-submit:hover {
@@ -337,7 +339,7 @@ html.budget-open {
   min-height: 44px;
   padding-block: .625rem;
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: 575;
   cursor: pointer;
 }
 
@@ -446,3 +448,16 @@ html.budget-open {
     animation: none;
   }
 }
+
+.budget-visit {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  padding: .75rem 0 1rem;
+  font-size: .875rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.budget-visit strong { display: block; color: var(--color-text); font-weight: 600; font-size: 1rem; }
+.budget-visit input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--color-brand); }
+.budget-visit input:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
